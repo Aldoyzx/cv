@@ -3,380 +3,472 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aldo Delgado Congalla | Auxiliar de Almacén & Desarrollador Web</title>
-    <meta name="description" content="Portafolio de Aldo Delgado Congalla: auxiliar de almacén y operador de maquinaria en Lima, con formación en Desarrollo de Sistemas, Excel y Power BI.">
-    <meta name="theme-color" content="#050505">
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="Aldo Delgado Congalla — Portafolio">
-    <meta property="og:description" content="Auxiliar de almacén · Operador de maquinaria · Desarrollo web, Excel y Power BI. Lima, Perú.">
-    <meta property="og:image" content="https://aldoyzx.github.io/visual/perf.jpeg">
-    <meta property="og:url" content="https://aldoyzx.github.io/">
-    <link rel="icon" href="visual/perf.jpeg">
+    <title>Aldo Delgado Congalla | Auxiliar de Slotting · Logística y Desarrollo de Sistemas</title>
+    <meta name="description" content="Portafolio de Aldo Delgado Congalla: Auxiliar de Slotting en Saga Falabella y estudiante de último ciclo de Desarrollo de Sistemas de Información.">
+    <meta name="theme-color" content="#0A0A0A">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" referrerpolicy="no-referrer">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-<nav>
-    <a href="#hero" class="nav-logo">ALDO DC</a>
-    <button class="nav-toggle" id="nav-toggle" aria-label="Abrir menú"><i class="fas fa-bars"></i></button>
-    <ul class="nav-links" id="nav-links">
-        <li><a href="#about">Sobre mí</a></li>
-        <li><a href="#experience">Experiencia</a></li>
-        <li><a href="#skills">Habilidades</a></li>
-        <li><a href="#projects">Proyectos</a></li>
-        <li><a href="#education">Formación</a></li>
-        <li><a href="#contact">Contacto</a></li>
-        <li><a href="privado.html" class="nav-private" title="Mi espacio privado" aria-label="Mi espacio privado"><i class="fas fa-lock"></i></a></li>
-    </ul>
-</nav>
+<a href="#main" class="skip-link">Saltar al contenido</a>
+<div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
 
-<!-- ══ HERO ══ -->
-<section class="hero" id="hero">
-    <main class="main-container">
-        <section class="profile-side">
-            <div class="profile-img-container">
-                <img src="visual/perf.jpeg" alt="Aldo Delgado Congalla">
-            </div>
-        </section>
-        <section class="info-side">
-            <span class="available-pill"><span class="dot"></span> Disponible para trabajar · Lima, Perú</span>
-            <span class="role-badge">Auxiliar de Almacén · Operador de Maquinaria · Desarrollador Web</span>
-            <h1 class="main-title">Hola, soy<br><span>Aldo DC</span><span class="typing-cursor" id="cursor"></span></h1>
-            <p class="description">Auxiliar de almacén en <strong>Saga Falabella</strong>, con experiencia en picking, recepción de mercadería e inventarios, y operación de transpaleta eléctrica, montacargas, tritón y trilateral. Estudio Desarrollo de Sistemas y uso Excel y Power BI para llevar mejor control de la información.</p>
-            <div class="actions-group">
-                <a href="#contact" class="btn btn-primary"><i class="fas fa-paper-plane"></i> Contactarme</a>
-                <a href="visual/CV-Aldo-Delgado-Congalla.pdf" download class="btn btn-primary accent-outline"><i class="fas fa-file-pdf"></i> Descargar CV</a>
-            </div>
-            <div class="social-group">
-                <a href="https://www.linkedin.com/in/aldo-dc-218a71415" target="_blank" rel="noopener" class="social-link" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>
-                <a href="https://github.com/Aldoyzx" target="_blank" rel="noopener" class="social-link" aria-label="GitHub"><i class="fab fa-github"></i></a>
-                <a href="https://wa.me/51982184836" target="_blank" rel="noopener" class="social-link" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
-                <a href="mailto:delgadocongallaaldo@gmail.com" class="social-link" aria-label="Correo"><i class="fas fa-envelope"></i></a>
-            </div>
-        </section>
-    </main>
-</section>
-
-<!-- ══ CIFRAS ══ -->
-<div class="stats-bar reveal">
-    <div class="stat-item"><div class="stat-number" data-target="2" data-suffix="+">0</div><div class="stat-label">Años trabajando</div></div>
-    <div class="stat-item"><div class="stat-number" data-target="4" data-suffix="">0</div><div class="stat-label">Equipos que opero</div></div>
-    <div class="stat-item"><div class="stat-number" data-target="50" data-suffix=" h">0</div><div class="stat-label">Certificadas en Power BI</div></div>
-    <div class="stat-item"><div class="stat-number" data-target="2" data-suffix="">0</div><div class="stat-label">Proyectos publicados</div></div>
+<!-- Pantalla de carga (solo en la primera visita de la sesión) -->
+<div class="loader" id="loader" aria-hidden="true">
+    <div class="loader-inner">
+        <span class="loader-mark">AD</span>
+        <span class="loader-count"><span id="loader-num">0</span>%</span>
+    </div>
+    <div class="loader-bar"><span id="loader-bar"></span></div>
+    <p class="loader-text mono">Aldo Delgado · Logística y Sistemas</p>
 </div>
 
-<!-- ══ SOBRE MÍ ══ -->
-<section class="content-section reveal" id="about">
-    <div class="section-header"><div><span class="section-label">Quién soy</span><h2>Sobre Mí</h2></div><div class="accent-line"></div></div>
-    <div class="about-grid">
-        <div class="about-text">
-            <p>Soy una persona proactiva y responsable, con buenas relaciones interpersonales. Me destaco por el trabajo en equipo, la toma de decisiones y el buen manejo de la presión en entornos operativos exigentes.</p>
-            <p>Hoy trabajo en el almacén de Saga Falabella y, en paralelo, estudio <strong>Desarrollo de Sistemas de Información</strong> en el Instituto Superior María Elena Moyano.</p>
-            <p>Me interesa unir ambos mundos: usar herramientas como Excel, Power BI y desarrollo web para que el registro, el control y el análisis de la operación sean más rápidos y confiables.</p>
-            <div class="personal-quote">
-                <i class="fas fa-quote-left"></i>
-                <p>"Combino experiencia operativa en almacén con formación tecnológica para construir soluciones que mejoren el trabajo del día a día."</p>
-            </div>
-        </div>
-        <div class="about-details">
-            <div class="detail-item"><i class="fas fa-briefcase"></i><span>Actualmente: <strong>Auxiliar de Almacén · Saga Falabella</strong></span></div>
-            <div class="detail-item"><i class="fas fa-graduation-cap"></i><span>Estudios: <strong>Desarrollo de Sistemas (en curso)</strong></span></div>
-            <div class="detail-item"><i class="fas fa-map-marker-alt"></i><span>Ubicación: <strong>Lima, Perú</strong></span></div>
-            <div class="detail-item"><i class="fas fa-language"></i><span>Idiomas: <strong>Español nativo · Inglés básico</strong></span></div>
-            <div class="detail-item"><i class="fas fa-envelope"></i><span><strong>delgadocongallaaldo@gmail.com</strong></span></div>
-            <div class="detail-item"><i class="fas fa-phone"></i><span><strong>+51 982 184 836</strong></span></div>
-        </div>
-    </div>
-</section>
+<!-- Cursor personalizado (solo con mouse) -->
+<div class="cursor" id="cursor" aria-hidden="true"><span class="cursor-label" id="cursor-label"></span></div>
+<div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
 
-<!-- ══ EXPERIENCIA ══ -->
-<section class="content-section reveal" id="experience">
-    <div class="section-header"><div><span class="section-label">Mi trayectoria</span><h2>Experiencia Laboral</h2></div><div class="accent-line"></div></div>
-    <div class="timeline">
-        <div class="timeline-item">
-            <div class="timeline-date">2024 – Presente</div>
-            <div class="timeline-role">Auxiliar de Almacén</div>
-            <div class="timeline-company">Saga Falabella</div>
-            <ul class="timeline-bullets">
-                <li>Operación de transpaleta eléctrica, montacargas, tritón y trilateral.</li>
-                <li>Picking y preparación de pedidos según orden de salida, con precisión y rapidez.</li>
-                <li>Recepción y verificación de mercadería: conteo físico y conformidad de guías.</li>
-                <li>Inventarios cíclicos: conteo y registro de diferencias en formatos físicos y digitales.</li>
-                <li>Apoyo al área de slotting: reubicación de productos y relevamiento de ocupación de estanterías.</li>
-            </ul>
-            <div class="timeline-tags"><span class="tag">Picking</span><span class="tag">Montacargas</span><span class="tag">Inventarios</span><span class="tag">Slotting</span></div>
-        </div>
-        <div class="timeline-item">
-            <div class="timeline-date">2023 – 2024</div>
-            <div class="timeline-role">Auxiliar de Caja</div>
-            <div class="timeline-company">Tienda Familiar</div>
-            <ul class="timeline-bullets">
-                <li>Registro diario de ingresos y egresos en hoja de cálculo (Excel).</li>
-                <li>Atención al cliente, cobro en efectivo y entrega de vuelto con precisión.</li>
-                <li>Apoyo en el cierre de caja al final de la jornada.</li>
-            </ul>
-            <div class="timeline-tags"><span class="tag">Excel</span><span class="tag">Atención al cliente</span><span class="tag">Caja</span></div>
-        </div>
-    </div>
-</section>
+<!-- ═════════ NAV ═════════ -->
+<header class="site-header" id="top">
+    <nav class="nav container" aria-label="Navegación principal">
+        <a href="#top" class="brand" aria-label="Inicio">
+            <span class="brand-mark">AD</span>
+            <span class="brand-text">Aldo Delgado<small>Logística · Sistemas</small></span>
+        </a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Abrir menú">
+            <span></span><span></span>
+        </button>
+        <ul class="nav-links" id="nav-menu">
+            <li><a href="#about" data-scramble><span>01</span>Perfil</a></li>
+            <li><a href="#experience" data-scramble><span>02</span>Experiencia</a></li>
+            <li><a href="#projects" data-scramble><span>03</span>Proyectos</a></li>
+            <li><a href="#education" data-scramble><span>04</span>Formación</a></li>
+            <li><a href="#contact" class="nav-cta magnetic">Hablemos <i class="fas fa-arrow-right" aria-hidden="true"></i></a></li>
+        </ul>
+    </nav>
+</header>
 
-<!-- ══ HABILIDADES ══ -->
-<section class="content-section reveal" id="skills">
-    <div class="section-header"><div><span class="section-label">Lo que sé hacer</span><h2>Habilidades</h2></div><div class="accent-line"></div></div>
+<main id="main">
 
-    <div class="tech-stack">
-        <div class="tech-item tech-excel"><i class="fas fa-file-excel"></i><span class="tech-label">Excel</span></div>
-        <div class="tech-item tech-pbi"><i class="fas fa-chart-pie"></i><span class="tech-label">Power BI</span></div>
-        <div class="tech-item tech-html"><i class="fab fa-html5"></i><span class="tech-label">HTML5</span></div>
-        <div class="tech-item tech-css"><i class="fab fa-css3-alt"></i><span class="tech-label">CSS3</span></div>
-        <div class="tech-item tech-php"><i class="fab fa-php"></i><span class="tech-label">PHP</span></div>
-        <div class="tech-item tech-mysql"><i class="fas fa-database"></i><span class="tech-label">MySQL</span></div>
-        <div class="tech-item tech-git"><i class="fab fa-git-alt"></i><span class="tech-label">Git</span></div>
-    </div>
+    <!-- ═════════ HERO ═════════ -->
+    <section class="hero">
+        <div class="grid-bg" aria-hidden="true"></div>
+        <div class="container hero-inner">
+            <div class="hero-meta">
+                <span class="tag"><span class="pulse" aria-hidden="true"></span> Disponible para nuevas oportunidades</span>
+                <span class="mono">Lima, Perú · <time id="clock">--:--</time> (UTC-5)</span>
+            </div>
 
-    <div class="level-legend">
-        <span><span class="lvl l1"><i></i><i></i><i></i></span> Básico</span>
-        <span><span class="lvl l2"><i></i><i></i><i></i></span> Intermedio</span>
-        <span><span class="lvl l3"><i></i><i></i><i></i></span> Avanzado</span>
-    </div>
-
-    <div class="skill-columns">
-        <div class="skill-group">
-            <h3><i class="fas fa-warehouse"></i> Operativas</h3>
-            <div class="skill-row">
-                <div><strong>Operación de almacén</strong><p>Picking, recepción, ubicación e inventarios cíclicos.</p></div>
-                <span class="lvl l3" title="Avanzado"><i></i><i></i><i></i></span>
-            </div>
-            <div class="skill-row">
-                <div><strong>Maquinaria de almacén</strong><p>Transpaleta eléctrica, montacargas, tritón y trilateral.</p></div>
-                <span class="lvl l3" title="Avanzado"><i></i><i></i><i></i></span>
-            </div>
-            <div class="skill-row">
-                <div><strong>Control documental</strong><p>Guías de remisión, conformidad y registro de diferencias.</p></div>
-                <span class="lvl l2" title="Intermedio"><i></i><i></i><i></i></span>
-            </div>
-        </div>
-        <div class="skill-group">
-            <h3><i class="fas fa-laptop-code"></i> Tecnológicas</h3>
-            <div class="skill-row">
-                <div><strong>Excel</strong><p>Tablas dinámicas, segmentadores, SUMAR.SI.CONJUNTO, gráficos.</p></div>
-                <span class="lvl l2" title="Intermedio"><i></i><i></i><i></i></span>
-            </div>
-            <div class="skill-row">
-                <div><strong>HTML &amp; CSS</strong><p>Sitios responsivos como este portafolio.</p></div>
-                <span class="lvl l2" title="Intermedio"><i></i><i></i><i></i></span>
-            </div>
-            <div class="skill-row">
-                <div><strong>Power BI</strong><p>Modelos de datos e informes interactivos (curso de 50 h).</p></div>
-                <span class="lvl l1" title="Básico"><i></i><i></i><i></i></span>
-            </div>
-            <div class="skill-row">
-                <div><strong>PHP, MySQL y Git</strong><p>Formularios, consultas básicas y control de versiones.</p></div>
-                <span class="lvl l1" title="Básico"><i></i><i></i><i></i></span>
-            </div>
-        </div>
-    </div>
-
-    <div class="soft-skills">
-        <h3><i class="fas fa-user-check"></i> Competencias personales</h3>
-        <div class="chips">
-            <span class="chip">Trabajo en equipo</span>
-            <span class="chip">Responsabilidad y puntualidad</span>
-            <span class="chip">Trabajo bajo presión</span>
-            <span class="chip">Proactividad</span>
-            <span class="chip">Atención al detalle</span>
-            <span class="chip">Comunicación efectiva</span>
-        </div>
-    </div>
-</section>
-
-<!-- ══ PROYECTOS ══ -->
-<section class="content-section reveal" id="projects">
-    <div class="section-header"><div><span class="section-label">Lo que he construido</span><h2>Proyectos</h2></div><div class="accent-line"></div></div>
-    <div class="projects-grid">
-        <div class="project-card">
-            <div class="project-thumb-placeholder thumb-excel"><i class="fas fa-chart-bar"></i></div>
-            <div class="project-body">
-                <div class="project-tags"><span class="tag">Excel</span><span class="tag">Tabla Dinámica</span><span class="tag">Segmentación</span></div>
-                <div class="project-title">Dashboard de Ventas con Tabla Dinámica</div>
-                <p class="project-desc">Base de datos de ventas con tabla dinámica, segmentadores por mes y categoría, y gráfico que se actualiza al filtrar. Incluye simulación interactiva y explicación paso a paso.</p>
-                <div class="project-links"><a href="proyectos/dashboard.html" class="project-link"><i class="fas fa-play"></i> Ver simulación</a></div>
-            </div>
-        </div>
-        <div class="project-card">
-            <div class="project-thumb-placeholder thumb-web"><i class="fas fa-code"></i></div>
-            <div class="project-body">
-                <div class="project-tags"><span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">JavaScript</span></div>
-                <div class="project-title">Portafolio Personal</div>
-                <p class="project-desc">Este sitio: diseño responsivo, animaciones al hacer scroll, formulario que abre WhatsApp y un área privada con contraseña y notas guardadas en el navegador.</p>
-                <div class="project-links"><a href="https://github.com/Aldoyzx" target="_blank" rel="noopener" class="project-link"><i class="fab fa-github"></i> Ver en GitHub</a></div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- ══ FORMACIÓN Y CERTIFICADOS ══ -->
-<section class="content-section reveal" id="education">
-    <div class="section-header"><div><span class="section-label">Mi preparación</span><h2>Formación y Certificados</h2></div><div class="accent-line"></div></div>
-    <div class="edu-grid">
-        <div class="edu-card">
-            <div class="edu-icon"><i class="fas fa-graduation-cap"></i></div>
-            <div>
-                <span class="edu-status en-curso">En curso</span>
-                <div class="edu-title">Desarrollo de Sistemas de Información</div>
-                <div class="edu-place">Instituto Superior María Elena Moyano</div>
-                <p class="edu-desc">Programación web, bases de datos, análisis de sistemas y fundamentos de desarrollo de software.</p>
-            </div>
-        </div>
-        <div class="cert-card">
-            <div class="cert-img-wrap" onclick="abrirCert(this)">
-                <img src="visual/certificado-powerbi.jpg" alt="Certificado Power BI — Instituto Europeo de Posgrado" loading="lazy">
-            </div>
-            <div class="cert-info">
-                <div class="cert-icon"><i class="fas fa-certificate"></i></div>
-                <div class="cert-text">
-                    <div class="cert-name">Power BI — 50 horas</div>
-                    <div class="cert-issuer">Instituto Europeo de Posgrado</div>
-                    <div class="cert-year">Junio 2026</div>
+            <div class="hero-grid">
+                <div class="hero-title" data-parallax="-0.18">
+                    <p class="mono eyebrow-mono">[ Auxiliar de Slotting — Saga Falabella ]</p>
+                    <h1 class="display" aria-label="Aldo Delgado Congalla">
+                        <span class="line"><span>Aldo</span></span>
+                        <span class="line"><span class="accent-text">Delgado</span></span>
+                        <span class="line line-sm"><span>Congalla</span></span>
+                    </h1>
                 </div>
-                <a href="visual/certificado-powerbi.pdf" target="_blank" class="cert-pdf" title="Ver PDF"><i class="fas fa-file-pdf"></i></a>
+
+                <figure class="hero-photo tilt" data-parallax="0.12">
+                    <span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span>
+                    <span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
+                    <img src="visual/perf.jpeg" alt="Retrato de Aldo Delgado Congalla" width="420" height="420">
+                    <figcaption class="mono">
+                        <span>ID · ADC-2026</span>
+                        <span>Logística / Sistemas</span>
+                    </figcaption>
+                </figure>
+            </div>
+
+            <div class="hero-bottom">
+                <p class="hero-lead">
+                    Optimizo el <strong>espacio</strong> y el <strong>flujo</strong> del almacén, y uso
+                    <strong>datos</strong> para decidir mejor. Último ciclo de Desarrollo de Sistemas de Información.
+                </p>
+                <div class="hero-actions">
+                    <a href="#experience" class="btn btn-accent magnetic">Ver experiencia <i class="fas fa-arrow-down" aria-hidden="true"></i></a>
+                    <a href="visual/CV-Aldo-Delgado-Congalla.pdf" download class="btn btn-line magnetic"><i class="fas fa-file-arrow-down" aria-hidden="true"></i> Descargar CV</a>
+                </div>
             </div>
         </div>
+    </section>
+
+    <!-- ═════════ MARQUEE DOBLE ═════════ -->
+    <div class="marquees" aria-label="Áreas: slotting, picking, inventarios, Excel, Power BI, desarrollo de sistemas, JavaScript, React, Node.js y PostgreSQL">
+        <div class="marquee marquee-b" aria-hidden="true"><div class="marquee-track" data-speed="-0.6"><span>JavaScript</span><i>✦</i><span>React</span><i>✦</i><span>Node.js</span><i>✦</i><span>PostgreSQL</span><i>✦</i><span>HTML5</span><i>✦</i><span>CSS3</span><i>✦</i><span>Three.js</span><i>✦</i><span>Git</span><i>✦</i><span>JavaScript</span><i>✦</i><span>React</span><i>✦</i><span>Node.js</span><i>✦</i><span>PostgreSQL</span><i>✦</i><span>HTML5</span><i>✦</i><span>CSS3</span><i>✦</i><span>Three.js</span><i>✦</i><span>Git</span><i>✦</i></div></div>
+        <div class="marquee" aria-hidden="true"><div class="marquee-track" data-speed="0.8"><span>Slotting</span><i>✦</i><span>Picking</span><i>✦</i><span>Inventarios</span><i>✦</i><span>Excel</span><i>✦</i><span>Power BI</span><i>✦</i><span>Desarrollo de sistemas</span><i>✦</i><span>Slotting</span><i>✦</i><span>Picking</span><i>✦</i><span>Inventarios</span><i>✦</i><span>Excel</span><i>✦</i><span>Power BI</span><i>✦</i><span>Desarrollo de sistemas</span><i>✦</i></div></div>
     </div>
 
-    <div class="lang-grid">
-        <div class="lang-card">
-            <div class="lang-head"><span><i class="fas fa-language"></i> Español</span><span class="lang-level">Nativo</span></div>
+    <!-- ═════════ CIFRAS ═════════ -->
+    <section class="stats" aria-label="Datos clave">
+        <div class="container stats-grid">
+            <div class="stat reveal"><span class="stat-num" data-count="3" data-suffix="+">3+</span><span class="stat-label">Años de experiencia laboral</span></div>
+            <div class="stat reveal"><span class="stat-num" data-count="2">2</span><span class="stat-label">Puestos en Saga Falabella</span></div>
+            <div class="stat reveal"><span class="stat-num" data-count="4">4</span><span class="stat-label">Equipos de almacén operados</span></div>
+            <div class="stat reveal"><span class="stat-num" data-count="50" data-suffix="h">50h</span><span class="stat-label">Certificación en Power BI</span></div>
         </div>
-        <div class="lang-card">
-            <div class="lang-head"><span><i class="fas fa-language"></i> Inglés</span><span class="lang-level muted">Básico</span></div>
-        </div>
-        <div class="lang-card interests">
-            <div class="lang-head"><span><i class="fas fa-star"></i> Intereses</span></div>
-            <div class="chips">
-                <span class="chip"><i class="fas fa-truck-loading"></i> Logística</span>
-                <span class="chip"><i class="fas fa-chart-line"></i> Análisis de datos</span>
-                <span class="chip"><i class="fas fa-code"></i> Desarrollo web</span>
-                <span class="chip"><i class="fas fa-cogs"></i> Automatización</span>
+    </section>
+
+    <!-- ═════════ 01 PERFIL ═════════ -->
+    <section class="section" id="about">
+        <div class="container">
+            <header class="section-head reveal">
+                <span class="index mono">01</span>
+                <h2 class="display-sm" data-shift="-6">Perfil</h2>
+            </header>
+            <p class="statement words">
+                Empecé en el piso del almacén y hoy decido <em>dónde vive cada producto</em>.
+                Combino la <em>operación</em> con la <em>tecnología</em> para que todo fluya más rápido.
+            </p>
+            <div class="about-grid">
+                <figure class="about-visual" data-parallax="0.08">
+                    <span class="av-desk wipe"><span class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></span><img src="visual/shots/rack-b-d.jpg" alt="Mapa de calor de ocupación del rack, uno de mis proyectos" loading="lazy" width="1200" height="750"></span>
+                    <span class="av-phone wipe" data-parallax="-0.15"><img src="visual/shots/slotting-a-m.jpg" alt="Simulador de slotting en celular" loading="lazy" width="480" height="1040"></span>
+                    <figcaption class="mono">Del piso del almacén a la pantalla</figcaption>
+                </figure>
+                <div class="about-text reveal">
+                    <p>Soy profesional de operaciones logísticas en Saga Falabella. Empecé como auxiliar de almacén y hoy formo parte del área de <strong>slotting</strong>, donde asigno y reubico productos según su rotación y volumen.</p>
+                    <p>En paralelo curso el último ciclo de <strong>Desarrollo de Sistemas de Información</strong>. Trabajo con Excel, Power BI y bases de datos para analizar información operativa y proponer mejoras.</p>
+                    <dl class="details">
+                    <div><dt class="mono">Institución</dt><dd>I.S. María Elena Moyano</dd></div>
+                    <div><dt class="mono">Carrera</dt><dd>Desarrollo de Sistemas de Información</dd></div>
+                    <div><dt class="mono">Ubicación</dt><dd>Lima, Perú</dd></div>
+                    <div><dt class="mono">Idiomas</dt><dd>Español nativo · Inglés básico</dd></div>
+                    </dl>
+                </div>
             </div>
         </div>
+    </section>
+
+    <!-- ═════════ 02 EXPERIENCIA ═════════ -->
+    <section class="section section-line" id="experience">
+        <div class="container">
+            <header class="section-head reveal">
+                <span class="index mono">02</span>
+                <h2 class="display-sm" data-shift="6">Experiencia</h2>
+            </header>
+
+            <div class="exp-layout">
+            <aside class="exp-aside">
+                <div class="exp-sticky">
+                    <figure class="exp-visual wipe">
+                        <img src="visual/shots/rack-a-d.jpg" alt="Panel de operación de rack: ocupación, recibo y dónde guardar" loading="lazy" width="1200" height="750">
+                    </figure>
+                    <p class="mono exp-caption">Lo que veo cada día en el almacén lo convierto en herramientas.</p>
+                    <ul class="exp-facts">
+                        <li><strong>2</strong><span>puestos en Saga Falabella</span></li>
+                        <li><strong>4</strong><span>equipos de almacén</span></li>
+                    </ul>
+                </div>
+            </aside>
+            <div class="jobs">
+                <article class="job job-current reveal spot">
+                    <div class="job-side">
+                        <span class="job-date mono">2026 — Presente</span>
+                        <span class="job-company">Saga Falabella</span>
+                        <span class="badge-now mono">Puesto actual</span>
+                    </div>
+                    <div class="job-main">
+                        <h3>Auxiliar de Slotting</h3>
+                        <ul>
+                            <li>Asignación y reubicación de productos según rotación, volumen y características de cada SKU.</li>
+                            <li>Relevamiento y control de la ocupación de ubicaciones y estanterías.</li>
+                            <li>Coordinación con picking y recepción para mantener las ubicaciones actualizadas.</li>
+                            <li>Registro de movimientos y reportes de ocupación en Excel.</li>
+                        </ul>
+                    </div>
+                </article>
+
+                <article class="job reveal spot">
+                    <div class="job-side">
+                        <span class="job-date mono">2025 — 2026</span>
+                        <span class="job-company">Saga Falabella</span>
+                    </div>
+                    <div class="job-main">
+                        <h3>Auxiliar de Almacén</h3>
+                        <ul>
+                            <li>Picking y preparación de pedidos según orden de salida, con precisión y rapidez.</li>
+                            <li>Recepción, almacenamiento y ubicación de mercadería.</li>
+                            <li>Apoyo en inventarios cíclicos: conteo físico y registro de diferencias.</li>
+                            <li>Operación de transpaleta eléctrica, montacargas, tritón y trilateral.</li>
+                        </ul>
+                    </div>
+                </article>
+
+                <article class="job reveal spot">
+                    <div class="job-side">
+                        <span class="job-date mono">2023 — 2024</span>
+                        <span class="job-company">Tienda Familiar</span>
+                    </div>
+                    <div class="job-main">
+                        <h3>Auxiliar de Caja</h3>
+                        <ul>
+                            <li>Registro diario de ingresos y egresos en Excel y apoyo en el cierre de caja.</li>
+                            <li>Atención al cliente y cobro en efectivo.</li>
+                        </ul>
+                    </div>
+                </article>
+            </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═════════ COMPETENCIAS ═════════ -->
+    <section class="section section-line" id="skills">
+        <div class="container">
+            <header class="section-head reveal">
+                <span class="index mono">+</span>
+                <h2 class="display-sm" data-shift="-6">Competencias</h2>
+            </header>
+            <div class="bento">
+                <article class="tile tile-lg reveal spot">
+                    <div class="tile-head"><i class="fas fa-boxes-stacked" aria-hidden="true"></i><span class="mono">Core</span></div>
+                    <h3>Logística y almacén</h3>
+                    <p>Slotting, picking, recepción, inventarios cíclicos y control de ubicaciones.</p>
+                    <ul class="chips"><li>Slotting</li><li>Picking</li><li>Recepción</li><li>Inventarios cíclicos</li><li>Control de ubicaciones</li></ul>
+                </article>
+                <article class="tile tile-accent reveal spot">
+                    <div class="tile-head"><i class="fas fa-dolly" aria-hidden="true"></i><span class="mono">Equipos</span></div>
+                    <h3>Maquinaria</h3>
+                    <ul class="list-plain"><li>Transpaleta eléctrica</li><li>Montacargas</li><li>Tritón</li><li>Trilateral</li></ul>
+                </article>
+                <article class="tile reveal spot">
+                    <div class="tile-head"><i class="fas fa-chart-pie" aria-hidden="true"></i><span class="mono">Datos</span></div>
+                    <h3>Análisis de datos</h3>
+                    <ul class="chips"><li>Excel intermedio</li><li>Tablas dinámicas</li><li>Segmentación</li><li>Power BI</li></ul>
+                </article>
+                <article class="tile reveal spot">
+                    <div class="tile-head"><i class="fas fa-code" aria-hidden="true"></i><span class="mono">Dev</span></div>
+                    <h3>Desarrollo</h3>
+                    <ul class="chips"><li>HTML5</li><li>CSS3</li><li>PHP</li><li>MySQL</li><li>Git</li></ul>
+                </article>
+                <article class="tile reveal spot">
+                    <div class="tile-head"><i class="fas fa-people-group" aria-hidden="true"></i><span class="mono">Soft</span></div>
+                    <h3>Personales</h3>
+                    <ul class="chips"><li>Atención al detalle</li><li>Trabajo en equipo</li><li>Trabajo bajo presión</li><li>Proactividad</li></ul>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═════════ 03 PROYECTOS · vitrina giratoria ═════════ -->
+    <section class="section section-line" id="projects">
+        <div class="container">
+            <header class="section-head reveal">
+                <span class="index mono">03</span>
+                <h2 class="display-sm" data-shift="6">Proyectos</h2>
+            </header>
+            <p class="statement statement-sm words">Herramientas que nacen de problemas reales del almacén y de la carrera: probadas en escritorio y celular, con demos que puedes abrir ahora mismo.</p>
+
+            <div class="showcase" id="showcase" aria-roledescription="carrusel" aria-label="Proyectos destacados" data-interval="6500">
+                <div class="sc-stage" id="sc-stage">
+                    <figure class="sc-slide" data-index="0" aria-hidden="false">
+                        <a href="proyectos/slotting/index.html" class="sc-desk" data-cursor="Abrir" tabindex="-1" aria-label="Abrir Simulador de slotting ABC">
+                            <span class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></span>
+                            <img src="visual/shots/slotting-a-d.jpg" alt="Captura de Simulador de slotting ABC en escritorio" width="1200" height="750">
+                        </a>
+                        <span class="sc-phone" aria-hidden="true"><img src="visual/shots/slotting-a-m.jpg" alt="" width="480" height="1040"></span>
+                    </figure>
+                    <figure class="sc-slide" data-index="1" aria-hidden="true">
+                        <a href="proyectos/rack/index.html" class="sc-desk" data-cursor="Abrir" tabindex="-1" aria-label="Abrir Rack · Operación">
+                            <span class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></span>
+                            <img src="visual/shots/rack-b-d.jpg" alt="Captura de Rack · Operación en escritorio" width="1200" height="750">
+                        </a>
+                        <span class="sc-phone" aria-hidden="true"><img src="visual/shots/rack-a-m.jpg" alt="" width="480" height="1040"></span>
+                    </figure>
+                    <figure class="sc-slide" data-index="2" aria-hidden="true">
+                        <a href="proyectos/parihuelas/index.html" class="sc-desk" data-cursor="Abrir" tabindex="-1" aria-label="Abrir Calculadora de parihuelas">
+                            <span class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></span>
+                            <img src="visual/shots/parihuelas-a-d.jpg" alt="Captura de Calculadora de parihuelas en escritorio" loading="lazy" width="1200" height="750">
+                        </a>
+                        <span class="sc-phone" aria-hidden="true"><img src="visual/shots/parihuelas-a-m.jpg" alt="" loading="lazy" width="480" height="1040"></span>
+                    </figure>
+                    <figure class="sc-slide" data-index="3" aria-hidden="true">
+                        <a href="proyectos/frio-valle/index.html" class="sc-desk" data-cursor="Abrir" tabindex="-1" aria-label="Abrir Frío Valle · Monitor de frío">
+                            <span class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></span>
+                            <img src="visual/shots/frio-a-d.jpg" alt="Captura de Frío Valle · Monitor de frío en escritorio" loading="lazy" width="1200" height="750">
+                        </a>
+                        <span class="sc-phone" aria-hidden="true"><img src="visual/shots/frio-b-m.jpg" alt="" loading="lazy" width="480" height="1040"></span>
+                    </figure>
+                    <figure class="sc-slide" data-index="4" aria-hidden="true">
+                        <a href="https://github.com/Aldoyzx/colonial-contingencia" target="_blank" rel="noopener noreferrer" class="sc-desk" data-cursor="Abrir" tabindex="-1" aria-label="Abrir Centro de Contingencia">
+                            <span class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></span>
+                            <img src="visual/shots/contingencia-a-d.jpg" alt="Captura de Centro de Contingencia en escritorio" loading="lazy" width="1200" height="750">
+                        </a>
+                        <span class="sc-phone" aria-hidden="true"><img src="visual/shots/contingencia-a-m.jpg" alt="" loading="lazy" width="480" height="1040"></span>
+                    </figure>
+                    <span class="sc-glow" aria-hidden="true"></span>
+                </div>
+
+                <div class="sc-side">
+                    <div class="sc-panels" aria-live="polite">
+                    <article class="sc-panel is-active" id="p-slotting" data-index="0" aria-roledescription="diapositiva" aria-label="1 de 5: Simulador de slotting ABC">
+                        <p class="mono p-tag"><span>01</span>Logística + Desarrollo</p>
+                        <h3 class="scramble-in">Simulador de slotting ABC</h3>
+                        <p class="p-desc">Clasifica productos por rotación (ABC), los reubica en el plano del almacén según su distancia a la zona de despacho y calcula cuánto se reduce el recorrido de picking.</p>
+                        <ul class="p-points"><li>Cortes A/B/C ajustables y curva de Pareto en SVG</li><li>Plano interactivo antes y después de reubicar</li><li>Importa y exporta CSV para trabajar con datos reales</li></ul>
+                        <div class="p-metric"><strong>56%</strong><span>menos recorrido con los datos de ejemplo</span></div>
+                        <ul class="p-stack" aria-label="Tecnologías"><li><span class="dot" style="--brand:#F7DF1E"></span>JavaScript</li><li><span class="dot" style="--brand:#E34F26"></span>HTML5</li><li><span class="dot" style="--brand:#2965F1"></span>CSS3</li><li><span class="dot" style="--brand:#FFB13B"></span>SVG</li></ul>
+                        <div class="p-links"><a href="proyectos/slotting/index.html" class="btn btn-accent magnetic">Abrir demo <i class="fas fa-arrow-right" aria-hidden="true"></i></a></div>
+                        
+                    </article>
+                    <article class="sc-panel" id="p-rack" data-index="1" aria-roledescription="diapositiva" aria-label="2 de 5: Rack · Operación" aria-hidden="true" inert>
+                        <p class="mono p-tag"><span>02</span>Almacén · Datos</p>
+                        <h3 class="scramble-in">Rack · Operación</h3>
+                        <p class="p-desc">Herramienta para la zona de rack: mapa de calor de ocupación posición por posición, sugerencia de dónde guardar lo que llega, cálculo del recibo y reportes de incidencias con bitácora.</p>
+                        <ul class="p-points"><li>Mapa de calor de 1 456 ubicaciones por pasillo y nivel</li><li>Sugerencia de ubicaciones libres por zona y clase</li><li>Modo demo y datos guardados en el navegador</li></ul>
+                        <div class="p-metric"><strong>1 456</strong><span>ubicaciones en el mapa de calor</span></div>
+                        <ul class="p-stack" aria-label="Tecnologías"><li><span class="dot" style="--brand:#F7DF1E"></span>JavaScript</li><li><span class="dot" style="--brand:#E34F26"></span>HTML5</li><li><span class="dot" style="--brand:#2965F1"></span>CSS3</li><li><span class="dot" style="--brand:#D4FF3F"></span>Web Storage y Crypto</li></ul>
+                        <div class="p-links"><a href="proyectos/rack/index.html" class="btn btn-accent magnetic">Abrir demo <i class="fas fa-arrow-right" aria-hidden="true"></i></a></div>
+                        
+                    </article>
+                    <article class="sc-panel" id="p-parihuelas" data-index="2" aria-roledescription="diapositiva" aria-label="3 de 5: Calculadora de parihuelas" aria-hidden="true" inert>
+                        <p class="mono p-tag"><span>03</span>Paletizado</p>
+                        <h3 class="scramble-in">Calculadora de parihuelas</h3>
+                        <p class="p-desc">Con las medidas de la caja calcula el mejor armado: cajas por capa, capas, unidades por parihuela, altura, peso y patrón por capa. Compara parihuela americana, europea e industrial.</p>
+                        <ul class="p-points"><li>Motor de cálculo separado de la interfaz</li><li>11 pruebas automáticas con Node.js</li><li>Vista 3D del armado con Three.js</li></ul>
+                        <div class="p-metric"><strong>11/11</strong><span>pruebas automáticas aprobadas</span></div>
+                        <ul class="p-stack" aria-label="Tecnologías"><li><span class="dot" style="--brand:#F7DF1E"></span>JavaScript</li><li><span class="dot" style="--brand:#E34F26"></span>HTML5</li><li><span class="dot" style="--brand:#2965F1"></span>CSS3</li><li><span class="dot" style="--brand:#FFFFFF"></span>Three.js</li><li><span class="dot" style="--brand:#5FA04E"></span>Node.js</li></ul>
+                        <div class="p-links"><a href="proyectos/parihuelas/index.html" class="btn btn-accent magnetic">Abrir demo <i class="fas fa-arrow-right" aria-hidden="true"></i></a></div>
+                        
+                    </article>
+                    <article class="sc-panel" id="p-frio" data-index="3" aria-roledescription="diapositiva" aria-label="4 de 5: Frío Valle · Monitor de frío" aria-hidden="true" inert>
+                        <p class="mono p-tag"><span>04</span>Cadena de frío</p>
+                        <h3 class="scramble-in">Frío Valle · Monitor de frío</h3>
+                        <p class="p-desc">Sistema para una planta de frío: temperatura por cámara, alarmas con escalamiento, mapa de cámaras por posición, recepción y despacho de lotes, plan HACCP, seguridad y accesos por rol.</p>
+                        <ul class="p-points"><li>Mapa de cámaras con FEFO y días en cámara</li><li>Alarmas, mantenimiento e indicadores por rol</li><li>Contraseñas con hash SHA-256; datos simulados</li></ul>
+                        <div class="p-metric"><strong>3</strong><span>cámaras monitoreadas en la demo</span></div>
+                        <ul class="p-stack" aria-label="Tecnologías"><li><span class="dot" style="--brand:#F7DF1E"></span>JavaScript</li><li><span class="dot" style="--brand:#E34F26"></span>HTML5</li><li><span class="dot" style="--brand:#2965F1"></span>CSS3</li><li><span class="dot" style="--brand:#D4FF3F"></span>Web Storage y Crypto</li></ul>
+                        <div class="p-links"><a href="proyectos/frio-valle/index.html" class="btn btn-accent magnetic">Abrir demo <i class="fas fa-arrow-right" aria-hidden="true"></i></a></div>
+                        <p class="mono p-note">Cuentas demo en la pantalla de ingreso</p>
+                    </article>
+                    <article class="sc-panel" id="p-contingencia" data-index="4" aria-roledescription="diapositiva" aria-label="5 de 5: Centro de Contingencia" aria-hidden="true" inert>
+                        <p class="mono p-tag"><span>05</span>Full-stack · Grupal</p>
+                        <h3 class="scramble-in">Centro de Contingencia</h3>
+                        <p class="p-desc">Sistema de respuesta a incidentes basado en el caso Colonial Pipeline: plan de contingencia como máquina de estados, evidencias multimedia con verificación de integridad, analítica, MFA y roles. Desplegado en la nube.</p>
+                        <ul class="p-points"><li>Frontend en React y API en Node.js + Express</li><li>PostgreSQL, MFA con código QR y bitácora de seguridad</li><li>Desplegado en Render</li></ul>
+                        <div class="p-metric"><strong>Equipo</strong><span>proyecto académico grupal</span></div>
+                        <ul class="p-stack" aria-label="Tecnologías"><li><span class="dot" style="--brand:#61DAFB"></span>React</li><li><span class="dot" style="--brand:#5FA04E"></span>Node.js</li><li><span class="dot" style="--brand:#BFBFBF"></span>Express</li><li><span class="dot" style="--brand:#4169E1"></span>PostgreSQL</li><li><span class="dot" style="--brand:#F05032"></span>Git y GitHub</li><li><span class="dot" style="--brand:#46E3B7"></span>Render</li></ul>
+                        <div class="p-links"><a href="https://github.com/Aldoyzx/colonial-contingencia" target="_blank" rel="noopener noreferrer" class="btn btn-accent magnetic">Ver código <i class="fab fa-github" aria-hidden="true"></i></a><a href="https://centro-contingencia.onrender.com" target="_blank" rel="noopener noreferrer" class="btn btn-line magnetic">Demo en vivo <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div>
+                        <p class="mono p-note">La demo puede tardar ~1 min en despertar</p>
+                    </article>
+                    </div>
+                    <div class="sc-controls">
+                        <button type="button" class="sc-btn magnetic" data-dir="-1" aria-label="Proyecto anterior"><i class="fas fa-arrow-left" aria-hidden="true"></i></button>
+                        <button type="button" class="sc-btn sc-play magnetic" aria-label="Pausar el carrusel" aria-pressed="false"><i class="fas fa-pause" aria-hidden="true"></i></button>
+                        <button type="button" class="sc-btn magnetic" data-dir="1" aria-label="Proyecto siguiente"><i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+                        <span class="sc-count mono"><span id="sc-current">01</span> / 05</span>
+                    </div>
+                </div>
+
+                <ol class="sc-tabs" aria-label="Elegir proyecto">
+                    <li><button type="button" class="sc-tab is-active" data-go="0" aria-label="Ver proyecto 1: Simulador de slotting ABC" aria-current="true"><span class="mono">01</span><span class="sc-tab-name">Simulador de slotting ABC</span><span class="sc-tab-bar" aria-hidden="true"><span></span></span></button></li><li><button type="button" class="sc-tab" data-go="1" aria-label="Ver proyecto 2: Rack · Operación" aria-current="false"><span class="mono">02</span><span class="sc-tab-name">Rack · Operación</span><span class="sc-tab-bar" aria-hidden="true"><span></span></span></button></li><li><button type="button" class="sc-tab" data-go="2" aria-label="Ver proyecto 3: Calculadora de parihuelas" aria-current="false"><span class="mono">03</span><span class="sc-tab-name">Calculadora de parihuelas</span><span class="sc-tab-bar" aria-hidden="true"><span></span></span></button></li><li><button type="button" class="sc-tab" data-go="3" aria-label="Ver proyecto 4: Frío Valle · Monitor de frío" aria-current="false"><span class="mono">04</span><span class="sc-tab-name">Frío Valle · Monitor de frío</span><span class="sc-tab-bar" aria-hidden="true"><span></span></span></button></li><li><button type="button" class="sc-tab" data-go="4" aria-label="Ver proyecto 5: Centro de Contingencia" aria-current="false"><span class="mono">05</span><span class="sc-tab-name">Centro de Contingencia</span><span class="sc-tab-bar" aria-hidden="true"><span></span></span></button></li>
+                </ol>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═════════ 04 FORMACIÓN ═════════ -->
+    <section class="section section-line" id="education">
+        <div class="container">
+            <header class="section-head reveal">
+                <span class="index mono">04</span>
+                <h2 class="display-sm" data-shift="-6">Formación</h2>
+            </header>
+            <div class="edu-grid">
+                <article class="edu reveal spot">
+                    <span class="mono edu-kicker">Carrera técnica</span>
+                    <h3>Desarrollo de Sistemas de Información</h3>
+                    <p class="edu-inst">Instituto Superior María Elena Moyano</p>
+                    <div class="edu-progress">
+                        <div class="edu-progress-head mono"><span>Avance</span><span>Último ciclo</span></div>
+                        <div class="bar" aria-hidden="true"><span></span></div>
+                    </div>
+                </article>
+
+                <article class="edu edu-cert reveal spot">
+                    <button type="button" class="cert-thumb" data-cursor="Ampliar" data-cert="visual/cert-powerbi.jpg" aria-label="Ver certificado de Power BI en grande">
+                        <img src="visual/cert-powerbi.jpg" alt="Certificado del curso Power BI, Instituto Europeo de Posgrado" loading="lazy" width="1287" height="910">
+                        <span class="cert-zoom mono"><i class="fas fa-up-right-and-down-left-from-center" aria-hidden="true"></i> Ver certificado</span>
+                    </button>
+                    <div class="cert-info">
+                        <span class="mono edu-kicker">Certificación · Jun 2026</span>
+                        <h3>Power BI — 50 horas</h3>
+                        <p class="edu-inst">Instituto Europeo de Posgrado · Madrid</p>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═════════ 05 CONTACTO ═════════ -->
+    <section class="section section-line contact" id="contact">
+        <div class="container">
+            <header class="section-head reveal">
+                <span class="index mono">05</span>
+                <span class="mono muted">¿Tienes una oportunidad?</span>
+            </header>
+            <a href="mailto:delgadocongallaaldo@gmail.com" class="mega-cta reveal" data-cursor="Escríbeme">
+                Hablemos <i class="fas fa-arrow-right" aria-hidden="true"></i>
+            </a>
+
+            <div class="contact-grid">
+                <ul class="contact-list reveal">
+                    <li><span class="mono">Correo</span><a href="mailto:delgadocongallaaldo@gmail.com">delgadocongallaaldo@gmail.com</a></li>
+                    <li><span class="mono">Teléfono</span><a href="tel:+51982184836">+51 982 184 836</a></li>
+                    <li><span class="mono">LinkedIn</span><a href="https://www.linkedin.com/in/aldo-dc-218a71415" target="_blank" rel="noopener noreferrer">in/aldo-dc-218a71415</a></li>
+                    <li><span class="mono">GitHub</span><a href="https://github.com/Aldoyzx" target="_blank" rel="noopener noreferrer">github.com/Aldoyzx</a></li>
+                </ul>
+
+                <form class="contact-form reveal" id="contact-form" novalidate>
+                    <div class="form-row">
+                        <div class="field">
+                            <label for="wa-nombre">Nombre</label>
+                            <input type="text" id="wa-nombre" name="nombre" autocomplete="name" maxlength="80" required>
+                        </div>
+                        <div class="field">
+                            <label for="wa-email">Correo</label>
+                            <input type="email" id="wa-email" name="email" autocomplete="email" maxlength="120" required>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="wa-asunto">Asunto</label>
+                        <input type="text" id="wa-asunto" name="asunto" maxlength="120">
+                    </div>
+                    <div class="field">
+                        <label for="wa-mensaje">Mensaje</label>
+                        <textarea id="wa-mensaje" name="mensaje" maxlength="1500" required></textarea>
+                    </div>
+                    <p class="form-error" id="form-error" role="alert"></p>
+                    <button type="submit" class="btn btn-accent"><i class="fab fa-whatsapp" aria-hidden="true"></i> Enviar por WhatsApp</button>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- ═════════ FOOTER ═════════ -->
+<footer class="site-footer">
+    <div class="container footer-top">
+        <p class="mono">© <span id="year">2026</span> Aldo Delgado Congalla</p>
+        <ul class="footer-social">
+            <li><a href="https://www.linkedin.com/in/aldo-dc-218a71415" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fab fa-linkedin-in" aria-hidden="true"></i></a></li>
+            <li><a href="https://github.com/Aldoyzx" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a></li>
+            <li><a href="mailto:delgadocongallaaldo@gmail.com" aria-label="Correo"><i class="fas fa-envelope" aria-hidden="true"></i></a></li>
+        </ul>
+        <a href="#top" class="mono back-top">Volver arriba ↑</a>
     </div>
-</section>
-
-<div class="cert-modal" id="cert-modal" onclick="cerrarCert(event)">
-    <span class="cert-modal-close" onclick="cerrarCert()">&times;</span>
-    <img id="cert-modal-img" src="" alt="Certificado">
-</div>
-
-<!-- ══ CONTACTO ══ -->
-<section class="content-section reveal" id="contact">
-    <div class="section-header"><div><span class="section-label">Hablemos</span><h2>Contacto</h2></div><div class="accent-line"></div></div>
-    <div class="contact-wrapper">
-        <div class="contact-info">
-            <h3>¿Tienes una oportunidad?</h3>
-            <p>Estoy disponible para puestos en almacén, logística, análisis de datos o desarrollo web, y también para proyectos freelance. Respondo rápido por WhatsApp o correo.</p>
-            <div class="contact-links">
-                <a href="mailto:delgadocongallaaldo@gmail.com" class="contact-link"><i class="fas fa-envelope"></i> delgadocongallaaldo@gmail.com</a>
-                <button type="button" class="copy-btn" onclick="copiarCorreo(this)"><i class="far fa-copy"></i> Copiar correo</button>
-                <a href="tel:+51982184836" class="contact-link"><i class="fas fa-phone"></i> +51 982 184 836</a>
-                <a href="https://www.linkedin.com/in/aldo-dc-218a71415" target="_blank" rel="noopener" class="contact-link"><i class="fab fa-linkedin"></i> LinkedIn</a>
-                <a href="https://github.com/Aldoyzx" target="_blank" rel="noopener" class="contact-link"><i class="fab fa-github"></i> GitHub</a>
-            </div>
-        </div>
-        <form class="contact-form" onsubmit="enviarWhatsApp(event)">
-            <div class="form-row">
-                <div class="form-group"><label for="wa-nombre">Nombre</label><input type="text" id="wa-nombre" placeholder="Tu nombre" required></div>
-                <div class="form-group"><label for="wa-email">Email</label><input type="email" id="wa-email" placeholder="tu@email.com" required></div>
-            </div>
-            <div class="form-group"><label for="wa-asunto">Asunto</label><input type="text" id="wa-asunto" placeholder="¿En qué te puedo ayudar?"></div>
-            <div class="form-group"><label for="wa-mensaje">Mensaje</label><textarea id="wa-mensaje" placeholder="Cuéntame sobre la oportunidad..." required></textarea></div>
-            <button type="submit" class="form-submit"><i class="fab fa-whatsapp"></i> Enviar por WhatsApp</button>
-        </form>
-    </div>
-</section>
-
-<footer>
-    <p>Diseñado y desarrollado por <span>Aldo DC</span> · <span id="year">2026</span> · <a href="privado.html" class="footer-private"><i class="fas fa-lock"></i> Mi espacio</a></p>
+    <p class="footer-word" aria-hidden="true">Aldo Delgado</p>
 </footer>
 
-<button class="to-top" id="to-top" aria-label="Volver arriba" onclick="window.scrollTo({top:0,behavior:'smooth'})"><i class="fas fa-arrow-up"></i></button>
+<div class="modal" id="cert-modal" role="dialog" aria-modal="true" aria-label="Certificado" hidden>
+    <button type="button" class="modal-close" aria-label="Cerrar">&times;</button>
+    <img id="cert-modal-img" src="" alt="Certificado ampliado">
+</div>
 
-<script>
-    document.getElementById('year').textContent = new Date().getFullYear();
-    setTimeout(() => { const c=document.getElementById('cursor'); if(c) c.style.display='none'; }, 3000);
-
-    /* Animaciones al hacer scroll */
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(e => {
-            if (!e.isIntersecting) return;
-            e.target.classList.add('visible');
-            e.target.querySelectorAll('.stat-number[data-target]').forEach(el => {
-                if (el.dataset.done) return; el.dataset.done = 1;
-                const target=+el.dataset.target, suffix=el.dataset.suffix||'';
-                let count=0; const step=Math.max(1,Math.ceil(target/40));
-                const t=setInterval(()=>{ count=Math.min(count+step,target); el.textContent=count+suffix; if(count>=target) clearInterval(t); },30);
-            });
-        });
-    }, { threshold: 0.12 });
-    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-
-    /* Menú móvil */
-    const navToggle = document.getElementById('nav-toggle'), navLinks = document.getElementById('nav-links');
-    navToggle.addEventListener('click', () => {
-        const open = navLinks.classList.toggle('open');
-        navToggle.innerHTML = open ? '<i class="fas fa-times"></i>' : '<i class="fas fa-bars"></i>';
-    });
-    navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
-        navLinks.classList.remove('open'); navToggle.innerHTML = '<i class="fas fa-bars"></i>';
-    }));
-
-    /* Sección activa en el menú + botón volver arriba */
-    const secciones = [...document.querySelectorAll('section[id]')];
-    const toTop = document.getElementById('to-top');
-    window.addEventListener('scroll', () => {
-        const y = window.scrollY + 120;
-        let actual = '';
-        secciones.forEach(s => { if (s.offsetTop <= y) actual = s.id; });
-        navLinks.querySelectorAll('a[href^="#"]').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + actual));
-        toTop.classList.toggle('show', window.scrollY > 600);
-    }, { passive: true });
-
-    /* Certificado */
-    function abrirCert(wrap) {
-        document.getElementById('cert-modal-img').src = wrap.querySelector('img').src;
-        document.getElementById('cert-modal').classList.add('open');
-        document.body.style.overflow = 'hidden';
-    }
-    function cerrarCert(e) {
-        if (e && e.target!==document.getElementById('cert-modal') && !e.target.classList.contains('cert-modal-close')) return;
-        document.getElementById('cert-modal').classList.remove('open');
-        document.body.style.overflow = '';
-    }
-    document.addEventListener('keydown', e => { if(e.key==='Escape'){ document.getElementById('cert-modal').classList.remove('open'); document.body.style.overflow=''; }});
-
-    /* Copiar correo */
-    function copiarCorreo(btn) {
-        const correo = 'delgadocongallaaldo@gmail.com';
-        const ok = () => { btn.innerHTML = '<i class="fas fa-check"></i> ¡Copiado!'; setTimeout(()=>btn.innerHTML='<i class="far fa-copy"></i> Copiar correo', 1800); };
-        if (navigator.clipboard) navigator.clipboard.writeText(correo).then(ok).catch(()=>prompt('Copia el correo:', correo));
-        else prompt('Copia el correo:', correo);
-    }
-
-    /* Formulario a WhatsApp */
-    function enviarWhatsApp(e) {
-        e.preventDefault();
-        const t='51982184836';
-        const n=document.getElementById('wa-nombre').value.trim();
-        const em=document.getElementById('wa-email').value.trim();
-        const a=document.getElementById('wa-asunto').value.trim();
-        const m=document.getElementById('wa-mensaje').value.trim();
-        const txt=`Hola Aldo, te escribo desde tu portafolio \u{1F44B}\n\n*Nombre:* ${n}\n*Email:* ${em}\n*Asunto:* ${a||'Sin asunto'}\n\n*Mensaje:*\n${m}`;
-        window.open(`https://wa.me/${t}?text=${encodeURIComponent(txt)}`,'_blank');
-    }
-</script>
+<script src="js/main.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,1867 @@
+<!doctype html><html lang="es"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><meta name="description" content="Herramienta web para la zona de rack: dónde guardar, ocupación por pasillo con mapa de calor, recibo y reportes.">
+<meta name="theme-color" content="#0A0A0A">
+<style id="pf-shared">
+html{overflow-x:clip}
+.pf-bar{position:relative;width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);box-sizing:border-box;z-index:9999;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;min-height:40px;background:#0A0A0A;color:#F4F4F2;font:500 13px/1.2 'Geist','IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;border-bottom:1px solid rgba(255,255,255,.1)}
+.pf-bar a{color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:8px;min-height:40px}
+.pf-bar a:hover{color:#D4FF3F}
+.pf-bar .pf-mark{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:#D4FF3F;color:#0A0A0A;font-weight:800;font-size:10px;letter-spacing:.02em}
+.pf-bar .pf-tag{font-family:'Geist Mono','IBM Plex Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#A1A1A1}
+@media (max-width:560px){.pf-bar .pf-tag{display:none}}
+/* Pestañas desplazables: degradado que avisa que hay más opciones */
+.tabs{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);scroll-behavior:smooth}
+.tabs.pf-end{-webkit-mask-image:none;mask-image:none}
+</style>
+</head><body>
+<div class="pf-bar" role="navigation" aria-label="Portafolio">
+<a href="../../index.html#projects"><span aria-hidden="true">&larr;</span><span class="pf-mark" aria-hidden="true">AD</span>Volver al portafolio</a>
+<span class="pf-tag">Proyecto de Aldo Delgado</span>
+</div>
+
+<title>Rack · Operación | Aldo Delgado Congalla</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: barra con pestañas · Operación (KPIs, lo que llega, alertas, pasillos) · Mapa · Plan · Datos · Auditoría */
+:root{
+  --bg:#E8EBE9; --surface:#F7F8F6; --surface-2:#EEF1EF; --ink:#1A1F1C; --muted:#5B6560; --line:#CBD2CD;
+  --accent:#E3A500; --accent-ink:#7A5800; --on-accent:#1A1F1C;
+  --ok:#2E7D40; --warn:#A86A00; --bad:#B8322A;
+  --h0:#E3E8E4; --h1:#FBE6A2; --h2:#F4C356; --h3:#EB963A; --h4:#D35E2A; --h5:#A3301E;
+  --col:#8E9792; --col-2:#B9C1BC;
+  --f-display:'Barlow Condensed','Arial Narrow',sans-serif;
+  --f-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#141816; --surface:#1C211F; --surface-2:#232927; --ink:#E5E9E6; --muted:#97A29C; --line:#343C38;
+  --accent:#F2B705; --accent-ink:#F2B705; --on-accent:#141816;
+  --ok:#5CC274; --warn:#E5A93A; --bad:#F2685E;
+  --h0:#29302D; --h1:#4D4218; --h2:#7C5F14; --h3:#A9691C; --h4:#C9542A; --h5:#EC6E58;
+  --col:#56605B; --col-2:#3B4440; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#141816; --surface:#1C211F; --surface-2:#232927; --ink:#E5E9E6; --muted:#97A29C; --line:#343C38;
+  --accent:#F2B705; --accent-ink:#F2B705; --on-accent:#141816;
+  --ok:#5CC274; --warn:#E5A93A; --bad:#F2685E;
+  --h0:#29302D; --h1:#4D4218; --h2:#7C5F14; --h3:#A9691C; --h4:#C9542A; --h5:#EC6E58;
+  --col:#56605B; --col-2:#3B4440; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 40px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+h1,h2,h3{font-family:var(--f-display);font-weight:700;letter-spacing:.01em;text-wrap:balance;margin:0}
+.mono,td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:12px 0}
+.bar-top{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-mark{width:34px;height:34px;border-radius:4px;flex-shrink:0;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:3px;background:var(--ink)}
+.brand-mark i{border-radius:1px}
+.brand h1{font-size:24px;line-height:1;text-transform:uppercase}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.status{font-size:11px;text-transform:uppercase;letter-spacing:.07em;padding:4px 8px;border-radius:4px;background:var(--surface);border:1px solid var(--line);color:var(--muted);font-weight:600;white-space:nowrap}
+.status.edit{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.tabs{display:flex;gap:2px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+.tab{border:0;background:transparent;padding:9px 14px;cursor:pointer;font-weight:600;font-size:13px;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tab.sec{margin-left:auto;font-weight:500}
+.tab .cnt{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;line-height:18px;text-align:center}
+
+.banner{margin-top:14px;border:1px dashed var(--line);background:var(--surface);border-radius:8px;padding:12px 14px;font-size:13px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.banner.demo{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 9%,var(--surface))}
+.banner b{font-family:var(--f-display);font-size:16px;text-transform:uppercase}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:14px}
+.kpi{background:var(--surface);padding:10px 14px;min-width:0;box-shadow:0 0 0 1px var(--line)}
+.kpi .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.kpi .v{font-family:var(--f-mono);font-size:22px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi .v small{font-size:12px;color:var(--muted)}
+.kpi .v.bad{color:var(--bad)}
+.kpi svg{display:block;width:100%;height:24px;margin-top:2px}
+
+.view{margin-top:16px}
+.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.stack{display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;min-width:0}
+.view>.card+.card,.view>.cols+.card,.view>.card+.cols{margin-top:14px}
+.card-hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.card-hd h2{font-size:19px;text-transform:uppercase;letter-spacing:.03em}
+.hint{color:var(--muted);font-size:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:7px 12px;cursor:pointer;font-size:13px;font-weight:500;white-space:nowrap;min-height:36px}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.btn.sm{padding:4px 9px;font-size:12px;min-height:30px}
+.btn.danger{color:var(--bad)}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+select,input[type=number],input[type=text],input[type=search],input[type=date]{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 9px;min-width:0}
+select:focus,input:focus,textarea:focus{border-color:var(--accent);outline:none}
+textarea{width:100%;min-height:96px;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:9px;font-family:var(--f-mono);font-size:12px;resize:vertical}
+.legend{display:flex;gap:4px 14px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted)}
+.ramp{display:inline-flex;border-radius:3px;overflow:hidden;vertical-align:middle}
+.ramp i{width:18px;height:11px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-2px;margin-right:4px}
+.sw.col{background:repeating-linear-gradient(45deg,var(--col) 0 2px,var(--col-2) 2px 4px)}
+.sw.multi{background:var(--h2);position:relative}.sw.multi::after{content:"";position:absolute;right:1px;top:1px;width:4px;height:4px;border-radius:50%;background:var(--ink)}
+.sw.rep{box-shadow:inset 0 0 0 2px var(--bad)}
+.sw.pl{outline:2px solid var(--ok);outline-offset:1px}
+.note{border-left:3px solid var(--accent);background:var(--surface-2);padding:9px 12px;border-radius:0 6px 6px 0;font-size:13px;margin-top:10px}
+.note.bad{border-color:var(--bad)} .note.ok{border-color:var(--ok)} .note.warn{border-color:var(--warn)}
+.empty{padding:22px 14px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:8px}
+.f label{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+.f select,.f input{width:100%}
+.maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;background:var(--surface-2);cursor:pointer;font-family:var(--f-mono)}
+.chip:hover{border-color:var(--ink)}
+
+/* Resumen del plan */
+.pk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+@media (max-width:520px){.pk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pk div{background:var(--surface-2);border-radius:6px;padding:8px 10px}
+.pk .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.pk .v{font-family:var(--f-mono);font-size:19px;white-space:nowrap}
+.pk .v.bad{color:var(--bad)}
+.plist{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.pitem{border:1px solid var(--line);border-radius:6px;padding:9px 11px;display:grid;gap:6px}
+.pitem.bad{border-color:var(--bad)}
+.pitem .t{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pitem .t span{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.pitem .msg{font-size:13px;color:var(--bad)}
+
+/* Alertas */
+.alerts{display:flex;flex-direction:column;gap:6px}
+.alert{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:6px}
+.alert i{width:8px;align-self:stretch;border-radius:2px;background:var(--warn)}
+.alert.bad i{background:var(--bad)}
+.alert span{font-size:13px}
+.spots{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin-top:10px}
+.spot{border:1px solid var(--line);border-radius:6px;padding:7px 9px;background:var(--surface);text-align:left;cursor:pointer}
+.spot:hover{border-color:var(--ink)}
+.spot b{font-family:var(--f-mono);display:block}
+.spot span{font-size:12px;color:var(--muted)}
+
+/* Pasillos */
+.aisles{display:grid;gap:3px}
+.aisle{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) 52px 48px;gap:10px;align-items:center;padding:4px 6px;border-radius:6px;cursor:pointer;border:1px solid transparent;background:transparent;text-align:left;width:100%}
+.aisle:hover{background:var(--surface-2);border-color:var(--line)}
+.aisle.hd{cursor:default;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.aisle.hd:hover{background:transparent;border-color:transparent}
+.aisle .nm{font-family:var(--f-display);font-size:17px;font-weight:700}
+.meter{position:relative;height:18px;border-radius:4px;background:var(--surface-2);overflow:hidden;border:1px solid var(--line)}
+.meter i{position:absolute;inset:0 auto 0 0}
+.meter span{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-family:var(--f-mono);font-size:11px;color:var(--ink);text-shadow:0 0 3px var(--surface)}
+.pct{font-family:var(--f-mono);text-align:right;font-weight:500}
+.delta{font-family:var(--f-mono);font-size:12px;text-align:right;color:var(--muted)}
+.delta.up{color:var(--bad)} .delta.down{color:var(--ok)}
+@media (max-width:620px){.aisle{grid-template-columns:40px minmax(0,1fr) minmax(0,1fr) 40px;gap:6px}.aisle .delta{display:none}}
+
+/* Mapa */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 10px;margin-bottom:10px;border-radius:6px;background:var(--surface-2)}
+.mapwrap{overflow-x:auto;padding:2px 2px 6px}
+.map{display:grid;gap:3px;min-width:max-content}
+.mrow{display:grid;grid-template-columns:52px 18px repeat(var(--n),15px);gap:2px;align-items:center}
+.mrow.gap{margin-bottom:9px}
+.mrow .an{font-family:var(--f-display);font-weight:700;font-size:15px}
+.mrow .sd{font-family:var(--f-mono);font-size:10px;color:var(--muted);text-align:center}
+.mrow.num span{font-family:var(--f-mono);font-size:9px;color:var(--muted);text-align:center}
+.cell{width:15px;height:15px;border-radius:2px;border:0;padding:0;cursor:pointer;background:var(--h0)}
+.cell:hover{outline:2px solid var(--ink);outline-offset:0}
+.cell.col{background:repeating-linear-gradient(45deg,var(--col) 0 2px,var(--col-2) 2px 4px)}
+.cell{position:relative}
+.cell.multi::after{content:"";position:absolute;right:1px;top:1px;width:4px;height:4px;border-radius:50%;background:var(--ink);opacity:.8}
+.cell.rep{box-shadow:inset 0 0 0 2px var(--bad)}
+.cell.dim{opacity:.18}
+.cell.plan{outline:2px solid var(--ok);outline-offset:1px}
+.cell.sel{outline:2px solid var(--accent);outline-offset:1px}
+.map.marking .cell{cursor:crosshair}
+.detail{margin-top:12px;font-size:13px;min-height:22px}
+.detail b{font-family:var(--f-mono)}
+
+/* Tablas */
+.tbl-wrap{overflow-x:auto}
+table{border-collapse:collapse;font-size:12px;width:100%}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:500;padding:6px;border-bottom:1px solid var(--line);white-space:nowrap}
+th.n,td.n{text-align:right}
+td{padding:6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.hc{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;min-width:46px}
+td.ln{font-weight:600;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;position:sticky;left:0;background:var(--surface)}
+th.ln{position:sticky;left:0;background:var(--surface)}
+tfoot td{font-weight:600;border-top:2px solid var(--line)}
+#lines input,#lines select{width:100%;min-width:60px}
+.qmiss{border-color:var(--warn)!important}
+.hash{font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:1px 6px;border-radius:4px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.badge.ok{border-color:var(--ok);color:var(--ok)} .badge.bad{border-color:var(--bad);color:var(--bad)} .badge.warn{border-color:var(--warn);color:var(--warn)}
+
+/* Datos */
+.drop{border:2px dashed var(--line);border-radius:8px;padding:14px;text-align:center;color:var(--muted);font-size:13px}
+.drop.over{border-color:var(--accent);background:var(--surface-2)}
+.preview{margin-top:10px;max-height:190px;overflow:auto;border:1px solid var(--line);border-radius:6px}
+.preview table{font-size:11px}
+.preview td{white-space:nowrap}
+details.card>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary h2{font-size:19px;text-transform:uppercase;letter-spacing:.03em}
+details.card>summary h2::before{content:"▸ ";color:var(--muted)}
+details.card[open]>summary h2::before{content:"▾ "}
+details.card[open]>summary{margin-bottom:12px}
+.evi{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:6px}
+.evi .th{width:64px;height:48px;border-radius:4px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);overflow:hidden}
+.evi .th img{width:100%;height:100%;object-fit:cover}
+/* Reportes operativos */
+.reps{display:flex;flex-direction:column;gap:8px}
+.repi{border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:6px;padding:9px 11px;display:grid;gap:5px}
+.repi.alta{border-left-color:var(--bad)} .repi.baja{border-left-color:var(--line)} .repi.cerrado{opacity:.65}
+.repi .t{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+.repi .m{font-size:12px;color:var(--muted)}
+.repi img{max-width:120px;max-height:90px;border-radius:4px;display:block}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px}
+.seg button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 11px;font-size:12px;cursor:pointer;min-height:30px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pv-row{display:flex;flex-direction:column;gap:6px}
+.pv-ctrl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px 10px;align-items:center;margin-bottom:12px}
+@media (max-width:520px){.pv-ctrl{grid-template-columns:minmax(0,1fr)}}
+.pv-ctrl>span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.bars{display:flex;flex-direction:column;gap:3px}
+.pvbar{display:grid;grid-template-columns:minmax(80px,170px) minmax(0,1fr) 74px;gap:8px;align-items:center;border:1px solid transparent;background:transparent;border-radius:5px;padding:3px 4px;cursor:pointer;text-align:left;width:100%}
+.pvbar:hover{background:var(--surface-2)}
+.pvbar[aria-pressed="true"]{border-color:var(--accent);background:var(--surface-2)}
+.pvbar .lb{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pvbar .tr{height:16px;background:var(--surface-2);border-radius:3px;overflow:hidden}
+.pvbar .tr i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.pvbar .vl{font-family:var(--f-mono);font-size:12px;text-align:right}
+.chart-line svg{width:100%;height:auto;display:block}
+.overlay{position:fixed;inset:0;z-index:30;background:color-mix(in srgb,var(--ink) 45%,transparent);display:flex;align-items:flex-end;justify-content:center;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+@media (min-width:700px){.overlay{align-items:center}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;width:min(560px,100%);max-height:calc(100% - 20px);overflow:auto}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:6px;font-size:13px;z-index:20;max-width:90vw}
+</style>
+
+<header class="bar">
+  <div class="bar-top">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><i style="background:var(--h1)"></i><i style="background:var(--h3)"></i><i style="background:var(--h5)"></i><i style="background:var(--h2)"></i><i style="background:var(--h4)"></i><i style="background:var(--h1)"></i><i style="background:var(--h5)"></i><i style="background:var(--h2)"></i><i style="background:var(--h3)"></i></div>
+      <div><h1>Rack · Operación</h1><p id="subtitle">Dónde guardar, qué hay y qué pasó en la zona de rack</p></div>
+    </div>
+    <div class="row">
+      <span class="status" id="status">Conectando…</span>
+      <button class="btn sm" id="btnTheme" type="button" aria-label="Cambiar tema">Tema: auto</button>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Vistas">
+    <button class="tab" role="tab" data-view="op" type="button">Operación</button>
+    <button class="tab" role="tab" data-view="mapa" type="button">Mapa</button>
+    <button class="tab" role="tab" data-view="plan" type="button">Recibo</button>
+    <button class="tab" role="tab" data-view="rep" type="button">Reportes</button>
+    <button class="tab" role="tab" data-view="datos" type="button">Datos</button>
+    <button class="tab" role="tab" data-view="std" type="button">Estándar</button>
+    <button class="tab sec" role="tab" data-view="audit" type="button">Auditoría</button>
+  </nav>
+</header>
+
+<div class="banner" id="emptyBanner" hidden>
+  <span><b>Sin reporte cargado</b><br>El estado del rack aparece cuando cargas el reporte del WMS. Mientras tanto, el plan calcula parihuelas pero no posiciones.</span>
+  <span class="row"><button class="btn pri" type="button" data-go="datos">Cargar datos</button><button class="btn" type="button" id="btnDemo">Ver demo</button></span>
+</div>
+<div class="banner demo" id="demoBanner" hidden>
+  <span><b>Demo</b><br>Rack ficticio para ver cómo funciona. Nada de esto se guarda ni entra en la bitácora.</span>
+  <button class="btn" type="button" id="btnDemoOff">Salir de la demo</button>
+</div>
+<section class="kpis" id="kpis" aria-label="Resumen del rack"></section>
+
+<!-- OPERACIÓN -->
+<section class="view" id="v-op" hidden>
+  <div class="cols">
+    <div class="card">
+      <div class="card-hd"><h2>Recibo</h2><span class="hint">pega la guía o lo que llega: medidas, cantidad, clase ABC y línea</span></div>
+      <textarea id="inPaste" spellcheck="false" placeholder="Nombre	SKU	Largo	Ancho	Alto	Peso kg	Este lado arriba	Cantidad	Guía	Clase	Línea&#10;Ventilador 16&quot;	VEN-16P	62	46	22	6.8	no	480	480	A	Electrohogar"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn pri" id="btnInAdd" type="button">Calcular</button><button class="btn" id="btnInSample" type="button">Ejemplo</button><button class="btn" type="button" data-go="plan">Detalle del recibo</button></div>
+      <div id="inMsg"></div>
+      <div id="opPlan"></div>
+    </div>
+    <div class="stack">
+      <div class="card">
+        <div class="card-hd"><h2>Alertas</h2><button class="btn sm pri" type="button" data-report="">+ Reportar</button></div>
+        <div class="alerts" id="alerts"></div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><h2>Dónde guardar</h2><span class="hint">niveles libres, sin columnas ni daños</span></div>
+        <div class="row"><label class="hint" for="putZone">Zona</label><select id="putZone"><option value="">Cualquiera</option></select>
+          <label class="hint" for="putNeed">Niveles</label><input type="number" id="putNeed" min="1" max="12" value="1" style="width:64px" inputmode="numeric"></div>
+        <div class="spots" id="spots"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-hd"><h2>Rack por pasillo</h2><div class="legend"><span>libre</span><span class="ramp" id="ramp1"></span><span>lleno</span><span class="hint">· toca un pasillo para ver sus posiciones</span></div></div>
+    <div class="aisles" id="aisles"></div>
+  </div>
+</section>
+
+<!-- MAPA -->
+<section class="view" id="v-mapa" hidden>
+  <div class="card">
+    <div class="card-hd"><h2>Posición por posición</h2>
+      <div class="row"><label class="hint" for="zoneFilter">Zona</label><select id="zoneFilter"><option value="">Todas</option></select></div>
+    </div>
+    <div class="toolbar" id="markBar" hidden>
+      <label class="hint" for="markMode">Al tocar una posición</label>
+      <select id="markMode">
+        <option value="ver">Ver qué hay en la ubicación</option>
+        <option value="col">Marcar / quitar columna</option>
+      </select>
+    </div>
+    <div class="legend" style="margin-bottom:10px"><span>toca una ubicación para ver qué tiene · niveles ocupados:</span><span class="ramp" id="ramp2"></span><span><span class="sw col"></span>columna</span><span><span class="sw multi"></span>varios SKU</span><span><span class="sw rep"></span>reporte abierto</span><span><span class="sw pl"></span>plan de ingreso</span></div>
+    <div id="mapBox"></div>
+  </div>
+</section>
+
+<!-- RECIBO -->
+<section class="view" id="v-plan" hidden>
+  <div class="cols">
+    <div class="card">
+      <div class="card-hd"><h2>Líneas del recibo</h2><button class="btn sm danger" id="btnInClear" type="button">Vaciar</button></div>
+      <div class="maps" style="margin-top:0;margin-bottom:10px">
+        <div class="f"><label for="rcDoc">Guía / OC</label><input type="text" id="rcDoc" maxlength="40" placeholder="OC-104382"></div>
+        <div class="f"><label for="rcProv">Proveedor</label><input type="text" id="rcProv" maxlength="80"></div>
+      </div>
+      <div class="tbl-wrap"><table id="lines"></table></div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><h2>Checklist de recibo</h2><span class="hint" id="chkState"></span></div>
+      <div id="chkList"></div>
+      <p class="hint" id="stdRackInfo"></p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-hd"><h2>Ubicación sugerida</h2>
+      <div class="row"><button class="btn sm pri" id="btnConfirm" type="button">Confirmar recibo</button><button class="btn sm" id="btnPlanMap" type="button">Ver en el mapa</button><button class="btn sm" id="btnPlanCopy" type="button">Copiar</button><button class="btn sm" id="btnPlanCsv" type="button" hidden>CSV</button></div></div>
+    <div id="planFull"></div>
+  </div>
+</section>
+
+<!-- REPORTES -->
+<section class="view" id="v-rep" hidden>
+  <div class="card">
+    <div class="card-hd"><h2>Reportes operativos</h2>
+      <div class="row"><div class="seg" id="repFilter" role="group" aria-label="Filtrar por estado"></div><button class="btn sm pri" type="button" data-report="">+ Nuevo reporte</button></div></div>
+    <div class="reps" id="repList"></div>
+  </div>
+  <div class="card">
+    <div class="card-hd"><h2>Gráfico dinámico</h2><div class="row"><button class="btn sm" id="pvClear" type="button">Limpiar filtros</button><button class="btn sm" id="pvCsv" type="button" hidden>CSV</button></div></div>
+    <div class="pv-ctrl">
+      <span>Datos</span><div class="seg" id="pvDs" role="group" aria-label="Origen de datos"></div>
+      <span>Agrupar por</span><div class="seg" id="pvBy" role="group" aria-label="Agrupar por"></div>
+      <span>Medir</span><div class="seg" id="pvMetric" role="group" aria-label="Métrica"></div>
+      <span id="pvSlLbl">Filtros</span><div class="pv-row" id="pvSlicers"></div>
+    </div>
+    <div id="pvChart"></div>
+    <div id="pvDetail" style="margin-top:12px"></div>
+  </div>
+</section>
+
+<!-- DATOS -->
+<section class="view" id="v-datos" hidden>
+  <div class="cols">
+    <div class="card">
+      <div class="card-hd"><h2>Carga del WMS</h2><span class="hint">Excel, CSV o copiar y pegar · con SKU, descripción y parihuela (LPN) se ve qué hay en cada ubicación</span></div>
+      <div class="drop" id="drop">Arrastra aquí el archivo (.xlsx, .xls, .csv) o <label class="btn sm" for="file" style="margin-left:4px">elige un archivo</label><input type="file" id="file" accept=".xlsx,.xls,.csv,.tsv,.txt" hidden></div>
+      <p class="hint" style="margin:10px 0 6px">O pega las celdas copiadas, con la fila de encabezados:</p>
+      <textarea id="paste" spellcheck="false" style="min-height:120px" placeholder="Ubicación	Zona	Línea	Cantidad&#10;004-D-05-A	AC1	Electro	12"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn pri" id="btnParse" type="button">Leer datos</button><button class="btn" id="btnClear" type="button">Limpiar</button><button class="btn" id="btnExport" type="button" hidden>Exportar día (CSV)</button></div>
+      <div id="mapping"></div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><h2>Plano del rack</h2><span class="hint" id="layoutRo"></span></div>
+      <div class="maps" style="margin-top:0">
+        <div class="f"><label for="lFrom">Pasillo desde</label><input type="number" id="lFrom" min="1" max="999"></div>
+        <div class="f"><label for="lTo">Pasillo hasta</label><input type="number" id="lTo" min="1" max="999"></div>
+        <div class="f"><label for="lPer">Posiciones por lado</label><input type="number" id="lPer" min="1" max="80"></div>
+        <div class="f"><label for="lLev">Niveles por posición</label><input type="number" id="lLev" min="1" max="12"></div>
+        <div class="f" style="grid-column:1/-1"><label for="lNum">Numeración</label>
+          <select id="lNum"><option value="seq">Correlativa en cada lado (1, 2, 3…)</option><option value="oddEven">Impares a la izquierda, pares a la derecha</option></select></div>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="btn pri sm" id="btnLayout" type="button">Guardar plano</button><span class="hint" id="colsCount"></span></div>
+      <div class="note">Cada fila del reporte es una ubicación. Con columna de estado se usa (ocupado / libre / bloqueado); si no, cantidad &gt; 0 es ocupado. Si el reporte trae ubicaciones libres, la capacidad sale del reporte; si no, de “niveles por posición”. Solo se guarda el resumen.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ESTÁNDAR -->
+<section class="view" id="v-std" hidden>
+  <div class="note" id="stdRo" hidden style="margin-top:0;margin-bottom:14px">Solo un Editor cambia el estándar. Aquí ves las reglas vigentes que usa el cálculo.</div>
+  <div class="cols">
+    <div class="stack">
+      <div class="card">
+        <div class="card-hd"><h2>Hueco del rack</h2><span class="hint">medidas reales en cm · aplica a todo el recibo</span></div>
+        <div class="maps" style="margin-top:0">
+          <div class="f"><label for="sdL">Largo</label><input type="number" id="sdL" data-std="rack.L" min="50" max="500" step="1"></div>
+          <div class="f"><label for="sdW">Ancho</label><input type="number" id="sdW" data-std="rack.W" min="50" max="500" step="1"></div>
+          <div class="f"><label for="sdH">Alto</label><input type="number" id="sdH" data-std="rack.H" min="30" max="500" step="1"></div>
+          <div class="f"><label for="sdGap">Holgura</label><input type="number" id="sdGap" data-std="rack.gap" min="0" max="20" step="0.5"></div>
+          <div class="f"><label for="sdPal">Alto parihuela</label><input type="number" id="sdPal" data-std="rack.palH" min="0" max="40" step="0.5"></div>
+          <div class="f"><label for="sdKg">Peso máx./nivel (kg)</label><input type="number" id="sdKg" data-std="rack.maxKg" min="50" max="5000" step="10"></div>
+          <div class="f"><label for="sdTare">Tara parihuela (kg)</label><input type="number" id="sdTare" data-std="rack.tare" min="0" max="200" step="1"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><h2>Recibo</h2></div>
+        <div class="maps" style="margin-top:0">
+          <div class="f"><label for="sdTol">Tolerancia guía vs recibido (%)</label><input type="number" id="sdTol" data-std="recibo.tolPct" min="0" max="50" step="0.5"></div>
+          <div class="f" style="align-self:end"><label class="hint" style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:13px"><input type="checkbox" id="sdReq" data-std="recibo.requireAll"> Exigir checklist completo para confirmar</label></div>
+        </div>
+        <h3 style="font-size:15px;text-transform:uppercase;margin-top:14px">Checklist</h3>
+        <div id="sdChk" class="stack" style="gap:6px;margin-top:8px"></div>
+        <div class="row" style="margin-top:8px"><button class="btn sm" id="sdChkAdd" type="button">+ Punto</button></div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><h2>Reportes operativos</h2><span class="hint">causas que se eligen al reportar</span></div>
+        <div id="sdCau" class="stack" style="gap:6px"></div>
+        <div class="row" style="margin-top:8px"><button class="btn sm" id="sdCauAdd" type="button">+ Causa</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><h2>Slotting</h2><span class="hint">cómo se eligen las posiciones</span></div>
+      <div class="maps" style="margin-top:0">
+        <div class="f"><label for="sdA">Pasillos clase A</label><input type="text" id="sdA" data-std="slot.abc.A" maxlength="80" placeholder="004-010"></div>
+        <div class="f"><label for="sdB">Pasillos clase B</label><input type="text" id="sdB" data-std="slot.abc.B" maxlength="80" placeholder="011-020"></div>
+        <div class="f"><label for="sdC">Pasillos clase C</label><input type="text" id="sdC" data-std="slot.abc.C" maxlength="80" placeholder="021-029"></div>
+        <div class="f"><label for="sdHeavy">Parihuela pesada desde (kg)</label><input type="number" id="sdHeavy" data-std="slot.heavyKg" min="0" max="5000" step="10"></div>
+        <div class="f"><label for="sdHeavyLv">…va hasta el nivel</label><input type="number" id="sdHeavyLv" data-std="slot.heavyMaxLevel" min="1" max="12" step="1"></div>
+        <div class="f"><label for="sdMaxPos">Máx. posiciones por SKU</label><input type="number" id="sdMaxPos" data-std="slot.maxPosPerSku" min="1" max="50" step="1"></div>
+        <div class="f" style="grid-column:1/-1;align-self:end"><label class="hint" style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:13px"><input type="checkbox" id="sdStarted" data-std="slot.preferStarted"> Completar posiciones ya empezadas antes que usar vacías</label></div>
+      </div>
+      <h3 style="font-size:15px;text-transform:uppercase;margin-top:14px">Línea → zonas permitidas</h3>
+      <p class="hint" style="margin:4px 0 8px">Si la línea del producto contiene el texto, solo se ubica en esas zonas (separadas por coma). Sin regla, cualquier zona.</p>
+      <div class="tbl-wrap"><table id="sdLines"></table></div>
+      <div class="row" style="margin-top:8px"><button class="btn sm" id="sdLineAdd" type="button">+ Regla</button></div>
+      <div class="note">Orden de decisión: 1) zona permitida por línea · 2) pasillos de su clase ABC · 3) una sola posición si cabe todo · 4) completar posiciones empezadas · 5) repartir lo más junto posible. La clase A elige primero.</div>
+    </div>
+  </div>
+  <div class="row" style="margin-top:14px" id="stdActions"><button class="btn pri" id="sdSave" type="button">Guardar estándar</button><button class="btn" id="sdUndo" type="button">Descartar cambios</button><button class="btn danger" id="sdReset" type="button">Valores por defecto</button><span class="hint" id="sdState"></span></div>
+</section>
+
+<!-- AUDITORÍA -->
+<section class="view" id="v-audit" hidden>
+  <div class="card">
+    <div class="card-hd"><h2>Bitácora</h2>
+      <div class="row">
+        <select id="logFilter" aria-label="Filtrar por acción"><option value="">Todas las acciones</option></select>
+        <button class="btn sm" id="btnVerify" type="button">Verificar cadena</button>
+      </div></div>
+    <p class="hint" style="margin-top:-6px">Cada acción guarda quién, qué y cuándo, con una huella SHA-256 que incluye la huella de la acción anterior. Si alguien altera o borra un registro, la verificación lo marca.</p>
+    <div id="verifyOut"></div>
+    <div class="tbl-wrap"><table id="logTbl"></table></div>
+  </div>
+</section>
+<input type="file" id="evVerifyFile" hidden>
+<div class="overlay" id="cellSheet" hidden role="dialog" aria-modal="true" aria-label="Contenido de la ubicación">
+  <div class="panel"><div class="row" style="justify-content:flex-end;margin-bottom:6px"><button class="btn sm" type="button" id="cellClose">Cerrar</button></div><div class="detail" id="detail" style="margin-top:0"></div></div>
+</div>
+<div class="overlay" id="repPanel" hidden role="dialog" aria-modal="true" aria-labelledby="repTitle">
+  <form class="panel" id="repForm" autocomplete="off">
+    <div class="card-hd"><h2 id="repTitle">Reporte operativo</h2><button class="btn sm" type="button" id="repCancel">Cancelar</button></div>
+    <div class="maps" style="margin-top:0">
+      <div class="f" style="grid-column:1/-1"><label for="rpCause">Causa</label><select id="rpCause" required></select></div>
+      <div class="f"><label for="rpPos">Ubicación (opcional)</label><input type="text" id="rpPos" maxlength="12" placeholder="004-D-05"></div>
+      <div class="f"><label>Prioridad</label><div class="seg" id="rpPrio" role="group" aria-label="Prioridad"></div></div>
+      <div class="f" style="grid-column:1/-1"><label for="rpDesc">Qué pasó</label><textarea id="rpDesc" maxlength="400" style="min-height:80px;font-family:var(--f-body);font-size:14px" placeholder="Ej. La ubicación figura vacía en el WMS pero tiene 2 parihuelas de VEN-16P" required></textarea></div>
+      <div class="f" style="grid-column:1/-1"><label for="rpFile">Foto (opcional)</label><input type="file" id="rpFile" accept="image/*" capture="environment"></div>
+    </div>
+    <p class="hint" id="rpInfo"></p>
+    <div class="row" style="margin-top:6px"><button class="btn pri" type="submit" id="rpSend">Enviar reporte</button></div>
+  </form>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ================== BASE ================== */
+const ZONE_ORDER = ['A','AC1','AV1','B','C','CO1','CS1','F','G','N','R','SE1','T','TA1','U','W','Z','ZR1'];
+const SIDES = ['I','D'];
+const SIDE_TXT = { I:'Izquierda', D:'Derecha' };
+const LOCAL_KEY = 'mapa-rack:v1';          // se conserva la clave para no perder lo guardado antes
+const PREF_KEY = 'mapa-rack:prefs';
+const PLAN_KEY = 'mapa-rack:plan';
+const THEME_KEY = 'mapa-rack:theme';
+const VIEWS = ['op','mapa','plan','rep','datos','std','audit'];
+const OLD_HASH = { pasillos:'op', ingreso:'plan', posiciones:'mapa', lineas:'datos', cargar:'datos' };
+const FIELDS = [
+  { k:'code',   label:'Código de ubicación', hint:['ubicacion','ubic','location','loc','codigo ubicacion','cod ubic','direccion','posicion completa','slot'] },
+  { k:'aisle',  label:'Pasillo',             hint:['pasillo','aisle','calle','pas'] },
+  { k:'side',   label:'Lado',                hint:['lado','side','frente','cara'] },
+  { k:'pos',    label:'Posición / columna',  hint:['posicion','columna','modulo','pos','bay','col','rack'] },
+  { k:'level',  label:'Nivel',               hint:['nivel','level','altura','piso','niv'] },
+  { k:'zone',   label:'Tipo de zona',        hint:['tipo zona','zona','zone','clase','tipo ubicacion','tipo'] },
+  { k:'line',   label:'Línea / jerarquía',   hint:['linea','jerarquia','departamento','categoria','familia','division','seccion'] },
+  { k:'qty',    label:'Cantidad',            hint:['cantidad','stock','qty','unidades','saldo','existencia','und','disponible'] },
+  { k:'status', label:'Estado',              hint:['estado','status','ocupado','situacion','condicion'] },
+  { k:'sku',    label:'SKU',                 hint:['sku','codigo producto','cod producto','material','articulo','item'] },
+  { k:'desc',   label:'Descripción',         hint:['descripcion','desc producto','producto','nombre','detalle'] },
+  { k:'lpn',    label:'Parihuela / LPN',     hint:['lpn','pallet','parihuela','contenedor','license','lp'] },
+];
+const DEF_LAYOUT = { aisleFrom:4, aisleTo:29, perSide:32, levels:4, numbering:'seq', blocked:[] };
+const DEF_RACK = { L:235, W:125, H:130, gap:2, palH:15, maxKg:1000, tare:25 };
+const DEF_STD = {
+  rack:{ ...DEF_RACK },
+  slot:{ abc:{ A:'', B:'', C:'' }, heavyKg:500, heavyMaxLevel:2, maxPosPerSku:4, preferStarted:true, lineZones:[] },
+  reportes:{ causas:['Producto mal ubicado','Ubicación ocupada sin registro en el WMS','Ubicación vacía con stock en el WMS','Diferencia de cantidad','Producto o embalaje dañado','Parihuela en mal estado','Pasillo u ubicación obstruida','Etiqueta ilegible o faltante','Equipo de manipulación con falla','Otro'] },
+  recibo:{ tolPct:2, requireAll:true, checklist:['Parihuela en buen estado (sin tablas rotas)','Embalaje sin daño visible','Etiqueta y SKU legibles','Film stretch completo y firme','Altura de carga dentro del hueco del rack','Peso por parihuela dentro del límite por nivel'] }
+};
+const LOG_TYPES = { guardar_dia:'Reporte del día guardado', plano:'Cambio de plano', columna:'Columna', dano:'Daño registrado', reparado:'Daño reparado', plan_confirmado:'Plan de ingreso confirmado', recibo_confirmado:'Recibo confirmado', estandar:'Cambio de estándar', evidencia:'Evidencia registrada', reporte_estado:'Reporte operativo actualizado' };
+const REP_STATES = { abierto:'Abierto', proceso:'En proceso', cerrado:'Cerrado' };
+const PRIOS = { alta:'Alta', media:'Media', baja:'Baja' };
+const KEY_RE = /^\d{3}-[ID]-\d{2,3}$/;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = (v, d=0) => { const n = parseFloat(String(v ?? '').replace(/\s/g,'').replace(/,(?=\d{1,2}$)/,'.').replace(/,/g,'')); return isFinite(n) ? n : d; };
+const clampI = (v, d, min, max) => Math.min(max, Math.max(min, Math.round(num(v, d))));
+const pad = (n, w) => String(n).padStart(w, '0');
+const fmt = n => isFinite(n) ? Math.round(n).toLocaleString('es-PE') : '—';
+const pctTxt = r => isFinite(r) ? Math.round(r*100) + '%' : '—';
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1,2)}-${pad(d.getDate(),2)}`; };
+const dmy = iso => String(iso||'').slice(0,10).split('-').reverse().join('/');
+const fold = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+const posKey = (a, s, p) => `${pad(a,3)}-${s}-${pad(p,2)}`;
+const uid = () => Math.random().toString(36).slice(2,9);
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(()=>t.hidden=true, 3200); }
+function heat(r){ if(!(r>0)) return 'var(--h0)'; return `var(--h${Math.min(5, Math.max(1, Math.ceil(r*5 - 1e-9)))})`; }
+function sortZones(set){ return [...set].sort((a,b)=>(ZONE_ORDER.indexOf(a)+1||99)-(ZONE_ORDER.indexOf(b)+1||99) || a.localeCompare(b)); }
+
+function normLayout(d){
+  d = d || {};
+  const from = clampI(d.aisleFrom, DEF_LAYOUT.aisleFrom, 1, 999), to = clampI(d.aisleTo, DEF_LAYOUT.aisleTo, 1, 999);
+  return { aisleFrom:Math.min(from,to), aisleTo:Math.max(from,to), perSide:clampI(d.perSide, DEF_LAYOUT.perSide, 1, 80),
+    levels:clampI(d.levels, DEF_LAYOUT.levels, 1, 12), numbering: d.numbering==='oddEven' ? 'oddEven' : 'seq',
+    blocked: Array.isArray(d.blocked) ? [...new Set(d.blocked.filter(k=>KEY_RE.test(k)))].slice(0, 5000) : [] };
+}
+function normSnap(d){
+  if(!d || typeof d!=='object' || !d.pos || typeof d.pos!=='object' || d.demo) return null;
+  const pos = {};
+  for(const [k,v] of Object.entries(d.pos)){ if(KEY_RE.test(k) && Array.isArray(v)) pos[k] = [Math.max(0,num(v[0])), Math.max(0,num(v[1])), String(v[2]||'').slice(0,20), Math.max(0,num(v[3])), Math.max(0,num(v[4])), Math.max(0,num(v[5]))]; }
+  const matrix = {};
+  if(d.matrix && typeof d.matrix==='object') for(const [ln,row] of Object.entries(d.matrix)){
+    if(!row || typeof row!=='object') continue; const r = {};
+    for(const [z,v] of Object.entries(row)) if(Array.isArray(v)) r[String(z).slice(0,20)] = [Math.max(0,num(v[0])), Math.max(0,num(v[1]))];
+    matrix[String(ln).slice(0,80)] = r;
+  }
+  return { date:/^\d{4}-\d{2}-\d{2}$/.test(d.date) ? d.date : today(), pos, matrix, rows:num(d.rows), recognized:num(d.recognized), outside:num(d.outside), freeInfo:!!d.freeInfo };
+}
+function normLog(d, id){
+  if(!d || typeof d!=='object' || typeof d.ts!=='string' || typeof d.type!=='string') return null;
+  return { id:String(id||d.id||''), ts:d.ts.slice(0,30), user:String(d.user||'').slice(0,40), type:d.type.slice(0,30),
+    payload:(d.payload && typeof d.payload==='object') ? d.payload : {}, prev:String(d.prev||'').slice(0,64), sha256:String(d.sha256||'').slice(0,64), local:!!d.local };
+}
+function normStd(d){
+  d = d || {}; const r = d.rack || {}, sl = d.slot || {}, rc = d.recibo || {}, abc = sl.abc || {};
+  const nr = (v, def, min, max) => { const n = num(v, NaN); return isFinite(n) ? Math.min(max, Math.max(min, n)) : def; };
+  return {
+    rack:{ L:nr(r.L,DEF_RACK.L,50,500), W:nr(r.W,DEF_RACK.W,50,500), H:nr(r.H,DEF_RACK.H,30,500), gap:nr(r.gap,DEF_RACK.gap,0,20), palH:nr(r.palH,DEF_RACK.palH,0,40), maxKg:nr(r.maxKg,DEF_RACK.maxKg,50,5000), tare:nr(r.tare,DEF_RACK.tare,0,200) },
+    slot:{ abc:{ A:String(abc.A||'').slice(0,80), B:String(abc.B||'').slice(0,80), C:String(abc.C||'').slice(0,80) },
+      heavyKg:nr(sl.heavyKg,500,0,5000), heavyMaxLevel:Math.round(nr(sl.heavyMaxLevel,2,1,12)), maxPosPerSku:Math.round(nr(sl.maxPosPerSku,4,1,50)),
+      preferStarted: sl.preferStarted !== false,
+      lineZones: Array.isArray(sl.lineZones) ? sl.lineZones.slice(0,60).map(x=>({ line:String((x&&x.line)||'').slice(0,60), zones:String((x&&x.zones)||'').toUpperCase().slice(0,80) })) : [] },
+    reportes:{ causas: (d.reportes && Array.isArray(d.reportes.causas)) ? d.reportes.causas.map(x=>String(x||'').trim().slice(0,80)).filter(Boolean).slice(0,30) : DEF_STD.reportes.causas.slice() },
+    recibo:{ tolPct:nr(rc.tolPct,2,0,50), requireAll: rc.requireAll !== false,
+      checklist: Array.isArray(rc.checklist) ? rc.checklist.map(x=>String(x||'').trim().slice(0,120)).filter(Boolean).slice(0,20) : DEF_STD.recibo.checklist.slice() }
+  };
+}
+/* Contenido por ubicación: { "004-D-05": [[sku, descripción, cantidad, parihuelas, línea], …] } */
+function normCont(obj){
+  const out = {};
+  if(obj && typeof obj==='object') for(const [k,v] of Object.entries(obj)){
+    if(!KEY_RE.test(k) || !Array.isArray(v)) continue;
+    out[k] = v.slice(0,8).filter(Array.isArray).map(x => [String(x[0]||'').slice(0,40), String(x[1]||'').slice(0,48), Math.max(0,num(x[2])), Math.max(0,Math.round(num(x[3]))), String(x[4]||'').slice(0,30)]);
+  }
+  return out;
+}
+function normReport(d, owner){
+  if(!d || typeof d!=='object' || typeof d.ts!=='string') return null;
+  const ev = d.ev && typeof d.ev==='object' ? { name:String(d.ev.name||'').slice(0,120), mime:String(d.ev.mime||'').slice(0,60), bytes:Math.max(0,num(d.ev.bytes)), hash:String(d.ev.hash||'').slice(0,64), assetId:/^[\w-]{6,64}$/.test(d.ev.assetId||'') ? d.ev.assetId : '' } : null;
+  return { id:String(d.id||'').slice(0,40), owner:String(owner||d.owner||'local').slice(0,40), ts:d.ts.slice(0,30), by:String(d.by||owner||'local').slice(0,40),
+    cause:String(d.cause||'Otro').slice(0,80), prio: PRIOS[d.prio] ? d.prio : 'media', pos: KEY_RE.test(d.pos||'') ? d.pos : '', desc:String(d.desc||'').slice(0,400), ev,
+    status: REP_STATES[d.status] ? d.status : 'abierto', updTs:String(d.updTs||'').slice(0,30), updBy:String(d.updBy||'').slice(0,40), resol:String(d.resol||'').slice(0,300), hash:String(d.hash||'').slice(0,64) };
+}
+/* "004-010, 015" → {4,5,…,10,15} */
+function parseAisles(txt){
+  const set = new Set();
+  String(txt||'').split(/[,;\s]+/).forEach(part => {
+    const m = part.match(/^(\d{1,3})(?:-(\d{1,3}))?$/); if(!m) return;
+    const a = +m[1], b = m[2] ? +m[2] : a;
+    for(let i=Math.min(a,b); i<=Math.max(a,b) && i-Math.min(a,b) < 1000; i++) set.add(i);
+  });
+  return set;
+}
+function zonesForLine(line){
+  const f = fold(line); if(!f) return null;
+  const rule = S.std.slot.lineZones.find(r => r.line && f.includes(fold(r.line)));
+  if(!rule) return null;
+  const z = rule.zones.split(/[,;\s]+/).map(x=>x.trim()).filter(Boolean);
+  return z.length ? new Set(z) : null;
+}
+function diffObj(a, b, path='', out={}){
+  const keys = new Set([...Object.keys(a||{}), ...Object.keys(b||{})]);
+  keys.forEach(k => {
+    const p = path ? path+'.'+k : k, x = a ? a[k] : undefined, y = b ? b[k] : undefined;
+    if(x && y && typeof x==='object' && typeof y==='object' && !Array.isArray(x)) diffObj(x, y, p, out);
+    else if(canon(x) !== canon(y)) out[p] = [Array.isArray(x) ? `${x.length} ítems` : x, Array.isArray(y) ? `${y.length} ítems` : y];
+  });
+  return out;
+}
+function sidePositions(L, side){ const out = []; for(let i=0;i<L.perSide;i++) out.push(L.numbering==='oddEven' ? (side==='I' ? 2*i+1 : 2*i+2) : i+1); return out; }
+function aisleList(L){ const a=[]; for(let n=L.aisleFrom;n<=L.aisleTo;n++) a.push(n); return a; }
+function allKeys(L){ const out = []; aisleList(L).forEach(a => SIDES.forEach(s => sidePositions(L,s).forEach(p => out.push(posKey(a,s,p))))); return out; }
+
+/* ================== ESTADO ================== */
+const S = { layout:normLayout(DEF_LAYOUT), std:normStd(DEF_STD), stdDraft:null, snap:null, cont:{}, hist:[], plan:null, log:[], localLog:[], repDocs:new Map(), localReports:[], loaded:false };
+const ME = { mode:'loading', canWrite:false, id:null };
+const UI = { view:'op', demo:false, zone:'', repFilter:'abierto', repPos:'', repPrio:'media', sel:null, parsed:null, putZone:'', putNeed:1, showPlan:false, planRes:null, verify:null, logFilter:'' };
+let DB = null, USER = null, DL = null, ASSETS = null;
+const NAMES = new Map();
+
+function loadPrefs(){ try{ return JSON.parse(localStorage.getItem(PREF_KEY)||'null') || {}; }catch(e){ return {}; } }
+function savePrefs(patch){ try{ localStorage.setItem(PREF_KEY, JSON.stringify({ ...loadPrefs(), ...patch })); }catch(e){} }
+
+/* ================== CONTEXTO DE CÁLCULO ==================
+   c = { L, snap, blocked (columnas), unavailable (columnas + daños ámbar/rojo), demo }. Sin reporte, snap = null:
+   no se inventa un rack. La demo solo existe mientras UI.demo está activo. */
+function demoSnap(L){
+  let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+  const lines = ['Electrohogar','Línea blanca','Tecnología','Muebles','Dormitorio','Menaje','Deportes','Juguetería'];
+  const pos = {}, matrix = {};
+  aisleList(L).forEach((a, ai) => SIDES.forEach(s => sidePositions(L, s).forEach((p, i) => {
+    if(i % 8 === 4) return;
+    const z = ZONE_ORDER[(ai + Math.floor(i/6)) % ZONE_ORDER.length];
+    const bias = 0.35 + 0.3*Math.sin((ai+1)/4) + (s==='D' ? 0.1 : 0);
+    const occ = Math.min(L.levels, Math.max(0, Math.round((bias + rnd()*0.6 - 0.2) * L.levels)));
+    const units = occ * Math.round(4 + rnd()*30);
+    pos[posKey(a,s,p)] = [occ, L.levels, z, units];
+    const ln = lines[(ai*3 + i) % lines.length];
+    const cell = (matrix[ln] = matrix[ln] || {})[z] = (matrix[ln][z] || [0,0]); cell[0] += units; cell[1] += occ;
+  })));
+  return { date:today(), pos, matrix, rows:0, recognized:0, outside:0, freeInfo:false };
+}
+function demoCont(L, snap){
+  const cat = [['VEN-16P','Ventilador de pie 16"','Electrohogar'],['EST-HAL','Estufa halógena 1200W','Electrohogar'],['FRB-90L','Frigobar 90 L','Línea blanca'],['LAV-18K','Lavadora 18 kg','Línea blanca'],['TV-55Q','Televisor 55" QLED','Tecnología'],['COL-2P','Colchón 2 plazas','Dormitorio'],['SOF-3C','Sofá 3 cuerpos','Muebles'],['BIC-29','Bicicleta aro 29','Deportes']];
+  const out = {}; let i = 0;
+  Object.entries(snap.pos).forEach(([k,v]) => { if(!v[0]) return; i++;
+    const a = cat[i % cat.length], items = [[a[0], a[1], v[3] || 10, Math.max(1, v[0]), a[2]]];
+    if(i % 5 === 0){ const b = cat[(i+3) % cat.length]; items.push([b[0], b[1], 6, 1, b[2]]); }
+    out[k] = items; v[4] = items.length; v[5] = items.reduce((s,x)=>s+x[3],0);
+  });
+  return out;
+}
+function ctx(){
+  const L = S.layout;
+  if(UI.demo){
+    const blocked = new Set(); aisleList(L).forEach(a => SIDES.forEach(s => sidePositions(L,s).forEach((p,i)=>{ if(i % 8 === 4) blocked.add(posKey(a,s,p)); })));
+    const snap = demoSnap(L);
+    return { L, snap, cont:demoCont(L, snap), blocked, unavailable:blocked, demo:true };
+  }
+  const blocked = new Set(L.blocked);
+  return { L, snap:S.snap, cont:S.cont, blocked, unavailable:blocked, demo:false };
+}
+function cellInfo(c, key){
+  const v = c.snap && c.snap.pos[key];
+  const cap = v ? (v[1] || c.L.levels) : c.L.levels;
+  return { occ: v ? Math.min(v[0], cap) : 0, raw: v ? v[0] : 0, cap, zone: v ? v[2] : '', units: v ? v[3] : 0, skus: v ? v[4]||0 : 0, pals: v ? v[5]||0 : 0, known: !!v };
+}
+function aisleStats(c){
+  return aisleList(c.L).map(a => {
+    const row = { aisle:a, sides:{}, occ:0, cap:0, off:0 };
+    SIDES.forEach(s => {
+      let occ=0, cap=0, off=0;
+      sidePositions(c.L, s).forEach(p => { const k = posKey(a,s,p); if(c.unavailable.has(k)){ off++; return; } const ci = cellInfo(c,k); occ += ci.occ; cap += ci.cap; });
+      row.sides[s] = { occ, cap, off }; row.occ += occ; row.cap += cap; row.off += off;
+    });
+    return row;
+  });
+}
+function totals(c){ const st = aisleStats(c); return { st, occ:st.reduce((s,r)=>s+r.occ,0), cap:st.reduce((s,r)=>s+r.cap,0), off:st.reduce((s,r)=>s+r.off,0) }; }
+function prevHist(date){ return S.hist.filter(h=>h.date < date).sort((a,b)=>b.date.localeCompare(a.date))[0] || null; }
+function freeSpots(c, zone, need, reserved){
+  if(!c.snap) return [];
+  const out = [];
+  allKeys(c.L).forEach(k => {
+    if(c.unavailable.has(k)) return;
+    const ci = cellInfo(c,k), free = ci.cap - ci.occ - ((reserved && reserved.get(k)) || 0);
+    if(free < need || (zone && ci.zone !== zone)) return;
+    out.push({ k, free, ci });
+  });
+  // primero completar posiciones ya empezadas (menos huecos); luego las vacías
+  return out.sort((x,y)=> (x.ci.occ>0 ? 0 : 1) - (y.ci.occ>0 ? 0 : 1) || x.free - y.free || x.k.localeCompare(y.k));
+}
+
+/* ================== MOTOR DE ARMADO (mm enteros, guillotina sobre normales, sin exceso) ================== */
+const mm = v => Math.round(v*10);
+function normals(L, a, b){ const s = new Set([0]); for(let i=0; i*a<=L; i++) for(let j=0; i*a+j*b<=L; j++) s.add(i*a+j*b); return [...s].sort((x,y)=>x-y); }
+function floorIn(arr, v){ let lo=0, hi=arr.length-1, r=0; while(lo<=hi){ const m=(lo+hi)>>1; if(arr[m]<=v){ r=arr[m]; lo=m+1; } else hi=m-1; } return r; }
+function layerCount(X, Y, a, b){
+  if(a<=0 || b<=0 || X<Math.min(a,b) || Y<Math.min(a,b)) return 0;
+  const NX = normals(X,a,b), NY = normals(Y,a,b);
+  const g = (x,y) => Math.max(Math.floor(x/a)*Math.floor(y/b), Math.floor(x/b)*Math.floor(y/a));
+  if(NX.length*NY.length > 9000){
+    let best = g(X,Y);
+    for(let k=1;k*a<=X;k++) best = Math.max(best, Math.floor(Y/b)*k + Math.floor((X-k*a)/b)*Math.floor(Y/a));
+    for(let k=1;k*b<=Y;k++) best = Math.max(best, Math.floor(X/a)*k + Math.floor(X/b)*Math.floor((Y-k*b)/a));
+    return best;
+  }
+  const memo = new Map(), nfx = v => floorIn(NX,v), nfy = v => floorIn(NY,v);
+  function f(x,y){
+    const key = x*100003+y, hit = memo.get(key); if(hit!==undefined) return hit;
+    let best = g(x,y); const ub = Math.floor((x*y)/(a*b));
+    if(best < ub){
+      for(const c of NX){ if(c===0) continue; if(c*2>x) break; const n = f(c,y) + f(nfx(x-c),y); if(n>best){ best=n; if(n===ub) break; } }
+      if(best < ub) for(const c of NY){ if(c===0) continue; if(c*2>y) break; const n = f(x,c) + f(x,nfy(y-c)); if(n>best){ best=n; if(n===ub) break; } }
+    }
+    memo.set(key,best); return best;
+  }
+  return f(nfx(X), nfy(Y));
+}
+const ORIENT = { H:'de pie', W:'acostada', L:'de punta' };
+const packCache = new Map();
+function packOnRack(p, R){
+  const sig = [p.L,p.W,p.H,p.kg,p.up,R.L,R.W,R.H,R.gap,R.palH,R.maxKg,R.tare].join('|');
+  const hit = packCache.get(sig); if(hit) return hit;
+  const X = mm(R.L - R.gap), Y = mm(R.W - R.gap), loadH = (R.H - R.gap) - R.palH;
+  const list = [{ k:'H', a:p.L, b:p.W, h:p.H }];
+  if(!p.up){ list.push({ k:'W', a:p.L, b:p.H, h:p.W }); list.push({ k:'L', a:p.W, b:p.H, h:p.L }); }
+  let best = { units:0, perLayer:0, layers:0, k:'H', byWeight:false };
+  for(const o of list){
+    const perLayer = layerCount(X, Y, mm(o.a), mm(o.b)), layers = o.h>0 ? Math.floor((loadH + 1e-6)/o.h) : 0;
+    const byW = p.kg>0 ? Math.floor((R.maxKg - R.tare)/p.kg) : Infinity;
+    const units = Math.max(0, Math.min(perLayer*layers, byW));
+    if(units > best.units || (units===best.units && o.k==='H' && units>0)) best = { units, perLayer, layers:perLayer ? Math.min(layers, Math.ceil(units/perLayer)) : 0, k:o.k, byWeight: byW < perLayer*layers };
+  }
+  if(packCache.size > 500) packCache.clear();
+  packCache.set(sig, best); return best;
+}
+
+/* ================== PLAN DE INGRESO ================== */
+function normLine(d){
+  return { id:String(d.id || uid()), name:String(d.name||'Producto').slice(0,120), sku:String(d.sku||'').slice(0,60),
+    L:Math.max(0,num(d.L)), W:Math.max(0,num(d.W)), H:Math.max(0,num(d.H)), kg:Math.max(0,num(d.kg)), up:!!d.up,
+    qty:Math.max(0, Math.round(num(d.qty))), expected:Math.max(0, Math.round(num(d.expected))), cls:['A','B','C'].includes(String(d.cls||'').toUpperCase()) ? String(d.cls).toUpperCase() : '',
+    line:String(d.line||'').slice(0,80), zone:String(d.zone||'').slice(0,20), qtyMissing:!!d.qtyMissing };
+}
+function loadPlan(){
+  try{ const d = JSON.parse(localStorage.getItem(PLAN_KEY)||'null');
+    if(d && typeof d==='object') return { lines:Array.isArray(d.lines) ? d.lines.slice(0,300).map(normLine) : [], doc:String(d.doc||'').slice(0,40), prov:String(d.prov||'').slice(0,80),
+      checks:(d.checks && typeof d.checks==='object') ? d.checks : {}, legacyRack:d.rack || null }; }catch(e){}
+  return { lines:[], doc:'', prov:'', checks:{}, legacyRack:null };
+}
+function savePlan(){ try{ const { legacyRack, ...rest } = S.plan; localStorage.setItem(PLAN_KEY, JSON.stringify(rest)); }catch(e){} }
+const COLS = { name:['nombre','producto','descripcion','articulo','item'], sku:['sku','codigo','cod'], L:['largo','long','length'], W:['ancho','width'], H:['alto','altura','height'],
+  kg:['peso','kg','weight'], up:['arriba','vertical','upright','no voltear'], qty:['cantidad','recibid','qty','unidades','und','bultos','cajas'],
+  expected:['guia','esperad','solicitad','pedid','oc','asn'], cls:['clase','abc','rotacion'], line:['linea','jerarquia','categoria','familia','departamento'] };
+function parseIncoming(text){
+  const rows = parseDelimited(text); if(!rows.length) return { lines:[], skipped:0 };
+  const isNum = v => isFinite(num(v, NaN)) && num(v) > 0;
+  let map = null, start = 0;
+  if(rows[0].length >= 3 && ![2,3,4].every(i => isNum(rows[0][i]))){
+    const h = rows[0].map(fold); map = {};
+    const used = new Set();
+    for(const [k, words] of Object.entries(COLS)){ map[k] = h.findIndex((c,i) => !used.has(i) && words.some(w => c===w || c.startsWith(w) || c.includes(w))); if(map[k] >= 0) used.add(map[k]); }
+    if(map.L < 0 || map.W < 0 || map.H < 0) map = null;
+    start = 1;
+  }
+  const at = (r, k, pos) => map ? (map[k] >= 0 ? r[map[k]] : '') : r[pos];
+  const lines = []; let skipped = 0;
+  for(const r of rows.slice(start)){
+    const L = num(at(r,'L',2)), W = num(at(r,'W',3)), H = num(at(r,'H',4));
+    if(!(L>0 && W>0 && H>0)){ skipped++; continue; }
+    const qty = Math.round(num(at(r,'qty',7))), exp = Math.round(num(at(r,'expected',8)));
+    lines.push(normLine({ name:String(at(r,'name',0)||'').trim() || 'Producto', sku:String(at(r,'sku',1)||'').trim(), L, W, H, kg:num(at(r,'kg',5)),
+      up:/^(s|si|sí|x|1|true|y|yes)$/i.test(String(at(r,'up',6)||'').trim()), qty: qty>0 ? qty : (exp>0 ? exp : 1), qtyMissing: !(qty>0) && !(exp>0),
+      expected: exp>0 ? exp : 0, cls:String(at(r,'cls',9)||'').trim(), line:String(at(r,'line',10)||'').trim() }));
+  }
+  return { lines, skipped };
+}
+/* Slotting según el estándar: zona permitida por línea → pasillos de su clase ABC → una sola posición si cabe →
+   completar posiciones empezadas → repartir lo más junto posible. La clase A elige primero. */
+function buildPlan(c){
+  const R = S.std.rack, SL = S.std.slot, reserved = new Map();
+  const abcSets = { A:parseAisles(SL.abc.A), B:parseAisles(SL.abc.B), C:parseAisles(SL.abc.C) };
+  const lines = S.plan.lines.map(l => {
+    const pk = packOnRack(l, R), pallets = pk.units ? Math.ceil(l.qty/pk.units) : 0;
+    const palKg = pk.units * l.kg + R.tare, heavy = SL.heavyKg > 0 && pk.units && palKg >= SL.heavyKg;
+    const diff = l.expected ? l.qty - l.expected : 0, diffPct = l.expected ? Math.abs(diff)/l.expected*100 : 0;
+    const zones = l.zone ? new Set([l.zone]) : zonesForLine(l.line);
+    return { l, pk, pallets, last: pk.units ? (l.qty % pk.units || pk.units) : 0, assign:[], missing:0, palKg, heavy, diff, diffOut: l.expected>0 && diffPct > S.std.recibo.tolPct, zones, prefOk:true, spread:false };
+  });
+  const tot = lines.reduce((s,r)=>s+r.pallets,0);
+  if(!c.snap){ lines.forEach(r=>{ r.missing = r.pallets; }); return { lines, reserved, tot, placed:0, miss:tot, noData:true }; }
+  const all = allKeys(c.L).filter(k => !c.unavailable.has(k)).map(k => ({ k, a:+k.slice(0,3), ci:cellInfo(c,k) }));
+  const freeOf = x => x.ci.cap - x.ci.occ - (reserved.get(x.k) || 0);
+  const clsRank = { A:0, B:1, C:2, '':3 };
+  [...lines].sort((x,y)=> clsRank[x.l.cls]-clsRank[y.l.cls] || y.pallets-x.pallets).forEach(r => {
+    let left = r.pallets; if(!left) return;
+    const pref = r.l.cls && abcSets[r.l.cls].size ? abcSets[r.l.cls] : null;
+    const rank = x => pref ? (pref.has(x.a) ? 0 : 1) : 0;
+    const started = x => SL.preferStarted ? (x.ci.occ>0 ? 0 : 1) : 0;
+    const cand = all.filter(x => (!r.zones || r.zones.has(x.ci.zone)) && freeOf(x) > 0);
+    const fit = cand.filter(x => freeOf(x) >= left).sort((x,y)=> rank(x)-rank(y) || freeOf(x)-freeOf(y) || started(x)-started(y) || x.k.localeCompare(y.k))[0];
+    if(fit){ r.assign.push([fit.k, left]); reserved.set(fit.k, (reserved.get(fit.k)||0) + left); r.prefOk = rank(fit)===0; return; }
+    cand.sort((x,y)=> rank(x)-rank(y) || freeOf(y)-freeOf(x) || x.k.localeCompare(y.k));
+    for(const x of cand){ if(!left) break; const take = Math.min(freeOf(x), left); if(take<=0) continue; r.assign.push([x.k, take]); reserved.set(x.k, (reserved.get(x.k)||0) + take); left -= take; if(rank(x)) r.prefOk = false; }
+    r.assign.sort((a,b)=>a[0].localeCompare(b[0]));
+    r.missing = left; r.spread = r.assign.length > SL.maxPosPerSku;
+  });
+  const miss = lines.reduce((s,r)=>s+r.missing,0);
+  return { lines, reserved, tot, placed:tot-miss, miss, noData:false };
+}
+const SAMPLE_IN = 'Nombre\tSKU\tLargo\tAncho\tAlto\tPeso kg\tEste lado arriba\tCantidad\tGuía\tClase\tLínea\nVentilador de pie 16"\tVEN-16P\t62\t46\t22\t6.8\tno\t480\t480\tA\tElectrohogar\nEstufa halógena 1200W\tEST-HAL\t42\t32\t58\t6.2\tsi\t290\t300\tC\tElectrohogar\nFrigobar 90 L\tFRB-90L\t50\t52\t85\t22\tsi\t40\t40\tB\tLínea blanca\nRefrigeradora 400 L\tREF-400\t70\t72\t176\t68\tsi\t12\t12\tB\tLínea blanca';
+
+/* ================== BITÁCORA CON HASH ENCADENADO ==================
+   Cada entrada: { ts, user, type, payload, prev, sha256 }, con sha256 = SHA-256(JSON canónico de ts+user+type+payload+prev).
+   prev es la huella anterior: alterar o borrar una entrada rompe la cadena y "Verificar cadena" lo detecta.
+   Los datos pesados (el reporte completo) entran como su propia huella, no como texto. */
+const ENC = new TextEncoder();
+function canon(v){
+  if(v === null || typeof v !== 'object') return JSON.stringify(v === undefined ? null : v);
+  if(Array.isArray(v)) return '[' + v.map(canon).join(',') + ']';
+  return '{' + Object.keys(v).sort().filter(k => v[k] !== undefined).map(k => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}';
+}
+async function sha256Hex(data){
+  if(!(window.crypto && crypto.subtle)) return '';
+  const buf = typeof data === 'string' ? ENC.encode(data) : data;
+  const h = await crypto.subtle.digest('SHA-256', buf);
+  return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2,'0')).join('');
+}
+const entryHash = e => sha256Hex(canon({ ts:e.ts, user:e.user, type:e.type, payload:e.payload, prev:e.prev }));
+const byTs = (a,b) => a.ts.localeCompare(b.ts) || a.id.localeCompare(b.id);
+let logChain = Promise.resolve();
+function logEvent(type, payload){
+  if(UI.demo) return Promise.resolve(null);
+  logChain = logChain.then(async () => {
+    const shared = ME.mode==='shared' && ME.canWrite;
+    const list = shared ? S.log : S.localLog;
+    const e = { id:'', ts:new Date().toISOString(), user: ME.id || 'local', type, payload, prev: list.length ? list[list.length-1].sha256 : '' };
+    e.sha256 = await entryHash(e);
+    e.id = e.ts.replace(/\D/g,'').slice(0,17) + '-' + uid().slice(0,4);
+    if(shared){
+      list.push(e); list.sort(byTs);
+      try{ await DB.doc('log/'+e.id).set({ ts:e.ts, user:e.user, type:e.type, payload:e.payload, prev:e.prev, sha256:e.sha256 }); }
+      catch(err){ toast('La acción se hizo, pero no se pudo guardar en la bitácora compartida.'); }
+    } else { e.local = true; list.push(e); saveLocal(); }
+    if(UI.view==='audit') scheduleRender(); else renderTabsBadge();
+    return e;
+  }).catch(() => null);
+  return logChain;
+}
+async function verifyLog(list){
+  const res = new Map(); let bad = 0;
+  for(let i=0;i<list.length;i++){
+    const e = list[i], ok = e.sha256 && (await entryHash(e)) === e.sha256;
+    const link = i===0 ? 'start' : (e.prev === list[i-1].sha256 ? 'ok' : 'broken');
+    if(!ok || link==='broken') bad++;
+    res.set(e.id, { ok, link });
+  }
+  return { res, bad, n:list.length };
+}
+
+/* ================== PERSISTENCIA ==================
+   Siempre localStorage. Si hay base compartida (claude.use('db')), layout, reporte, historial y bitácora viven ahí
+   y solo un Editor escribe. El plan de ingreso es de cada dispositivo. */
+const writers = new Map();
+function queueWrite(path, op){
+  let w = writers.get(path); if(!w){ w = { busy:false, next:null }; writers.set(path, w); }
+  w.next = op; if(!w.busy) flushWrite(path, w);
+}
+async function flushWrite(path, w){
+  w.busy = true;
+  while(w.next){
+    const op = w.next; w.next = null;
+    const run = () => op.del ? DB.doc(path).delete() : DB.doc(path).set(op.set);
+    try{ await run(); if(op.done) op.done(); }
+    catch(e){
+      if(e && e.code==='unavailable'){ await new Promise(r=>setTimeout(r, 700+Math.random()*800)); try{ await run(); if(op.done) op.done(); continue; }catch(e2){ e = e2; } }
+      const c = e && e.code;
+      toast(c==='invalid_argument' ? 'Solo un Editor puede guardar datos aquí.' : c==='resource_exhausted' ? 'Demasiados cambios seguidos; espera unos segundos.' : c==='quota_exceeded' ? 'La base de datos está llena.' : 'No se pudo guardar. Revisa tu conexión.');
+    }
+  }
+  w.busy = false;
+}
+let localT;
+function saveLocal(){
+  clearTimeout(localT);
+  localT = setTimeout(() => {
+    try{ localStorage.setItem(LOCAL_KEY, JSON.stringify({ layout:S.layout, std:S.std, reports:S.localReports.slice(-300), cont: ME.mode==='shared' ? {} : S.cont, snap: ME.mode==='shared' ? null : S.snap, hist: ME.mode==='shared' ? [] : S.hist.slice(0,60), log:S.localLog.slice(-800) })); }
+    catch(e){ toast('El navegador no permitió guardar en este dispositivo.'); }
+  }, 200);
+}
+let layoutT;
+function saveLayout(){
+  if(ME.mode!=='shared'){ saveLocal(); return; }
+  clearTimeout(layoutT);
+  layoutT = setTimeout(()=>{ queueWrite('layout/main', { set:{ ...S.layout, updatedAt:new Date().toISOString() } }); layoutT = 0; }, 500);
+}
+function saveStd(next){
+  const cambios = diffObj(S.std, next);
+  if(!Object.keys(cambios).length){ toast('El estándar no cambió.'); return false; }
+  S.std = next; packCache.clear();
+  logEvent('estandar', { cambios });
+  if(ME.mode==='shared') queueWrite('config/estandar', { set:{ ...next, updatedAt:new Date().toISOString() }, done:()=>toast('Estándar guardado: ya rige para todos.') });
+  else { saveLocal(); toast('Estándar guardado en este dispositivo.'); }
+  return true;
+}
+/* ---------- Reportes operativos ----------
+   Cada persona escribe solo su documento reports/<su id>; un Editor puede cambiar el estado de cualquiera.
+   Cada reporte guarda su propia huella SHA-256 (y la de la foto) para detectar cambios posteriores. */
+function allReports(){ const out = []; S.repDocs.forEach(items => out.push(...items)); out.push(...S.localReports); return out.sort((a,b)=>b.ts.localeCompare(a.ts)); }
+const repHash = r => sha256Hex(canon({ ts:r.ts, by:r.by, cause:r.cause, prio:r.prio, pos:r.pos, desc:r.desc, ev:r.ev ? r.ev.hash : '' }));
+function canReport(){ return ME.mode==='local' || !!ME.id; }
+async function writeOwnerDoc(owner, items){
+  items = items.map(x => normReport(x, owner)).filter(Boolean);
+  if(ME.mode!=='shared' || owner==='local'){ S.localReports = items; saveLocal(); renderAll(); return true; }
+  const prev = S.repDocs.get(owner) || [];
+  S.repDocs.set(owner, items); renderAll();
+  try{ await DB.doc('reports/'+owner).set({ items:items.slice(-200) }); return true; }
+  catch(e){ S.repDocs.set(owner, prev); renderAll(); toast(e && e.code==='invalid_argument' ? 'Tu acceso no permite enviar reportes. Pide acceso de Colaborador.' : 'No se pudo guardar el reporte. Revisa tu conexión.'); return false; }
+}
+async function createReport(f){
+  const owner = ME.mode==='shared' ? ME.id : 'local';
+  const r = { id:Date.now().toString(36)+uid().slice(0,4), owner, ts:new Date().toISOString(), by:owner || 'local', cause:f.cause, prio:f.prio, pos:f.pos, desc:f.desc, ev:f.ev, status:'abierto', updTs:'', updBy:'', resol:'' };
+  r.hash = await repHash(r);
+  const items = [...(owner==='local' ? S.localReports : (S.repDocs.get(owner) || [])), r];
+  return writeOwnerDoc(owner, items);
+}
+async function setReportStatus(rep0, status, resol){
+  const owner = rep0.owner, list = owner==='local' ? S.localReports : (S.repDocs.get(owner) || []);
+  const items = list.map(x => x.id===rep0.id ? { ...x, status, resol: resol!=null ? resol : x.resol, updTs:new Date().toISOString(), updBy: ME.id || 'local' } : x);
+  if(await writeOwnerDoc(owner, items)) logEvent('reporte_estado', { reporte:rep0.id, causa:rep0.cause, posicion:rep0.pos, estado:status, resolucion:(resol||'').slice(0,200), huellaReporte:rep0.hash });
+}
+function histEntry(snapData){
+  const c = { L:S.layout, snap:snapData, unavailable:new Set(S.layout.blocked) };
+  const st = aisleStats(c), aisles = {};
+  st.forEach(r => { aisles[pad(r.aisle,3)] = [r.sides.I.occ, r.sides.I.cap, r.sides.D.occ, r.sides.D.cap]; });
+  return { date:snapData.date, aisles, occ:st.reduce((s,r)=>s+r.occ,0), cap:st.reduce((s,r)=>s+r.cap,0) };
+}
+async function saveSnap(snapData, cont){
+  const h = histEntry(snapData);
+  S.snap = snapData; S.cont = cont || {}; UI.demo = false;
+  S.hist = [h, ...S.hist.filter(x=>x.date!==h.date)].sort((a,b)=>b.date.localeCompare(a.date));
+  const digest = await sha256Hex(canon(snapData));
+  logEvent('guardar_dia', { fecha:snapData.date, filas:snapData.rows, ubicadas:snapData.recognized, posiciones:Object.keys(snapData.pos).length, ocupados:h.occ, capacidad:h.cap, multiSku:Object.values(snapData.pos).filter(v=>v[4]>1).length, huellaReporte:digest });
+  if(ME.mode!=='shared'){ saveLocal(); toast('Reporte guardado en este dispositivo.'); renderAll(); return; }
+  queueWrite('snap/current', { set:{ ...snapData, savedAt:new Date().toISOString() }, done:()=>toast('Reporte del día guardado.') });
+  queueWrite('hist/'+h.date, { set:h });
+  // contenido por pasillo: un documento por pasillo para no pasar el límite de tamaño
+  aisleList(S.layout).forEach(a => { const pre = pad(a,3)+'-', part = {}; Object.entries(S.cont).forEach(([k,v]) => { if(k.startsWith(pre)) part[k] = v; }); queueWrite('cont/'+pad(a,3), { set:{ date:snapData.date, pos:part } }); });
+  S.hist.slice(90).forEach(x => queueWrite('hist/'+x.date, { del:true }));
+  renderAll();
+}
+
+/* ================== ARRANQUE ================== */
+async function boot(){
+  let db = null;
+  try{ if(window.claude && typeof window.claude.use==='function'){ [db, USER, DL, ASSETS] = await Promise.all([ claude.use('db'), claude.use('user'), claude.use('downloads'), claude.use('assets') ]); } }catch(e){ db = null; }
+  loadLocal();
+  if(db){
+    DB = db; ME.mode = 'shared';
+    try{ ME.canWrite = USER ? await USER.canEdit() : false; }catch(e){ ME.canWrite = false; }
+    try{ ME.id = USER ? await USER.id() : null; }catch(e){ ME.id = null; }
+    startShared();
+  } else { ME.mode = 'local'; ME.canWrite = true; S.loaded = true; }
+  renderAll();
+}
+function loadLocal(){
+  let d = null; try{ d = JSON.parse(localStorage.getItem(LOCAL_KEY)||'null'); }catch(e){}
+  if(d){
+    S.layout = normLayout(d.layout); S.snap = normSnap(d.snap);
+    if(d.std) S.std = normStd(d.std);
+    S.cont = normCont(d.cont);
+    S.localReports = Array.isArray(d.reports) ? d.reports.map(x=>normReport(x,'local')).filter(Boolean) : [];
+    S.hist = Array.isArray(d.hist) ? d.hist.filter(h=>h && /^\d{4}-\d{2}-\d{2}$/.test(h.date) && h.aisles) : [];
+    S.localLog = Array.isArray(d.log) ? d.log.map(x=>normLog(x, x.id)).filter(Boolean).map(x=>({ ...x, local:true })).sort(byTs) : [];
+  }
+}
+function startShared(){
+  const got = { l:false, s:false };
+  const ready = () => { if(got.l && got.s) S.loaded = true; scheduleRender(); };
+  DB.doc('layout/main').onSnapshot(snap => {
+    if(snap.exists && !layoutT) S.layout = normLayout(snap.data());
+    got.l = true; ready();
+  }, onListenErr);
+  DB.doc('config/estandar').onSnapshot(snap => {
+    S.std = snap.exists ? normStd(snap.data()) : normStd(DEF_STD); packCache.clear(); scheduleRender();
+  }, onListenErr);
+  DB.collection('cont').onSnapshot(qs => {
+    const all = {}; qs.docs.filter(d=>d.exists).forEach(d => Object.assign(all, normCont((d.data()||{}).pos))); S.cont = all; scheduleRender();
+  }, onListenErr);
+  DB.collection('reports').onSnapshot(qs => {
+    S.repDocs = new Map(qs.docs.filter(d=>d.exists).map(d => [d.id, ((d.data()||{}).items || []).map(x=>normReport(x, d.id)).filter(Boolean)])); scheduleRender();
+  }, onListenErr);
+  DB.doc('snap/current').onSnapshot(snap => { S.snap = snap.exists ? normSnap(snap.data()) : null; got.s = true; ready(); }, onListenErr);
+  DB.collection('hist').orderBy('date','desc').limit(120).onSnapshot(qs => {
+    S.hist = qs.docs.filter(d=>d.exists).map(d=>d.data()).filter(h=>h && /^\d{4}-\d{2}-\d{2}$/.test(h.date) && h.aisles);
+    scheduleRender();
+  }, onListenErr);
+  DB.collection('log').orderBy('ts','desc').limit(500).onSnapshot(qs => {
+    S.log = qs.docs.filter(d=>d.exists).map(d=>normLog(d.data(), d.id)).filter(Boolean).sort(byTs);
+    UI.verify = null; scheduleRender();
+  }, onListenErr);
+}
+function onListenErr(e){ if(e && (e.code==='revoked' || e.code==='permission_denied')){ ME.canWrite = false; scheduleRender(); } }
+let rT = 0; function scheduleRender(){ if(rT) return; rT = requestAnimationFrame(()=>{ rT = 0; renderAll(); }); }
+
+/* ================== IMPORTACIÓN ================== */
+function parseDelimited(text){
+  const first = text.split(/\r?\n/,1)[0] || '';
+  const delim = first.includes('\t') ? '\t' : (first.split(';').length > first.split(',').length ? ';' : ',');
+  const rows = []; let row = [], cell = '', q = false;
+  for(let i=0;i<text.length;i++){
+    const ch = text[i];
+    if(q){ if(ch==='"'){ if(text[i+1]==='"'){ cell+='"'; i++; } else q = false; } else cell += ch; continue; }
+    if(ch==='"' && cell===''){ q = true; continue; }
+    if(ch===delim){ row.push(cell); cell=''; continue; }
+    if(ch==='\n' || ch==='\r'){ if(ch==='\r' && text[i+1]==='\n') i++; row.push(cell); rows.push(row); row=[]; cell=''; continue; }
+    cell += ch;
+  }
+  if(cell!=='' || row.length){ row.push(cell); rows.push(row); }
+  return rows.filter(r => r.some(c => String(c).trim()!==''));
+}
+let xlsxP = null;
+function loadXLSX(){
+  if(window.XLSX) return Promise.resolve(window.XLSX);
+  if(!xlsxP) xlsxP = new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    s.onload = () => window.XLSX ? res(window.XLSX) : rej(new Error('xlsx'));
+    s.onerror = () => { xlsxP = null; s.remove(); rej(new Error('xlsx')); };
+    document.head.appendChild(s);
+  });
+  return xlsxP;
+}
+async function readFile(f){
+  if(f.size > 40*1024*1024) throw new Error('El archivo pesa más de 40 MB. Exporta solo la zona de rack.');
+  if(/\.(xlsx|xls)$/i.test(f.name)){
+    const X = await loadXLSX().catch(()=>{ throw new Error('No se pudo cargar el lector de Excel. Copia las celdas y pégalas en el recuadro.'); });
+    const wb = X.read(await f.arrayBuffer(), { type:'array' });
+    return X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header:1, raw:false, defval:'' }).filter(r => r.some(c => String(c).trim()!==''));
+  }
+  return parseDelimited(await f.text());
+}
+function guessMapping(header){
+  const h = header.map(fold), used = new Set(), map = {};
+  FIELDS.forEach(f => {
+    let best = -1, score = 0;
+    h.forEach((col, i) => {
+      if(used.has(i) || !col) return;
+      f.hint.forEach((w, rank) => { const s = col===w ? 100-rank : col.startsWith(w) ? 60-rank : col.includes(w) ? 40-rank : 0; if(s>score){ score=s; best=i; } });
+    });
+    if(best>=0){ map[f.k] = best; used.add(best); } else map[f.k] = -1;
+  });
+  return map;
+}
+function startMapping(table, sourceName){
+  const hi = table.findIndex(r => r.filter(c=>String(c).trim()!=='').length >= 2);
+  if(hi<0 || table.length < hi+2){ renderMappingError('No se encontró una fila de encabezados con datos debajo. Copia también la fila de títulos.'); return; }
+  const header = table[hi].map(c => String(c).trim()), body = table.slice(hi+1).map(r => r.map(c => String(c ?? '').trim()));
+  const pr = loadPrefs(), saved = pr.mapping && pr.mapping.sig === header.join('|') ? pr.mapping.map : null;
+  UI.parsed = { header, body, map: saved || guessMapping(header), source:sourceName, date:today(), result:null };
+  runAggregate(); renderMapping();
+}
+const SIDE_RE = /(\d{3})[\s\-_.\/]*([DI])[\s\-_.\/]*(\d{1,3})(?:[\s\-_.\/]*([A-Z0-9]{1,2}))?/;
+const NOSIDE_RE = /(\d{3})[\s\-_.\/]+(\d{1,3})(?:[\s\-_.\/]+([A-Z0-9]{1,2}))?/;
+function sideOf(v){ const s = fold(v); if(/^(d|der|derecha|r|right)\b/.test(s)) return 'D'; if(/^(i|izq|izquierda|l|left)\b/.test(s)) return 'I'; return ''; }
+function statusOf(v){
+  const s = fold(v); if(!s) return '';
+  if(/bloq|column|inhab|no disp|clausur/.test(s)) return 'blocked';
+  if(/libre|vaci|disponible|^0$|^no$|^false$|^n$/.test(s)) return 'free';
+  if(/ocup|llen|^si$|^x$|^1$|^true$|^s$|con stock|stock/.test(s)) return 'occ';
+  return '';
+}
+function aggregate(P){
+  const L = S.layout, m = P.map, get = (r, k) => m[k] >= 0 ? (r[m[k]] ?? '') : '';
+  const inPlan = new Set(allKeys(L));
+  const acc = new Map(), mx = new Map();
+  let recognized = 0, outside = 0, freeInfo = false, blockedRows = 0, rowSeq = 0;
+  for(const r of P.body){
+    rowSeq++;
+    const code = String(get(r,'code')).toUpperCase();
+    let a = parseInt(String(get(r,'aisle')).replace(/\D/g,''),10), s = sideOf(get(r,'side')), p = parseInt(String(get(r,'pos')).replace(/\D/g,''),10), lv = String(get(r,'level')).trim();
+    if(code && (!a || !s || !p)){
+      let mm2 = code.match(SIDE_RE);
+      if(mm2){ a = a || +mm2[1]; s = s || mm2[2]; p = p || +mm2[3]; lv = lv || (mm2[4]||''); }
+      else if((mm2 = code.match(NOSIDE_RE))){ a = a || +mm2[1]; p = p || +mm2[2]; lv = lv || (mm2[3]||''); }
+    }
+    if(!s && p && L.numbering==='oddEven') s = p % 2 ? 'I' : 'D';
+    let st = statusOf(get(r,'status'));
+    const qtyRaw = get(r,'qty'), qty = num(qtyRaw, NaN);
+    if(!st) st = m.qty >= 0 && qtyRaw!=='' ? (qty > 0 ? 'occ' : 'free') : 'occ';
+    if(st==='free') freeInfo = true;
+    const zone = String(get(r,'zone')).toUpperCase().slice(0,20);
+    const line = (String(get(r,'line')).trim() || '(sin línea)').slice(0,80);
+    const units = m.qty >= 0 ? (isFinite(qty) ? Math.max(0, qty) : 0) : (st==='occ' ? 1 : 0);
+    const levelId = lv || code || '#'+rowSeq;
+    if(st==='occ' && m.line >= 0){
+      const zKey = zone || '(sin zona)';
+      let row = mx.get(line); if(!row){ row = new Map(); mx.set(line, row); }
+      let cell = row.get(zKey); if(!cell){ cell = { u:0, locs:new Set() }; row.set(zKey, cell); }
+      cell.u += units; cell.locs.add(code || (a&&s&&p ? posKey(a,s,p)+'-'+levelId : '#'+rowSeq));
+    }
+    if(!(a && s && p)) continue;
+    const k = posKey(a,s,p);
+    if(!inPlan.has(k)){ outside++; continue; }
+    recognized++;
+    if(st==='blocked'){ blockedRows++; continue; }
+    let e = acc.get(k); if(!e){ e = { occ:new Set(), all:new Set(), zones:new Map(), units:0, items:new Map(), pals:new Set() }; acc.set(k, e); }
+    e.all.add(levelId); if(st==='occ'){ e.occ.add(levelId); e.units += units; }
+    if(zone) e.zones.set(zone, (e.zones.get(zone)||0)+1);
+    if(st==='occ' && (m.sku >= 0 || m.desc >= 0)){
+      // multi-SKU y varias parihuelas: cada SKU acumula su cantidad y cuenta sus parihuelas (LPN, o nivel si no hay LPN)
+      const sku = String(get(r,'sku')).trim().slice(0,40), desc = String(get(r,'desc')).trim().slice(0,48), lpn = String(get(r,'lpn')).trim();
+      const pal = lpn || levelId, ik = sku || desc || '(sin SKU)';
+      let it = e.items.get(ik); if(!it){ it = { sku, desc, qty:0, pals:new Set(), line:m.line >= 0 ? line : '' }; e.items.set(ik, it); }
+      it.qty += units; it.pals.add(pal); if(!it.desc && desc) it.desc = desc; e.pals.add(pal);
+    }
+  }
+  const pos = {}, cont = {};
+  acc.forEach((e, k) => {
+    const cap = freeInfo ? Math.max(1, e.all.size) : L.levels;
+    const zone = [...e.zones.entries()].sort((x,y)=>y[1]-x[1])[0];
+    pos[k] = [e.occ.size, cap, zone ? zone[0] : '', Math.round(e.units), e.items.size, e.pals.size];
+    if(e.items.size) cont[k] = [...e.items.values()].sort((x,y)=>y.qty-x.qty).slice(0,8).map(it => [it.sku, it.desc, Math.round(it.qty), it.pals.size, String(it.line||'').slice(0,30)]);
+  });
+  const matrix = {}; let lines = 0;
+  [...mx.entries()].sort((x,y)=>[...y[1].values()].reduce((s,c)=>s+c.u,0)-[...x[1].values()].reduce((s,c)=>s+c.u,0)).forEach(([ln,row]) => {
+    if(++lines > 400) return; const r = {}; row.forEach((c,z)=>{ r[z] = [Math.round(c.u), c.locs.size]; }); matrix[ln] = r;
+  });
+  const overflow = Object.values(pos).filter(v=>v[0] > v[1]).length;
+  const multi = Object.values(pos).filter(v=>v[4]>1).length;
+  return { snap:{ date:P.date, pos, matrix, rows:P.body.length, recognized, outside, freeInfo }, cont, multi, blockedRows, overflow, lines:mx.size };
+}
+function runAggregate(){ if(UI.parsed) UI.parsed.result = aggregate(UI.parsed); }
+
+/* ================== ALERTAS ACCIONABLES ================== */
+function alertsFor(c, plan){
+  const open = allReports().filter(r => r.status!=='cerrado');
+  const prioRank = { alta:0, media:1, baja:2 };
+  const reps = open.sort((a,b)=> prioRank[a.prio]-prioRank[b.prio] || b.ts.localeCompare(a.ts));
+  const calc = [];
+  if(c.snap && !c.demo && c.snap.date < today()) calc.push({ text:`El reporte del WMS es del ${dmy(c.snap.date)}: el estado puede no ser el de hoy.`, go:'datos', btn:'Cargar' });
+  const noFit = plan.lines.filter(r=>!r.pk.units);
+  if(noFit.length) calc.push({ text:`${noFit.length} producto${noFit.length>1?'s':''} no entra${noFit.length>1?'n':''} en el hueco del rack: ${noFit.slice(0,3).map(r=>esc(r.l.name)).join(', ')}.`, go:'plan', btn:'Recibo' });
+  const diffs = plan.lines.filter(r=>r.diffOut);
+  if(diffs.length) calc.push({ text:`Recibo con diferencias fuera de tolerancia (±${S.std.recibo.tolPct}%): ${diffs.slice(0,3).map(r=>`${esc(r.l.sku||r.l.name)} ${r.diff>0?'+':''}${r.diff}`).join(', ')}.`, go:'plan', btn:'Recibo' });
+  const spread = plan.lines.filter(r=>r.spread);
+  if(spread.length) calc.push({ text:`${spread.length} SKU repartido${spread.length>1?'s':''} en más de ${S.std.slot.maxPosPerSku} posiciones.`, go:'plan', btn:'Recibo' });
+  if(!plan.noData && plan.miss) calc.push({ text:`Recibo sin lugar para ${plan.miss} parihuela${plan.miss>1?'s':''}.`, go:'plan', btn:'Recibo' });
+  return { reps, calc };
+}
+
+/* ================== RENDER ================== */
+function rampHTML(){ return [0,1,2,3,4,5].map(i=>`<i style="background:var(--h${i})"></i>`).join(''); }
+function renderChrome(c){
+  const st = $('status');
+  st.className = 'status' + (ME.canWrite && !c.demo ? ' edit' : '');
+  st.textContent = c.demo ? 'Demo' : ME.mode==='loading' ? 'Conectando…' : ME.mode==='local' ? 'Este dispositivo' : ME.canWrite ? 'Puedes editar' : 'Solo consulta';
+  $('emptyBanner').hidden = !S.loaded || !!S.snap || c.demo;
+  $('demoBanner').hidden = !c.demo;
+  $('subtitle').textContent = c.snap && !c.demo ? `Reporte del ${dmy(c.snap.date)} · ${fmt(c.snap.rows)} filas` : 'Dónde guardar, qué hay y qué pasó en la zona de rack';
+  $('markBar').hidden = !(ME.canWrite && !c.demo);
+  $('btnExport').hidden = !(DL && S.snap);
+  ['lFrom','lTo','lPer','lLev','lNum','btnLayout'].forEach(id => $(id).disabled = !ME.canWrite);
+  $('layoutRo').textContent = ME.canWrite ? '' : 'solo un Editor lo cambia';
+}
+function renderTabsBadge(n){
+  document.querySelectorAll('.tab[data-view="op"],.tab[data-view="rep"]').forEach(t => { t.innerHTML = (t.dataset.view==='op' ? 'Operación' : 'Reportes') + (n ? `<span class="cnt">${n}</span>` : ''); });
+}
+function renderKpis(c){
+  const open = allReports().filter(r=>r.status!=='cerrado').length;
+  const repK = `<div class="kpi"><div class="k">Reportes abiertos</div><div class="v${open?' bad':''}">${open}</div></div>`;
+  if(!c.snap){ $('kpis').innerHTML = `<div class="kpi"><div class="k">Ocupación rack</div><div class="v">—</div></div>${repK}`; return; }
+  const t = totals(c), r = t.cap ? t.occ/t.cap : NaN;
+  const prev = !c.demo ? prevHist(c.snap.date) : null;
+  const dTxt = prev && prev.cap ? (()=>{ const d = Math.round((r - prev.occ/prev.cap)*100); return ` <small>${d>0?'+':''}${d} pts vs ${dmy(prev.date).slice(0,5)}</small>`; })() : '';
+  const series = !c.demo ? S.hist.filter(h=>h.cap>0).slice(0,30).reverse() : [];
+  let spark = '';
+  if(series.length > 1){
+    const w = 140, h = 24, xs = i => i*(w-4)/(series.length-1)+2, ys = v => h-3-(v*(h-6));
+    const pts = series.map((s,i)=>`${xs(i).toFixed(1)},${ys(s.occ/s.cap).toFixed(1)}`).join(' ');
+    const lx = xs(series.length-1), ly = ys(series[series.length-1].occ/series[series.length-1].cap);
+    spark = `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-label="Ocupación de los últimos ${series.length} días"><polyline points="2,${h-3} ${pts} ${lx.toFixed(1)},${h-3}" fill="color-mix(in srgb,var(--accent) 18%,transparent)" stroke="none"/><polyline points="${pts}" fill="none" stroke="var(--accent-ink)" stroke-width="1.5" vector-effect="non-scaling-stroke"/><circle cx="${lx}" cy="${ly}" r="2.2" fill="var(--accent-ink)"/></svg>`;
+  }
+  let avail = 0, withSpace = 0; allKeys(c.L).forEach(k => { if(c.unavailable.has(k)) return; avail++; const ci = cellInfo(c,k); if(ci.cap - ci.occ > 0) withSpace++; });
+  const skus = new Set(); Object.values(c.cont || {}).forEach(items => items.forEach(x => skus.add(x[0] || x[1])));
+  $('kpis').innerHTML = `
+    <div class="kpi"><div class="k">Ocupación rack</div><div class="v">${pctTxt(r)}${dTxt}</div>${spark}</div>
+    <div class="kpi"><div class="k">Ubicaciones con espacio</div><div class="v">${fmt(withSpace)} <small>de ${fmt(avail)}</small></div></div>
+    <div class="kpi"><div class="k">SKUs en rack</div><div class="v">${skus.size ? fmt(skus.size) : '—'}</div></div>
+    ${repK}`;
+}
+function planSummaryHTML(c, plan, compact){
+  const t = c.snap ? totals(c) : null;
+  const before = t && t.cap ? t.occ/t.cap : NaN, after = t && t.cap ? (t.occ + plan.placed)/t.cap : NaN;
+  const kp = `<div class="pk">
+    <div><div class="k">Parihuelas</div><div class="v">${fmt(plan.tot)}</div></div>
+    <div><div class="k">Caben</div><div class="v">${plan.noData ? '—' : fmt(plan.placed)}</div></div>
+    <div><div class="k">Sin lugar</div><div class="v${plan.miss && !plan.noData ? ' bad' : ''}">${plan.noData ? '—' : fmt(plan.miss)}</div></div>
+    <div><div class="k">Rack antes → después</div><div class="v">${t ? `${pctTxt(before)} → ${pctTxt(after)}` : '—'}</div></div></div>`;
+  const qm = plan.lines.filter(r=>r.l.qtyMissing).length;
+  const notes = (plan.noData ? '<div class="note warn">Sin reporte del rack: se calculan las parihuelas, pero no las posiciones. Carga el reporte en “Datos”.</div>' : '')
+    + (c.demo ? '<div class="note warn">Posiciones sobre el rack de la demo.</div>' : '')
+    + (qm ? `<div class="note warn">${qm} producto${qm>1?'s':''} sin cantidad: se tomó 1. Corrígelo en “Plan”.</div>` : '');
+  const R = S.std.rack, HL = S.std.slot.heavyMaxLevel;
+  const items = plan.lines.slice(0, compact ? 6 : 300).map(r => {
+    if(!r.pk.units) return `<div class="pitem bad"><div class="t"><b>${esc(r.l.name)}</b><span>${r.l.L}×${r.l.W}×${r.l.H} cm</span></div><div class="msg">No entra en el hueco (${R.L-R.gap}×${R.W-R.gap}, ${fmt(R.H-R.gap-R.palH)} cm útiles de alto). Va a piso o bloque.</div></div>`;
+    const where = r.assign.map(([k,n])=>`<button type="button" class="chip" data-k="${k}">${k}${n>1?` ×${n}`:''}</button>`).join('');
+    return `<div class="pitem${r.missing && !plan.noData ? ' bad' : ''}"><div class="t"><b>${r.l.cls?`<span class="badge">${r.l.cls}</span> `:''}${esc(r.l.name)}</b><span>${fmt(r.l.qty)} und → ${r.pallets} × ${r.pk.units} und${compact ? '' : ` (${r.pk.perLayer}×${r.pk.layers} capas, ${ORIENT[r.pk.k]})`}${r.pallets>1 && r.last!==r.pk.units ? ` · última ${r.last}` : ''}${r.pk.byWeight ? ' · límite por peso' : ''}</span></div>
+      ${where ? `<div class="chips">${where}</div>` : ''}
+      ${r.heavy ? `<div class="hint" style="color:var(--warn)">⬇ Parihuela de ${fmt(r.palKg)} kg: guardar en nivel ${HL} o más bajo.</div>` : ''}
+      ${r.diffOut ? `<div class="hint" style="color:var(--warn)">Guía ${fmt(r.l.expected)} · recibido ${fmt(r.l.qty)} (${r.diff>0?'+':''}${r.diff}): fuera de la tolerancia de ±${S.std.recibo.tolPct}%.</div>` : ''}
+      ${!plan.noData && r.l.cls && !r.prefOk && r.assign.length ? `<div class="hint">Sin espacio en los pasillos de clase ${r.l.cls}: se usaron otros.</div>` : ''}
+      ${r.spread ? `<div class="hint" style="color:var(--warn)">Repartido en ${r.assign.length} posiciones (estándar: máx. ${S.std.slot.maxPosPerSku}).</div>` : ''}
+      ${r.missing && !plan.noData ? `<div class="msg">Faltan ${r.missing} nivel${r.missing>1?'es':''}${r.zones ? ` en zona${r.zones.size>1?'s':''} ${esc([...r.zones].join(', '))}` : ''}.</div>` : ''}</div>`;
+  }).join('');
+  const more = compact && plan.lines.length > 6 ? `<button class="btn sm" type="button" data-go="plan">Ver las ${plan.lines.length} líneas</button>` : '';
+  return kp + notes + `<div class="plist">${items}</div>` + more;
+}
+function aislesHTML(c){
+  const t = totals(c), prev = !c.demo ? prevHist(c.snap.date) : null;
+  const meter = s => { const r = s.cap ? s.occ/s.cap : 0; return `<div class="meter" title="${s.occ} de ${s.cap} niveles${s.off?` · ${s.off} pos. no disponibles`:''}"><i style="width:${(r*100).toFixed(1)}%;background:${heat(r)}"></i><span>${s.cap?pctTxt(r):'—'}</span></div>`; };
+  return `<div class="aisle hd"><span>Pasillo</span><span>Izquierda (I)</span><span>Derecha (D)</span><span class="pct">Total</span><span class="delta">vs ant.</span></div>` +
+    t.st.map(r => {
+      const tr = r.cap ? r.occ/r.cap : NaN, ph = prev && prev.aisles[pad(r.aisle,3)];
+      let d = '<span class="delta">—</span>';
+      if(ph){ const pc = ph[1]+ph[3]; if(pc>0 && r.cap){ const v = Math.round((tr - (ph[0]+ph[2])/pc)*100); d = `<span class="delta ${v>0?'up':v<0?'down':''}">${v>0?'+':''}${v}</span>`; } }
+      return `<button type="button" class="aisle" data-aisle="${r.aisle}"><span class="nm">${pad(r.aisle,3)}</span>${meter(r.sides.I)}${meter(r.sides.D)}<span class="pct">${pctTxt(tr)}</span>${d}</button>`;
+    }).join('');
+}
+function repLine(r, compact){
+  const who = r.by==='local' ? 'Este dispositivo' : (r.by===ME.id ? 'Tú' : (NAMES.get(r.by) || 'Usuario'));
+  return `<div class="repi ${r.prio} ${r.status}"><div class="t"><b>${esc(r.cause)}</b><span class="m">${esc(PRIOS[r.prio])} · ${esc(REP_STATES[r.status])}</span></div>
+    ${r.desc ? `<div style="font-size:13px">${esc(compact && r.desc.length>120 ? r.desc.slice(0,120)+'…' : r.desc)}</div>` : ''}
+    <div class="m">${r.pos ? `<button type="button" class="chip" data-k="${r.pos}">${r.pos}</button> · ` : ''}${esc(who)} · ${esc(new Date(r.ts).toLocaleString('es-PE',{ day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }))}${r.ev?' · 📷':''}</div></div>`;
+}
+function renderOp(c, plan){
+  $('opPlan').innerHTML = S.plan.lines.length ? planSummaryHTML(c, plan, true) : '<div class="empty" style="margin-top:12px">Pega lo que llega y pulsa “Calcular”: verás cuántas parihuelas salen, cuántas caben y en qué posiciones.</div>';
+  const al = alertsFor(c, plan);
+  resolveNames(al.reps.map(r=>r.by));
+  $('alerts').innerHTML = (al.reps.length ? al.reps.slice(0,6).map(r => repLine(r, true)).join('') + (al.reps.length > 6 ? `<button class="btn sm" type="button" data-go="rep">Ver los ${al.reps.length} reportes abiertos</button>` : '')
+      : '<div class="empty">Sin reportes abiertos. Si algo no cuadra en el piso, usa “+ Reportar”.</div>')
+    + (al.calc.length ? `<div class="hint" style="margin-top:10px;text-transform:uppercase;letter-spacing:.05em;font-size:11px">Avisos del cálculo</div>` + al.calc.map(a => `<div class="alert"><i></i><span>${a.text}</span><button class="btn sm" type="button" data-go="${a.go}">${a.btn}</button></div>`).join('') : '');
+  renderTabsBadge(al.reps.length);
+  const zones = new Set(); if(c.snap) Object.values(c.snap.pos).forEach(v=>v[2]&&zones.add(v[2]));
+  if(UI.putZone && !zones.has(UI.putZone)) UI.putZone = '';
+  $('putZone').innerHTML = '<option value="">Cualquiera</option>' + sortZones(zones).map(z=>`<option value="${esc(z)}"${z===UI.putZone?' selected':''}>${esc(z)}</option>`).join('');
+  const spots = freeSpots(c, UI.putZone, UI.putNeed, plan.reserved).slice(0, 12);
+  $('spots').innerHTML = !c.snap ? '<div class="empty" style="grid-column:1/-1">Carga el reporte del WMS para ver ubicaciones libres.</div>'
+    : spots.length ? spots.map(x=>`<button type="button" class="spot" data-k="${x.k}"><b>${x.k}</b><span>${x.free} libre${x.free>1?'s':''} de ${x.ci.cap}${x.ci.zone?` · ${esc(x.ci.zone)}`:''} · ${x.ci.occ?'completar':'vacía'}</span></button>`).join('')
+    : `<div class="empty" style="grid-column:1/-1">No hay ubicaciones con ${UI.putNeed} espacio${UI.putNeed>1?'s':''} libre${UI.putNeed>1?'s':''}${UI.putZone?` en ${esc(UI.putZone)}`:''}.</div>`;
+  $('aisles').innerHTML = c.snap ? aislesHTML(c) : '<div class="empty">El estado por pasillo aparece al cargar el reporte del WMS. <button class="btn sm pri" type="button" data-go="datos">Cargar datos</button></div>';
+}
+let namesBusy = false;
+async function resolveNames(ids){
+  const need = [...new Set(ids.filter(u => u && u!=='local' && u!==ME.id && !NAMES.has(u)))];
+  if(!need.length || namesBusy || !USER || typeof USER.profiles!=='function') return;
+  namesBusy = true;
+  try{ const ps = await USER.profiles(need.slice(0,64)); need.forEach(id => NAMES.set(id, (ps && ps[id] && ps[id].name) || 'Usuario')); }catch(e){ need.forEach(id=>NAMES.set(id,'Usuario')); }
+  namesBusy = false; scheduleRender();
+}
+function renderMap(c, plan){
+  const L = c.L, n = L.perSide, zones = new Set();
+  if(c.snap) Object.values(c.snap.pos).forEach(v => v[2] && zones.add(v[2]));
+  if(UI.zone && !zones.has(UI.zone)) UI.zone = '';
+  $('zoneFilter').innerHTML = '<option value="">Todas</option>' + sortZones(zones).map(z=>`<option value="${esc(z)}"${z===UI.zone?' selected':''}>${esc(z)}</option>`).join('');
+  const repPos = new Set(allReports().filter(r=>r.status!=='cerrado' && r.pos).map(r=>r.pos));
+  const nums = side => `<div class="mrow num" style="--n:${n}"><span></span><span></span>${sidePositions(L,side).map((p,i)=>`<span>${i%4===0?p:''}</span>`).join('')}</div>`;
+  let html = nums('I');
+  aisleList(L).forEach(a => SIDES.forEach((s, si) => {
+    html += `<div class="mrow${si===1?' gap':''}" style="--n:${n}" id="${si===0?'a'+a:''}"><span class="an">${si===0?pad(a,3):''}</span><span class="sd">${s}</span>` +
+      sidePositions(L, s).map(p => {
+        const k = posKey(a,s,p), pl = UI.showPlan && plan.reserved.get(k), cls = ['cell'], ci = cellInfo(c,k);
+        if(c.blocked.has(k)) cls.push('col');
+        if(ci.skus > 1) cls.push('multi');
+        if(repPos.has(k)) cls.push('rep');
+        if(UI.sel===k) cls.push('sel'); if(pl) cls.push('plan');
+        if(UI.zone && ci.zone !== UI.zone) cls.push('dim');
+        const bg = c.blocked.has(k) ? '' : ` style="background:${heat(ci.cap?ci.occ/ci.cap:0)}"`;
+        return `<button type="button" class="${cls.join(' ')}" data-k="${k}"${bg} aria-label="${k}${c.blocked.has(k)?' columna':''}${ci.skus>1?`, ${ci.skus} SKU`:''}${repPos.has(k)?', con reporte abierto':''}"></button>`;
+      }).join('') + '</div>';
+  }));
+  const emptyNote = c.snap ? '' : '<div class="empty" style="margin-bottom:10px">Sin reporte del WMS: puedes marcar columnas; la ocupación y el contenido aparecen al cargarlo. <button class="btn sm pri" type="button" data-go="datos">Cargar datos</button></div>';
+  $('mapBox').innerHTML = emptyNote + `<div class="mapwrap"><div class="map${$('markMode').value!=='ver' && ME.canWrite ? ' marking' : ''}" id="map">${html}</div></div>`;
+  renderDetail(c, plan);
+}
+function renderDetail(c, plan){
+  const k = UI.sel, box = $('detail');
+  if(!k){ box.innerHTML = ''; return; }
+  const [a, s, p] = k.split('-'), ci = cellInfo(c,k), items = (c.cont || {})[k] || [];
+  const pl = UI.showPlan ? plan.lines.filter(r=>r.assign.some(x=>x[0]===k)).map(r=>`${esc(r.l.name)} ×${r.assign.find(x=>x[0]===k)[1]}`) : [];
+  const reps = allReports().filter(r=>r.pos===k && r.status!=='cerrado');
+  const head = `<div class="row" style="justify-content:space-between"><span><b>${esc(k)}</b> · Pasillo ${esc(a)}, ${SIDE_TXT[s].toLowerCase()}, posición ${+p}${ci.zone?` · zona <b>${esc(ci.zone)}</b>`:''}${c.blocked.has(k)?' · <b>columna</b>':''}</span>${canReport() && !c.demo ? `<button class="btn sm" type="button" data-report="${k}">Reportar aquí</button>` : ''}</div>`;
+  let body = '';
+  if(c.snap){
+    const sum = `${ci.raw} de ${ci.cap} niveles ocupados${ci.raw>ci.cap?' <span class="badge bad">excede</span>':''}${ci.pals?` · ${ci.pals} parihuela${ci.pals>1?'s':''}`:''}${ci.skus?` · ${ci.skus} SKU${ci.skus>1?'s':''}`:''}${ci.units?` · ${fmt(ci.units)} und`:''}`;
+    const tbl = items.length ? `<div class="tbl-wrap" style="margin-top:6px"><table><thead><tr><th>SKU</th><th>Descripción</th><th class="n">Cant.</th><th class="n">Parih.</th></tr></thead><tbody>${items.map(x=>`<tr><td class="mono">${esc(x[0]||'—')}</td><td>${esc(x[1]||'')}${x[4]?`<br><span class="hint">${esc(x[4])}</span>`:''}</td><td class="n">${fmt(x[2])}</td><td class="n">${x[3]}</td></tr>`).join('')}</tbody></table></div>${ci.skus>items.length?`<div class="hint">y ${ci.skus-items.length} SKU más</div>`:''}`
+      : (ci.raw ? '<div class="hint" style="margin-top:4px">El reporte no trae SKU ni descripción: cárgalo con esas columnas para ver el contenido.</div>' : '<div class="hint" style="margin-top:4px">Vacía.</div>');
+    body = `<div style="margin-top:4px">${sum}</div>${ci.skus>1?'<div class="hint" style="color:var(--warn)">Ubicación multi-SKU: revisa el SKU antes de retirar.</div>':''}${tbl}`;
+  }
+  box.innerHTML = (pl.length ? `<div class="note ok" style="margin:0 0 6px">Plan de ingreso: ${pl.join(' · ')}</div>` : '') + head + body
+    + (reps.length ? `<div class="reps" style="margin-top:8px">${reps.map(r=>repLine(r, true)).join('')}</div>` : '');
+}
+function renderPlan(c, plan){
+  const act = document.activeElement, R = S.std.rack;
+  if(act !== $('rcDoc')) $('rcDoc').value = S.plan.doc; if(act !== $('rcProv')) $('rcProv').value = S.plan.prov;
+  $('stdRackInfo').textContent = `Hueco del estándar: ${R.L}×${R.W}×${R.H} cm, holgura ${R.gap}, parihuela ${R.palH} cm, ${R.maxKg} kg por nivel. Lo cambia un Editor en “Estándar”.`;
+  const chk = S.std.recibo.checklist, done = chk.filter(t => S.plan.checks[t]).length;
+  $('chkState').textContent = `${done} de ${chk.length}`;
+  if(!(act && $('chkList').contains(act))) $('chkList').innerHTML = chk.length ? chk.map((t,i)=>`<label class="check" style="display:flex;gap:8px;align-items:flex-start;padding:5px 0;font-size:13px;cursor:pointer"><input type="checkbox" data-chk="${i}" ${S.plan.checks[t]?'checked':''} style="accent-color:var(--accent);width:17px;height:17px;margin-top:1px"> ${esc(t)}</label>`).join('') : '<div class="hint">El estándar no tiene checklist.</div>';
+  const zones = new Set(); if(c.snap) Object.values(c.snap.pos).forEach(v=>v[2]&&zones.add(v[2]));
+  const zs = sortZones(zones);
+  if(!S.plan.lines.length){
+    $('lines').innerHTML = '<tbody><tr><td><div class="empty">Sin líneas. Pega lo que llega en “Operación”.</div></td></tr></tbody>';
+    $('planFull').innerHTML = '<div class="empty">La ubicación aparece al agregar productos.</div>'; $('btnPlanCsv').hidden = true; $('btnConfirm').disabled = true; return;
+  }
+  if(!(act && $('lines').contains(act))){
+    $('lines').innerHTML = `<thead><tr><th>Producto</th><th class="n">Caja (cm)</th><th class="n">Guía</th><th class="n">Recibido</th><th>Clase</th><th>Zona</th><th class="n">Und/parih.</th><th></th></tr></thead><tbody>${
+      plan.lines.map(r => `<tr><td><b>${esc(r.l.name)}</b>${r.l.sku?`<br><span class="hint">${esc(r.l.sku)}</span>`:''}${r.l.line?`<br><span class="hint">${esc(r.l.line)}</span>`:''}</td>
+        <td class="n mono">${r.l.L}×${r.l.W}×${r.l.H}${r.l.up?' ↑':''}<br><span class="hint">${r.l.kg ? r.l.kg+' kg' : ''}</span></td>
+        <td><input type="number" min="0" step="1" inputmode="numeric" data-line="${esc(r.l.id)}" data-f="expected" value="${r.l.expected||''}" placeholder="—" aria-label="Cantidad en guía de ${esc(r.l.name)}"></td>
+        <td><input type="number" min="1" step="1" inputmode="numeric" data-line="${esc(r.l.id)}" data-f="qty" value="${r.l.qty}" class="${r.l.qtyMissing||r.diffOut?'qmiss':''}" aria-label="Cantidad recibida de ${esc(r.l.name)}"></td>
+        <td><select data-line="${esc(r.l.id)}" data-f="cls" aria-label="Clase ABC de ${esc(r.l.name)}"><option value="">—</option>${['A','B','C'].map(x=>`<option${x===r.l.cls?' selected':''}>${x}</option>`).join('')}</select></td>
+        <td><select data-line="${esc(r.l.id)}" data-f="zone" aria-label="Zona para ${esc(r.l.name)}"><option value="">${r.zones && !r.l.zone ? 'Por línea' : 'Cualquiera'}</option>${zs.map(z=>`<option value="${esc(z)}"${z===r.l.zone?' selected':''}>${esc(z)}</option>`).join('')}</select></td>
+        <td class="n mono">${r.pk.units || '<span style="color:var(--bad)">no cabe</span>'}</td>
+        <td><button class="btn sm danger" type="button" data-del="${esc(r.l.id)}" aria-label="Quitar ${esc(r.l.name)}">✕</button></td></tr>`).join('')}</tbody>`;
+  }
+  $('planFull').innerHTML = planSummaryHTML(c, plan, false);
+  $('btnPlanCsv').hidden = !DL;
+  const needChk = S.std.recibo.requireAll && done < chk.length;
+  $('btnConfirm').disabled = plan.noData || c.demo || !plan.tot || needChk;
+  $('btnConfirm').title = needChk ? 'Completa el checklist de recibo' : plan.noData ? 'Carga el reporte del rack' : '';
+}
+/* ---------- Estándar (editable por el administrador) ---------- */
+const getPath = (o, p) => p.split('.').reduce((x,k)=>x==null?x:x[k], o);
+function setPath(o, p, v){ const ks = p.split('.'), last = ks.pop(); const t = ks.reduce((x,k)=>x[k], o); t[last] = v; }
+function stdWork(){ if(!S.stdDraft) S.stdDraft = JSON.parse(JSON.stringify(S.std)); return S.stdDraft; }
+function renderStd(){
+  const D = S.stdDraft || S.std, ro = !ME.canWrite || UI.demo, act = document.activeElement;
+  $('stdRo').hidden = !ro; $('stdActions').hidden = ro;
+  document.querySelectorAll('[data-std]').forEach(el => {
+    el.disabled = ro; const v = getPath(D, el.dataset.std);
+    if(el.type==='checkbox') el.checked = !!v; else if(act !== el) el.value = v ?? '';
+  });
+  if(!(act && $('sdChk').contains(act))) $('sdChk').innerHTML = D.recibo.checklist.map((t,i)=>`<div class="row" style="flex-wrap:nowrap"><input type="text" data-chki="${i}" value="${esc(t)}" maxlength="120" style="flex:1" ${ro?'disabled':''} aria-label="Punto ${i+1} del checklist">${ro?'':`<button class="btn sm danger" type="button" data-chkdel="${i}" aria-label="Quitar punto">✕</button>`}</div>`).join('') || '<div class="hint">Sin puntos.</div>';
+  if(!(act && $('sdCau').contains(act))) $('sdCau').innerHTML = D.reportes.causas.map((t,i)=>`<div class="row" style="flex-wrap:nowrap"><input type="text" data-caui="${i}" value="${esc(t)}" maxlength="80" style="flex:1" ${ro?'disabled':''} aria-label="Causa ${i+1}">${ro?'':`<button class="btn sm danger" type="button" data-caudel="${i}" aria-label="Quitar causa">✕</button>`}</div>`).join('') || '<div class="hint">Sin causas.</div>';
+  $('sdCauAdd').hidden = ro;
+  $('sdChkAdd').hidden = ro; $('sdLineAdd').hidden = ro;
+  if(!(act && $('sdLines').contains(act))) $('sdLines').innerHTML = D.slot.lineZones.length ? `<thead><tr><th>Línea contiene</th><th>Zonas permitidas</th><th></th></tr></thead><tbody>${D.slot.lineZones.map((r,i)=>`<tr><td><input type="text" data-lz="${i}" data-lzf="line" value="${esc(r.line)}" maxlength="60" style="width:100%" ${ro?'disabled':''} aria-label="Texto de línea"></td><td><input type="text" data-lz="${i}" data-lzf="zones" value="${esc(r.zones)}" maxlength="80" style="width:100%" placeholder="AC1, B" ${ro?'disabled':''} aria-label="Zonas"></td><td>${ro?'':`<button class="btn sm danger" type="button" data-lzdel="${i}" aria-label="Quitar regla">✕</button>`}</td></tr>`).join('')}</tbody>` : '<tbody><tr><td class="hint">Sin reglas: cualquier línea va a cualquier zona.</td></tr></tbody>';
+  const dirty = S.stdDraft && canon(normStd(S.stdDraft)) !== canon(S.std);
+  $('sdState').textContent = dirty ? 'Cambios sin guardar' : '';
+  $('sdSave').disabled = !dirty; $('sdUndo').disabled = !dirty;
+}
+function renderLayoutForm(){
+  const L = S.layout, act = document.activeElement, set = (id, v) => { if(act !== $(id)) $(id).value = v; };
+  set('lFrom', L.aisleFrom); set('lTo', L.aisleTo); set('lPer', L.perSide); set('lLev', L.levels); set('lNum', L.numbering);
+  $('colsCount').textContent = `${L.blocked.length} columnas marcadas`;
+}
+function renderMappingError(msg){ UI.parsed = null; $('mapping').innerHTML = `<div class="note bad">${esc(msg)}</div>`; }
+function renderMapping(){
+  const P = UI.parsed, box = $('mapping');
+  if(!P){ box.innerHTML = ''; return; }
+  const opts = sel => `<option value="-1">— no hay —</option>` + P.header.map((h,i)=>`<option value="${i}"${i===sel?' selected':''}>${esc(h||'Columna '+(i+1))}</option>`).join('');
+  const R = P.result, sn = R.snap, occ = Object.values(sn.pos).reduce((s,v)=>s+Math.min(v[0],v[1]),0);
+  const okLoc = P.map.code >= 0 || (P.map.aisle >= 0 && P.map.pos >= 0);
+  const issues = [];
+  if(!okLoc) issues.push('Indica el código de ubicación, o pasillo y posición.');
+  if(sn.recognized===0 && okLoc) issues.push('Ninguna fila cayó dentro del plano. Revisa las columnas o el rango de pasillos.');
+  if(sn.outside) issues.push(`${fmt(sn.outside)} filas tienen ubicación fuera del plano (pasillos ${pad(S.layout.aisleFrom,3)}–${pad(S.layout.aisleTo,3)}, ${S.layout.perSide} posiciones por lado).`);
+  if(R.overflow) issues.push(`${R.overflow} posiciones tienen más registros que niveles: quedarán como alerta.`);
+  box.innerHTML = `
+    <h3 style="margin-top:16px;font-size:16px;text-transform:uppercase">Columnas del reporte</h3>
+    <p class="hint" style="margin:2px 0 0">Reconocidas automáticamente; corrige las que no correspondan. ${esc(P.source)} · ${fmt(P.body.length)} filas.</p>
+    <div class="maps">${FIELDS.map(f=>`<div class="f"><label for="map_${f.k}">${f.label}</label><select id="map_${f.k}" data-field="${f.k}">${opts(P.map[f.k])}</select></div>`).join('')}</div>
+    <div class="preview"><table><thead><tr>${P.header.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${P.body.slice(0,5).map(r=>`<tr>${P.header.map((_,i)=>`<td>${esc(r[i]??'')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <div class="note ${sn.recognized ? 'ok' : 'bad'}"><b>Resultado:</b> ${fmt(sn.recognized)} de ${fmt(sn.rows)} filas en el plano · ${fmt(Object.keys(sn.pos).length)} ubicaciones · ${fmt(occ)} niveles ocupados${R.lines?` · ${fmt(R.lines)} líneas`:''}${Object.keys(R.cont).length?` · contenido de ${fmt(Object.keys(R.cont).length)} ubicaciones (${fmt(R.multi)} multi-SKU)`:' · sin columna de SKU/descripción: no se verá el contenido'}.
+      ${sn.freeInfo ? 'Trae ubicaciones libres: la capacidad sale del reporte.' : `Solo trae ubicaciones con stock: capacidad = ${S.layout.levels} niveles por posición.`}
+      ${R.blockedRows ? `${fmt(R.blockedRows)} filas bloqueadas no se cuentan.` : ''}${issues.map(i=>`<br>• ${esc(i)}`).join('')}</div>
+    <div class="row" style="margin-top:10px">
+      <label class="hint" for="impDate">Fecha de los datos</label><input type="date" id="impDate" value="${esc(P.date)}">
+      <button class="btn pri" id="btnSaveDay" type="button" ${!ME.canWrite || !sn.recognized ? 'disabled' : ''}>Guardar como reporte del día</button>
+      ${!ME.canWrite ? '<span class="hint">Solo un Editor puede guardar.</span>' : ''}
+    </div>`;
+}
+async function renderAudit(){
+  const list = [...S.log, ...S.localLog].sort(byTs).reverse();
+  const types = [...new Set(list.map(e=>e.type))];
+  $('logFilter').innerHTML = '<option value="">Todas las acciones</option>' + types.map(t=>`<option value="${esc(t)}"${t===UI.logFilter?' selected':''}>${esc(LOG_TYPES[t]||t)}</option>`).join('');
+  const shown = list.filter(e => !UI.logFilter || e.type===UI.logFilter).slice(0, 200);
+  const ids = [...new Set(shown.map(e=>e.user).filter(u => u && u!=='local' && !NAMES.has(u)))];
+  if(ids.length && USER && typeof USER.profiles==='function'){
+    try{ const ps = await USER.profiles(ids.slice(0,64)); ids.forEach(id => NAMES.set(id, (ps && ps[id] && ps[id].name) || 'Usuario')); }catch(e){ ids.forEach(id=>NAMES.set(id,'Usuario')); }
+  }
+  const who = u => u==='local' ? 'Este dispositivo' : (u===ME.id ? 'Tú' : (NAMES.get(u) || 'Usuario'));
+  const v = UI.verify;
+  $('logTbl').innerHTML = shown.length ? `<thead><tr><th>Fecha</th><th>Quién</th><th>Acción</th><th>Detalle</th><th>Huella</th></tr></thead><tbody>${shown.map(e => {
+    const r = v && v.res.get(e.id);
+    const badge = !r ? '' : (!r.ok ? '<span class="badge bad">alterada</span>' : r.link==='broken' ? '<span class="badge warn">eslabón roto</span>' : '<span class="badge ok">íntegra</span>');
+    return `<tr><td class="mono" style="white-space:nowrap">${esc(new Date(e.ts).toLocaleString('es-PE',{ day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }))}</td><td>${esc(who(e.user))}${e.local?'<br><span class="hint">solo aquí</span>':''}</td><td>${esc(LOG_TYPES[e.type]||e.type)}</td><td>${logDetail(e)}</td><td><span class="hash" title="${esc(e.sha256)}">${esc(e.sha256.slice(0,10))}</span> ${badge}</td></tr>`;
+  }).join('')}</tbody>` : '<tbody><tr><td><div class="empty">Sin registros todavía. Guardar el reporte del WMS, marcar columnas, cambiar el plano o el estándar, confirmar un recibo o cambiar el estado de un reporte queda aquí.</div></td></tr></tbody>';
+
+}
+function logDetail(e){
+  const p = e.payload || {};
+  switch(e.type){
+    case 'guardar_dia': return `${esc(dmy(p.fecha))} · ${fmt(p.ubicadas)} de ${fmt(p.filas)} filas · ${fmt(p.ocupados)}/${fmt(p.capacidad)} niveles<br><span class="hash">reporte ${esc(String(p.huellaReporte||'').slice(0,12))}</span>`;
+    case 'plano': return esc(Object.entries(p.cambios||{}).map(([k,v])=>`${k}: ${v[0]} → ${v[1]}`).join(' · ') || 'sin cambios');
+    case 'columna': return `<span class="mono">${esc(p.posicion)}</span> ${p.activa ? 'marcada' : 'desmarcada'}`;
+    case 'dano': return `<span class="mono">${esc(p.posicion)}</span> · ${p.nivel==='red'?'rojo':'ámbar'}${p.motivo?` · ${esc(p.motivo)}`:''}`;
+    case 'reparado': return `<span class="mono">${esc(p.posicion)}</span>${p.antes?` · era ${p.antes==='red'?'rojo':'ámbar'}`:''}${p.motivo?` · ${esc(p.motivo)}`:''}`;
+    case 'plan_confirmado': return `${fmt(p.parihuelas)} parihuelas · ${fmt(p.ubicadas)} ubicadas · ${fmt(p.sinLugar)} sin lugar · rack ${esc(p.antes)} → ${esc(p.despues)}<br><span class="hash">plan ${esc(String(p.huellaPlan||'').slice(0,12))}</span>`;
+    case 'estandar': return esc(Object.entries(p.cambios||{}).slice(0,8).map(([k,v])=>`${k}: ${v[0]} → ${v[1]}`).join(' · ') || 'sin cambios');
+    case 'recibo_confirmado': return `${p.documento?`<b>${esc(p.documento)}</b> · `:''}${fmt(p.parihuelas)} parihuelas · ${fmt(p.ubicadas)} ubicadas · checklist ${fmt(p.checklistOk)}/${fmt(p.checklistTotal)}${p.diferencias&&p.diferencias.length?` · ${p.diferencias.length} diferencia${p.diferencias.length>1?'s':''}`:''} · rack ${esc(p.antes)} → ${esc(p.despues)}<br><span class="hash">recibo ${esc(String(p.huellaPlan||'').slice(0,12))}</span>`;
+    case 'reporte_estado': return `${esc(p.causa)}${p.posicion?` · <span class="mono">${esc(p.posicion)}</span>`:''} → <b>${esc(REP_STATES[p.estado]||p.estado)}</b>${p.resolucion?` · ${esc(p.resolucion)}`:''}`;
+    case 'evidencia': return `${esc(p.nombre)}${p.posicion?` · <span class="mono">${esc(p.posicion)}</span>`:''}`;
+    default: return '';
+  }
+}
+function renderAll(){
+  const c = ctx(), plan = buildPlan(c); UI.planRes = plan;
+  renderChrome(c); renderKpis(c);
+  if(UI.view==='op') renderOp(c, plan); else renderTabsBadge(allReports().filter(r=>r.status!=='cerrado').length);
+  if(UI.view==='rep') renderReports(c);
+  if(UI.view==='mapa') renderMap(c, plan);
+  if(UI.view==='plan') renderPlan(c, plan);
+  if(UI.view==='datos') renderLayoutForm();
+  if(UI.view==='std') renderStd();
+  if(UI.view==='audit') renderAudit();
+}
+function showView(v){
+  v = OLD_HASH[v] || v; if(!VIEWS.includes(v)) v = 'op';
+  UI.view = v;
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.view===v)));
+  VIEWS.forEach(x => $('v-'+x).hidden = x!==v);
+  if(location.hash !== '#'+v) history.replaceState(null, '', '#'+v);
+  renderAll();
+}
+function goToKey(k){
+  UI.sel = k; showView('mapa'); $('cellSheet').hidden = false;
+  requestAnimationFrame(() => { const el = document.querySelector(`.cell[data-k="${k}"]`); if(el) el.scrollIntoView({ block:'center', inline:'center', behavior:'smooth' }); });
+}
+function goToAisle(a){
+  showView('mapa');
+  requestAnimationFrame(() => { const r = $('a'+a); if(r) r.scrollIntoView({ block:'center', behavior:'smooth' }); });
+}
+
+/* ================== ACCIONES ================== */
+function applyMark(k){
+  if($('markMode').value !== 'col') return;
+  const L = S.layout, set = new Set(L.blocked), on = !set.has(k); on ? set.add(k) : set.delete(k);
+  S.layout = { ...L, blocked:[...set] }; logEvent('columna', { posicion:k, activa:on });
+  UI.sel = k; saveLayout(); renderAll();
+}
+async function confirmPlan(){
+  const c = ctx(), plan = UI.planRes; if(!plan || plan.noData || c.demo || !plan.tot) return;
+  const chk = S.std.recibo.checklist, ok = chk.filter(t => S.plan.checks[t]).length;
+  if(S.std.recibo.requireAll && ok < chk.length){ toast('Completa el checklist de recibo.'); return; }
+  const t = totals(c), rows = planRows();
+  const digest = await sha256Hex(canon({ doc:S.plan.doc, rows }));
+  await logEvent('recibo_confirmado', { documento:S.plan.doc, proveedor:S.plan.prov, lineas:plan.lines.length, parihuelas:plan.tot, ubicadas:plan.placed, sinLugar:plan.miss,
+    checklistOk:ok, checklistTotal:chk.length, pendientes: chk.filter(t2 => !S.plan.checks[t2]).slice(0,10),
+    diferencias: plan.lines.filter(r=>r.l.expected && r.diff).map(r=>[r.l.sku||r.l.name.slice(0,30), r.l.expected, r.l.qty]).slice(0,40),
+    antes:pctTxt(t.cap ? t.occ/t.cap : NaN), despues:pctTxt(t.cap ? (t.occ+plan.placed)/t.cap : NaN), huellaPlan:digest,
+    posiciones: plan.lines.flatMap(r=>r.assign.map(([k,n])=>[k,n,r.l.sku||r.l.name.slice(0,30)])).slice(0,80) });
+  toast(ME.mode==='shared' && !ME.canWrite ? 'Recibo confirmado en este dispositivo (la bitácora compartida la escribe un Editor).' : 'Recibo confirmado y registrado en la bitácora.');
+}
+function planRows(){
+  const P = UI.planRes; if(!P) return [];
+  const rows = [['Guía/OC','Producto','SKU','Clase','Guía','Recibido','Und por parihuela','Parihuelas','Posición','Niveles','Instrucción']];
+  const d = S.plan.doc, HL = S.std.slot.heavyMaxLevel;
+  P.lines.forEach(r => { const base = [d, r.l.name, r.l.sku, r.l.cls, r.l.expected||'', r.l.qty];
+    if(!r.pk.units){ rows.push([...base, 0, 0, 'NO CABE EN RACK', '', 'Piso o bloque']); return; }
+    const ins = r.heavy ? `Nivel ${HL} o más bajo (${Math.round(r.palKg)} kg)` : '';
+    r.assign.forEach(([k,n]) => rows.push([...base, r.pk.units, r.pallets, k, n, ins]));
+    if(r.missing) rows.push([...base, r.pk.units, r.pallets, P.noData ? 'SIN REPORTE' : 'SIN LUGAR', r.missing, '']); });
+  return rows;
+}
+const toCSV = rows => '﻿' + rows.map(r => r.map(v => /[",;\n]/.test(String(v)) ? `"${String(v).replace(/"/g,'""')}"` : v).join(';')).join('\r\n');
+async function saveCSV(name, rows){
+  if(!DL) return;
+  try{ await DL.save({ filename:name, data:toCSV(rows) }); }
+  catch(e){ if(!(e && e.code==='declined')) toast(e && e.code==='rate_limited' ? 'Ya hay una descarga pendiente.' : 'No se pudo ofrecer la descarga aquí.'); }
+}
+async function copyText(t, okMsg){
+  try{ await navigator.clipboard.writeText(t); toast(okMsg); }
+  catch(err){ const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); toast(okMsg); }catch(e2){ toast('No se pudo copiar.'); } ta.remove(); }
+}
+let pendingVerify = null;
+async function verifyReportPhoto(r){
+  if(!r || !r.ev) return;
+  if(r.ev.assetId){
+    try{ const res = await fetch('/_blob/' + r.ev.assetId); if(!res.ok) throw new Error('http'); const h = await sha256Hex(await res.arrayBuffer());
+      toast(h === r.ev.hash ? '✔ Íntegra: la foto guardada coincide con su huella.' : '✖ La foto guardada NO coincide con la huella registrada.'); return; }
+    catch(err){ /* sin acceso a la foto guardada: se pide el original */ }
+  }
+  pendingVerify = r.ev.hash; $('evVerifyFile').value = ''; $('evVerifyFile').click();
+}
+
+/* ================== REPORTES: lista y gráfico dinámico ================== */
+function renderReports(c){
+  const all = allReports(); resolveNames(all.map(r=>r.by));
+  const cnt = st => all.filter(r => st==='' ? true : r.status===st).length;
+  $('repFilter').innerHTML = [['abierto','Abiertos'],['proceso','En proceso'],['cerrado','Cerrados'],['','Todos']].map(([k,l]) => `<button type="button" data-rf="${k}" aria-pressed="${UI.repFilter===k}">${l} ${cnt(k)}</button>`).join('');
+  const list = all.filter(r => UI.repFilter==='' || r.status===UI.repFilter).slice(0, 100);
+  const canAdmin = ME.canWrite || ME.mode==='local';
+  $('repList').innerHTML = list.length ? list.map(r => {
+    const mine = r.by===ME.id || r.owner==='local', can = (canAdmin || mine) && !c.demo;
+    const acts = !can ? '' : r.status==='cerrado' ? `<button class="btn sm" type="button" data-rs="abierto" data-rid="${esc(r.id)}" data-ro="${esc(r.owner)}">Reabrir</button>`
+      : `${r.status==='abierto' ? `<button class="btn sm" type="button" data-rs="proceso" data-rid="${esc(r.id)}" data-ro="${esc(r.owner)}">En proceso</button>` : ''}<input type="text" maxlength="300" placeholder="Cómo se resolvió" data-resol="${esc(r.id)}" style="flex:1;min-width:150px"><button class="btn sm pri" type="button" data-rs="cerrado" data-rid="${esc(r.id)}" data-ro="${esc(r.owner)}">Cerrar</button>`;
+    const photo = r.ev ? (r.ev.assetId && /^image\//.test(r.ev.mime) ? `<img src="/_blob/${esc(r.ev.assetId)}" alt="Foto del reporte" loading="lazy">` : '') + `<div class="m">📷 ${esc(r.ev.name)} · SHA-256 ${esc(r.ev.hash.slice(0,12))}… <button class="btn sm" type="button" data-vph="${esc(r.id)}" data-ro="${esc(r.owner)}">Verificar foto</button></div>` : '';
+    return repLine(r, false).replace(/<\/div>$/, '') + `${r.resol ? `<div class="m">Resolución: ${esc(r.resol)}</div>` : ''}${photo}<div class="m hash">huella ${esc(r.hash.slice(0,12))}</div>${acts ? `<div class="row">${acts}</div>` : ''}</div>`;
+  }).join('') : `<div class="empty">${UI.repFilter==='abierto' ? 'Sin reportes abiertos.' : 'Sin reportes en este filtro.'}</div>`;
+  renderPivot(c);
+}
+/* Gráfico dinámico: como una tabla dinámica de Excel con segmentadores.
+   Se elige el origen, cómo agrupar, qué medir y se filtra con botones; tocar una barra muestra el detalle. */
+const PIVOT = {
+  rep:{ label:'Reportes', by:{ cause:'Causa', status:'Estado', prio:'Prioridad', aisle:'Pasillo', who:'Persona', day:'Día' }, metric:{ count:'Cantidad', open:'Abiertos', hrs:'Horas hasta cerrar' }, slicers:['status','prio'] },
+  rack:{ label:'Ocupación', by:{ aisle:'Pasillo', side:'Lado', zone:'Zona' }, metric:{ pct:'% ocupación', free:'Ubicaciones con espacio', units:'Unidades' }, slicers:['zone'] },
+  cont:{ label:'Contenido', by:{ sku:'SKU (top 20)', line:'Línea', zone:'Zona', aisle:'Pasillo' }, metric:{ units:'Unidades', locs:'Ubicaciones', pals:'Parihuelas' }, slicers:['zone','multi'] },
+  hist:{ label:'Evolución', by:{ day:'Día' }, metric:{ pct:'% ocupación' }, slicers:[] }
+};
+const PV = { ds:'rep', by:'cause', metric:'count', f:{ status:new Set(), prio:new Set(), zone:new Set(), multi:new Set() }, aFrom:'', aTo:'', pick:null, last:null };
+function pvAisleOk(a){ const f = +PV.aFrom || 0, t = +PV.aTo || 0; return (!f || a >= f) && (!t || a <= t); }
+function pivotData(c){
+  const D = PIVOT[PV.ds], groups = new Map(), add = (key, label, rec) => { let g = groups.get(key); if(!g){ g = { key, label, recs:[] }; groups.set(key, g); } g.recs.push(rec); };
+  let value, fmtV = v => fmt(v), order = 'desc';
+  if(PV.ds==='rep'){
+    const who = u => u==='local' ? 'Este dispositivo' : (u===ME.id ? 'Tú' : (NAMES.get(u) || 'Usuario'));
+    allReports().filter(r => (!PV.f.status.size || PV.f.status.has(r.status)) && (!PV.f.prio.size || PV.f.prio.has(r.prio)) && (!r.pos ? !(+PV.aFrom || +PV.aTo) : pvAisleOk(+r.pos.slice(0,3)))).forEach(r => {
+      const k = PV.by==='cause' ? r.cause : PV.by==='status' ? REP_STATES[r.status] : PV.by==='prio' ? PRIOS[r.prio] : PV.by==='aisle' ? (r.pos ? r.pos.slice(0,3) : 'Sin ubicación') : PV.by==='who' ? who(r.by) : r.ts.slice(0,10);
+      add(k, PV.by==='day' ? dmy(k) : k, r);
+    });
+    if(PV.by==='aisle' || PV.by==='day') order = 'key';
+    value = g => PV.metric==='count' ? g.recs.length : PV.metric==='open' ? g.recs.filter(r=>r.status!=='cerrado').length
+      : (() => { const cl = g.recs.filter(r=>r.status==='cerrado' && r.updTs); return cl.length ? cl.reduce((s,r)=>s+(new Date(r.updTs)-new Date(r.ts))/36e5,0)/cl.length : NaN; })();
+    if(PV.metric==='hrs') fmtV = v => isFinite(v) ? (Math.round(v*10)/10).toLocaleString('es-PE') + ' h' : '—';
+  } else if(PV.ds==='rack'){
+    if(!c.snap) return { empty:'Carga el reporte del WMS para ver la ocupación.' };
+    allKeys(c.L).forEach(k => { if(c.unavailable.has(k)) return; const a = +k.slice(0,3); if(!pvAisleOk(a)) return; const ci = cellInfo(c,k); if(PV.f.zone.size && !PV.f.zone.has(ci.zone)) return;
+      const key = PV.by==='aisle' ? k.slice(0,3) : PV.by==='side' ? SIDE_TXT[k[4]] : (ci.zone || 'Sin zona'); add(key, key, { k, ci }); });
+    if(PV.by!=='zone') order = 'key';
+    value = g => PV.metric==='pct' ? (()=>{ const cap = g.recs.reduce((s,x)=>s+x.ci.cap,0); return cap ? g.recs.reduce((s,x)=>s+x.ci.occ,0)/cap : NaN; })()
+      : PV.metric==='free' ? g.recs.filter(x=>x.ci.cap-x.ci.occ>0).length : g.recs.reduce((s,x)=>s+x.ci.units,0);
+    if(PV.metric==='pct') fmtV = v => pctTxt(v);
+  } else if(PV.ds==='cont'){
+    if(!c.snap) return { empty:'Carga el reporte del WMS para ver el contenido.' };
+    if(!Object.keys(c.cont||{}).length) return { empty:'El reporte cargado no trae SKU ni descripción.' };
+    Object.entries(c.cont).forEach(([k, items]) => { const a = +k.slice(0,3); if(!pvAisleOk(a)) return; const ci = cellInfo(c,k);
+      if(PV.f.zone.size && !PV.f.zone.has(ci.zone)) return; if(PV.f.multi.size && !PV.f.multi.has(items.length>1 ? 'multi' : 'mono')) return;
+      items.forEach(x => { const key = PV.by==='sku' ? (x[0]||x[1]) : PV.by==='line' ? (x[4]||'Sin línea') : PV.by==='zone' ? (ci.zone||'Sin zona') : k.slice(0,3);
+        add(key, PV.by==='sku' ? `${x[0]||''}${x[1]?` · ${x[1]}`:''}` : key, { k, x }); }); });
+    if(PV.by==='aisle') order = 'key';
+    value = g => PV.metric==='units' ? g.recs.reduce((s,r)=>s+r.x[2],0) : PV.metric==='pals' ? g.recs.reduce((s,r)=>s+r.x[3],0) : new Set(g.recs.map(r=>r.k)).size;
+  } else {
+    const h = S.hist.filter(x=>x.cap>0).slice(0,90).reverse();
+    if(h.length < 2) return { empty:'La evolución aparece cuando hay al menos dos días de reporte guardados.' };
+    return { line: h.map(x => ({ key:x.date, label:dmy(x.date).slice(0,5), value:x.occ/x.cap })) };
+  }
+  let rows = [...groups.values()].map(g => ({ ...g, value:value(g) }));
+  rows.sort(order==='key' ? (a,b)=>String(a.key).localeCompare(String(b.key)) : (a,b)=>(isFinite(b.value)?b.value:-1)-(isFinite(a.value)?a.value:-1));
+  if(PV.ds==='cont' && PV.by==='sku') rows = rows.slice(0, 20);
+  return { rows, fmtV };
+}
+function renderPivot(c){
+  const D = PIVOT[PV.ds];
+  if(!D.by[PV.by]) PV.by = Object.keys(D.by)[0];
+  if(!D.metric[PV.metric]) PV.metric = Object.keys(D.metric)[0];
+  const seg = (obj, cur, attr) => Object.entries(obj).map(([k,l]) => `<button type="button" ${attr}="${k}" aria-pressed="${k===cur}">${esc(l.label || l)}</button>`).join('');
+  $('pvDs').innerHTML = seg(PIVOT, PV.ds, 'data-pvds'); $('pvBy').innerHTML = seg(D.by, PV.by, 'data-pvby'); $('pvMetric').innerHTML = seg(D.metric, PV.metric, 'data-pvm');
+  const zones = new Set(); if(c.snap) Object.values(c.snap.pos).forEach(v=>v[2]&&zones.add(v[2]));
+  const SL = { status:['Estado', Object.entries(REP_STATES)], prio:['Prioridad', Object.entries(PRIOS)], zone:['Zona', sortZones(zones).map(z=>[z,z])], multi:['Ubicación', [['multi','Multi-SKU'],['mono','Un SKU']]] };
+  const sl = D.slicers.filter(k => SL[k][1].length).map(k => `<div class="row"><span class="hint" style="min-width:64px">${SL[k][0]}</span><div class="seg">${SL[k][1].map(([v,l]) => `<button type="button" data-pvf="${k}" data-v="${esc(v)}" aria-pressed="${PV.f[k].has(v)}">${esc(l)}</button>`).join('')}</div></div>`).join('');
+  const aisleSl = PV.ds==='hist' ? '' : `<div class="row"><span class="hint" style="min-width:64px">Pasillos</span><input type="number" id="pvFrom" min="1" max="999" placeholder="desde" value="${esc(PV.aFrom)}" style="width:80px" aria-label="Pasillo desde"><input type="number" id="pvTo" min="1" max="999" placeholder="hasta" value="${esc(PV.aTo)}" style="width:80px" aria-label="Pasillo hasta"></div>`;
+  $('pvSlicers').innerHTML = sl + aisleSl; $('pvSlLbl').hidden = !(sl || aisleSl);
+  const d = pivotData(c); PV.last = d;
+  $('pvCsv').hidden = !DL || !(d.rows && d.rows.length);
+  if(d.empty){ $('pvChart').innerHTML = `<div class="empty">${esc(d.empty)}</div>`; $('pvDetail').innerHTML = ''; return; }
+  if(d.line){
+    const W = 640, H = 200, P = { l:36, r:10, t:10, b:24 }, n = d.line.length, xs = i => P.l + i*(W-P.l-P.r)/(n-1), ys = v => P.t + (1-v)*(H-P.t-P.b);
+    const pts = d.line.map((x,i)=>`${xs(i).toFixed(1)},${ys(x.value).toFixed(1)}`).join(' ');
+    const ticks = [0,0.25,0.5,0.75,1].map(v => `<line x1="${P.l}" x2="${W-P.r}" y1="${ys(v)}" y2="${ys(v)}" stroke="var(--line)" stroke-width="1"/><text x="${P.l-6}" y="${ys(v)+4}" text-anchor="end" font-size="10" fill="var(--muted)" font-family="IBM Plex Mono, monospace">${v*100}%</text>`).join('');
+    const step = Math.ceil(n/8), labels = d.line.map((x,i)=> i%step===0 || i===n-1 ? `<text x="${xs(i)}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--muted)" font-family="IBM Plex Mono, monospace">${esc(x.label)}</text>` : '').join('');
+    const last = d.line[n-1];
+    $('pvChart').innerHTML = `<div class="chart-line"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ocupación del rack por día">${ticks}<polyline points="${xs(0)},${ys(0)} ${pts} ${xs(n-1)},${ys(0)}" fill="color-mix(in srgb,var(--accent) 16%,transparent)" stroke="none"/><polyline points="${pts}" fill="none" stroke="var(--accent-ink)" stroke-width="2"/><circle cx="${xs(n-1)}" cy="${ys(last.value)}" r="3.5" fill="var(--accent-ink)"/>${labels}</svg></div><div class="hint">Último: ${esc(dmy(last.key))} · ${pctTxt(last.value)}</div>`;
+    $('pvDetail').innerHTML = ''; return;
+  }
+  if(!d.rows.length){ $('pvChart').innerHTML = '<div class="empty">Ningún dato cumple los filtros.</div>'; $('pvDetail').innerHTML = ''; return; }
+  const max = Math.max(...d.rows.map(r => isFinite(r.value) ? r.value : 0), PV.metric==='pct' ? 1 : 0) || 1;
+  if(PV.pick && !d.rows.some(r=>r.key===PV.pick)) PV.pick = null;
+  const shown = d.rows.slice(0, 40), total = d.rows.reduce((s,r)=>s+(isFinite(r.value)?r.value:0),0);
+  $('pvChart').innerHTML = `<div class="bars" role="list">${shown.map(r => `<button type="button" class="pvbar" role="listitem" data-pick="${esc(r.key)}" aria-pressed="${PV.pick===r.key}" title="${esc(r.label)}: ${esc(d.fmtV(r.value))}"><span class="lb">${esc(r.label)}</span><span class="tr"><i style="width:${(isFinite(r.value) ? Math.max(1, r.value/max*100) : 0).toFixed(1)}%"></i></span><span class="vl">${esc(d.fmtV(r.value))}</span></button>`).join('')}</div>`
+    + `<div class="hint" style="margin-top:6px">${d.rows.length} grupo${d.rows.length>1?'s':''}${d.rows.length>40?' (se muestran 40)':''}${['count','open','free','units','locs','pals'].includes(PV.metric) ? ` · total ${d.fmtV(total)}` : ''} · toca una barra para ver el detalle</div>`;
+  const g = PV.pick && d.rows.find(r=>r.key===PV.pick);
+  if(!g){ $('pvDetail').innerHTML = ''; return; }
+  let det = '';
+  if(PV.ds==='rep') det = `<div class="reps">${g.recs.slice(0,30).map(r=>repLine(r, true)).join('')}</div>`;
+  else if(PV.ds==='rack') det = `<div class="tbl-wrap"><table><thead><tr><th>Ubicación</th><th class="n">Ocupación</th><th>Zona</th><th class="n">SKUs</th><th class="n">Und</th></tr></thead><tbody>${g.recs.slice(0,60).map(x=>`<tr><td><button type="button" class="chip" data-k="${x.k}">${x.k}</button></td><td class="n">${x.ci.occ}/${x.ci.cap}</td><td>${esc(x.ci.zone)}</td><td class="n">${x.ci.skus||''}</td><td class="n">${x.ci.units?fmt(x.ci.units):''}</td></tr>`).join('')}</tbody></table></div>`;
+  else det = `<div class="tbl-wrap"><table><thead><tr><th>Ubicación</th><th>SKU</th><th>Descripción</th><th class="n">Cant.</th><th class="n">Parih.</th></tr></thead><tbody>${g.recs.slice(0,60).map(r=>`<tr><td><button type="button" class="chip" data-k="${r.k}">${r.k}</button></td><td class="mono">${esc(r.x[0])}</td><td>${esc(r.x[1])}</td><td class="n">${fmt(r.x[2])}</td><td class="n">${r.x[3]}</td></tr>`).join('')}</tbody></table></div>`;
+  $('pvDetail').innerHTML = `<div class="hint" style="margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em">Detalle: ${esc(g.label)} · ${g.recs.length} registro${g.recs.length>1?'s':''}${g.recs.length>60?' (primeros 60)':''}</div>` + det;
+}
+function openReport(pos){
+  if(UI.demo){ toast('En la demo no se envían reportes.'); return; }
+  if(!canReport()){ toast('Para reportar necesitas iniciar sesión con acceso a esta página.'); return; }
+  $('cellSheet').hidden = true;
+  $('rpCause').innerHTML = S.std.reportes.causas.map(x=>`<option>${esc(x)}</option>`).join('');
+  $('rpPos').value = pos || ''; $('rpDesc').value = ''; $('rpFile').value = ''; UI.repPrio = 'media';
+  $('rpPrio').innerHTML = Object.entries(PRIOS).map(([k,l]) => `<button type="button" data-prio="${k}" aria-pressed="${k===UI.repPrio}">${l}</button>`).join('');
+  $('rpInfo').textContent = ME.mode==='shared' ? 'Lo verá todo el equipo en Alertas. La foto se guarda con su huella SHA-256.' : 'Se guarda en este dispositivo.';
+  $('repPanel').hidden = false; setTimeout(()=>$('rpDesc').focus(), 50);
+}
+
+/* ================== EVENTOS ================== */
+function wire(){
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => showView(t.dataset.view)));
+  window.addEventListener('hashchange', () => showView(location.hash.slice(1)));
+  document.addEventListener('click', e => {
+    const go = e.target.closest('[data-go]'); if(go){ showView(go.dataset.go); return; }
+    const al = e.target.closest('[data-aisle]'); if(al && !e.target.closest('#map')){ goToAisle(al.dataset.aisle); return; }
+    const rp = e.target.closest('[data-report]'); if(rp){ openReport(rp.dataset.report); return; }
+    const k = e.target.closest('[data-k]');
+    if(k && !k.classList.contains('cell')){ if(k.closest('#opPlan,#planFull')) UI.showPlan = true; goToKey(k.dataset.k); }
+  });
+
+  // Reportes operativos
+  $('repCancel').addEventListener('click', () => { $('repPanel').hidden = true; });
+  $('cellClose').addEventListener('click', () => { $('cellSheet').hidden = true; });
+  $('cellSheet').addEventListener('click', e => { if(e.target === $('cellSheet')) $('cellSheet').hidden = true; });
+  $('repPanel').addEventListener('click', e => { if(e.target === $('repPanel')) $('repPanel').hidden = true; });
+  document.addEventListener('keydown', e => { if(e.key!=='Escape') return; if(!$('repPanel').hidden) $('repPanel').hidden = true; else if(!$('cellSheet').hidden) $('cellSheet').hidden = true; });
+  $('rpPrio').addEventListener('click', e => { const b = e.target.closest('[data-prio]'); if(!b) return; UI.repPrio = b.dataset.prio; $('rpPrio').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x===b))); });
+  $('repForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const desc = $('rpDesc').value.trim(), pos = $('rpPos').value.trim().toUpperCase();
+    if(desc.length < 5){ toast('Describe brevemente qué pasó.'); return; }
+    if(pos && !KEY_RE.test(pos)){ toast('La ubicación debe tener el formato 004-D-05.'); return; }
+    const f = $('rpFile').files[0];
+    if(f && f.size > 20*1024*1024){ toast('La foto pasa de 20 MB.'); return; }
+    const b = $('rpSend'); b.disabled = true; b.textContent = 'Enviando…';
+    try{
+      let ev = null;
+      if(f){
+        const hash = await sha256Hex(await f.arrayBuffer());
+        let assetId = '';
+        if(ASSETS){ try{ const r = await ASSETS.upload(f); assetId = r && r.id ? String(r.id) : ''; }catch(err){ toast('No se pudo subir la foto; se registra solo su huella.'); } }
+        ev = { name:f.name.slice(0,120), mime:(f.type||'').slice(0,60), bytes:f.size, hash, assetId };
+      }
+      if(await createReport({ cause:$('rpCause').value, prio:UI.repPrio, pos, desc:desc.slice(0,400), ev })){ $('repPanel').hidden = true; toast('Reporte enviado: aparece en Alertas.'); }
+    } finally { b.disabled = false; b.textContent = 'Enviar reporte'; }
+  });
+  $('repFilter').addEventListener('click', e => { const b = e.target.closest('[data-rf]'); if(!b) return; UI.repFilter = b.dataset.rf; renderReports(ctx()); });
+  $('repList').addEventListener('click', e => {
+    const b = e.target.closest('[data-rs]'), v = e.target.closest('[data-vph]');
+    const find = (id, owner) => allReports().find(r => r.id===id && r.owner===owner);
+    if(b){ const r = find(b.dataset.rid, b.dataset.ro); if(!r) return;
+      const inp = $('repList').querySelector(`[data-resol="${CSS.escape(r.id)}"]`), resol = inp ? inp.value.trim() : '';
+      if(b.dataset.rs==='cerrado' && resol.length < 3){ toast('Escribe cómo se resolvió antes de cerrar.'); if(inp) inp.focus(); return; }
+      setReportStatus(r, b.dataset.rs, b.dataset.rs==='cerrado' ? resol : null); }
+    if(v) verifyReportPhoto(find(v.dataset.vph, v.dataset.ro));
+  });
+  // Gráfico dinámico
+  const pvRender = () => renderPivot(ctx());
+  $('pvDs').addEventListener('click', e => { const b = e.target.closest('[data-pvds]'); if(!b) return; PV.ds = b.dataset.pvds; PV.pick = null; pvRender(); });
+  $('pvBy').addEventListener('click', e => { const b = e.target.closest('[data-pvby]'); if(!b) return; PV.by = b.dataset.pvby; PV.pick = null; pvRender(); });
+  $('pvMetric').addEventListener('click', e => { const b = e.target.closest('[data-pvm]'); if(!b) return; PV.metric = b.dataset.pvm; pvRender(); });
+  $('pvSlicers').addEventListener('click', e => { const b = e.target.closest('[data-pvf]'); if(!b) return; const set = PV.f[b.dataset.pvf], v = b.dataset.v; set.has(v) ? set.delete(v) : set.add(v); PV.pick = null; pvRender(); });
+  $('pvSlicers').addEventListener('change', e => { if(e.target.id==='pvFrom') PV.aFrom = e.target.value; if(e.target.id==='pvTo') PV.aTo = e.target.value; PV.pick = null; pvRender(); });
+  $('pvChart').addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if(!b) return; PV.pick = PV.pick===b.dataset.pick ? null : b.dataset.pick; pvRender(); });
+  $('pvClear').addEventListener('click', () => { Object.values(PV.f).forEach(x=>x.clear()); PV.aFrom = PV.aTo = ''; PV.pick = null; pvRender(); });
+  $('pvCsv').addEventListener('click', () => { const d = PV.last; if(!d || !d.rows) return; saveCSV(`grafico-${PV.ds}-${PV.by}-${today()}.csv`, [[PIVOT[PV.ds].by[PV.by], PIVOT[PV.ds].metric[PV.metric]], ...d.rows.map(r=>[r.label, isFinite(r.value) ? (PV.metric==='pct' ? Math.round(r.value*1000)/10 : Math.round(r.value*10)/10) : ''])]); });
+  $('ramp1').innerHTML = rampHTML(); $('ramp2').innerHTML = rampHTML();
+
+  // Lo que llega
+  const addIncoming = text => {
+    const r = parseIncoming(text);
+    if(!r.lines.length){ $('inMsg').innerHTML = '<div class="note bad">No encontré filas con largo, ancho y alto. Copia también la fila de títulos o usa el orden Nombre, SKU, Largo, Ancho, Alto, Peso, Este lado arriba, Cantidad.</div>'; return; }
+    S.plan.lines = [...S.plan.lines, ...r.lines].slice(0, 300); savePlan();
+    $('inPaste').value = ''; $('inMsg').innerHTML = `<div class="note ok">${r.lines.length} producto${r.lines.length>1?'s':''} agregado${r.lines.length>1?'s':''}${r.skipped?` · ${r.skipped} fila${r.skipped>1?'s':''} sin medidas, omitida${r.skipped>1?'s':''}`:''}.</div>`;
+    renderAll();
+  };
+  $('btnInAdd').addEventListener('click', () => { const t = $('inPaste').value; if(!t.trim()){ $('inMsg').innerHTML = '<div class="note bad">Pega primero las filas.</div>'; return; } if(t.length > 2e6){ $('inMsg').innerHTML = '<div class="note bad">Es demasiado texto; pega solo lo que llega hoy.</div>'; return; } addIncoming(t); });
+  $('btnInSample').addEventListener('click', () => addIncoming(SAMPLE_IN));
+  $('putZone').addEventListener('change', e => { UI.putZone = e.target.value; renderAll(); });
+  $('putNeed').addEventListener('input', e => { const v = clampI(e.target.value, 1, 1, 12); if(v !== UI.putNeed){ UI.putNeed = v; renderAll(); } });
+
+  // Demo
+  $('btnDemo').addEventListener('click', () => { UI.demo = true; renderAll(); });
+  $('btnDemoOff').addEventListener('click', () => { UI.demo = false; UI.showPlan = false; renderAll(); });
+
+  // Mapa
+  $('mapBox').addEventListener('click', e => {
+    const cell = e.target.closest('.cell'); if(!cell) return;
+    const k = cell.dataset.k;
+    if($('markMode').value === 'col' && ME.canWrite && !UI.demo){ applyMark(k); return; }
+    UI.sel = k; renderMap(ctx(), UI.planRes); $('cellSheet').hidden = false;
+  });
+  $('markMode').addEventListener('change', () => { const m = $('map'); if(m) m.classList.toggle('marking', $('markMode').value!=='ver'); });
+  $('zoneFilter').addEventListener('change', e => { UI.zone = e.target.value; renderMap(ctx(), UI.planRes); });
+
+  // Plan
+  let inT = 0;
+  $('lines').addEventListener('input', e => {
+    const id = e.target.dataset.line, f = e.target.dataset.f, l = S.plan.lines.find(x=>x.id===id); if(!l) return;
+    if(f==='qty'){ const v = Math.round(num(e.target.value, NaN)); if(!(v>0)) return; l.qty = Math.min(v, 1e7); l.qtyMissing = false; }
+    if(f==='expected'){ const v = Math.round(num(e.target.value, 0)); l.expected = Math.max(0, Math.min(v, 1e7)); }
+    if(f==='zone') l.zone = e.target.value;
+    if(f==='cls') l.cls = e.target.value;
+    savePlan(); clearTimeout(inT); inT = setTimeout(renderAll, 250);
+  });
+  $('lines').addEventListener('change', e => { if(e.target.tagName==='SELECT' || e.target.dataset.f==='qty' || e.target.dataset.f==='expected'){ e.target.blur(); renderAll(); } });
+  $('rcDoc').addEventListener('input', e => { S.plan.doc = e.target.value.slice(0,40); savePlan(); });
+  $('rcProv').addEventListener('input', e => { S.plan.prov = e.target.value.slice(0,80); savePlan(); });
+  $('chkList').addEventListener('change', e => {
+    const i = e.target.dataset.chk; if(i==null) return; const t = S.std.recibo.checklist[+i]; if(!t) return;
+    if(e.target.checked) S.plan.checks[t] = true; else delete S.plan.checks[t];
+    savePlan(); e.target.blur(); renderAll();
+  });
+  $('lines').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if(!b) return; S.plan.lines = S.plan.lines.filter(x=>x.id!==b.dataset.del); savePlan(); renderAll(); });
+  $('btnInClear').addEventListener('click', e => {
+    const b = e.currentTarget; if(!S.plan.lines.length) return;
+    if(!b.dataset.armed){ b.dataset.armed = '1'; b.textContent = '¿Vaciar? Toca otra vez'; setTimeout(()=>{ delete b.dataset.armed; b.textContent = 'Vaciar'; }, 3000); return; }
+    delete b.dataset.armed; b.textContent = 'Vaciar'; S.plan.lines = []; S.plan.doc = ''; S.plan.prov = ''; S.plan.checks = {}; savePlan(); $('inMsg').innerHTML = ''; renderAll();
+  });
+  $('btnConfirm').addEventListener('click', confirmPlan);
+  $('btnPlanMap').addEventListener('click', () => { if(!S.plan.lines.length){ toast('Agrega primero lo que llega.'); return; } UI.showPlan = true; showView('mapa'); toast('Posiciones del plan marcadas en verde.'); });
+  $('btnPlanCopy').addEventListener('click', () => { const rows = planRows(); if(rows.length < 2){ toast('El plan está vacío.'); return; } copyText(rows.map(r=>r.map(v=>String(v).replace(/[\t\n]/g,' ')).join('\t')).join('\n'), 'Plan copiado: pégalo en Excel o en un mensaje.'); });
+  $('btnPlanCsv').addEventListener('click', () => { const rows = planRows(); if(rows.length > 1) saveCSV(`plan-ingreso-${today()}.csv`, rows); });
+
+  // Estándar
+  const stdChanged = () => { const m = $('sdState'); const dirty = S.stdDraft && canon(normStd(S.stdDraft)) !== canon(S.std); m.textContent = dirty ? 'Cambios sin guardar' : ''; $('sdSave').disabled = !dirty; $('sdUndo').disabled = !dirty; };
+  document.querySelectorAll('[data-std]').forEach(el => el.addEventListener(el.type==='checkbox' ? 'change' : 'input', () => {
+    if(!ME.canWrite) return; const D = stdWork();
+    if(el.type==='checkbox') setPath(D, el.dataset.std, el.checked);
+    else if(el.type==='number'){ const v = num(el.value, NaN); if(!isFinite(v)) return; setPath(D, el.dataset.std, v); }
+    else setPath(D, el.dataset.std, el.value);
+    stdChanged();
+  }));
+  $('sdChk').addEventListener('input', e => { const i = e.target.dataset.chki; if(i==null || !ME.canWrite) return; stdWork().recibo.checklist[+i] = e.target.value; stdChanged(); });
+  $('sdChk').addEventListener('click', e => { const b = e.target.closest('[data-chkdel]'); if(!b) return; stdWork().recibo.checklist.splice(+b.dataset.chkdel, 1); renderStd(); });
+  $('sdCau').addEventListener('input', e => { const i = e.target.dataset.caui; if(i==null || !ME.canWrite) return; stdWork().reportes.causas[+i] = e.target.value; stdChanged(); });
+  $('sdCau').addEventListener('click', e => { const b = e.target.closest('[data-caudel]'); if(!b) return; stdWork().reportes.causas.splice(+b.dataset.caudel, 1); renderStd(); });
+  $('sdCauAdd').addEventListener('click', () => { const D = stdWork(); if(D.reportes.causas.length >= 30){ toast('Máximo 30 causas.'); return; } D.reportes.causas.push(''); renderStd(); const ins = $('sdCau').querySelectorAll('input'); if(ins.length) ins[ins.length-1].focus(); });
+  $('sdChkAdd').addEventListener('click', () => { const D = stdWork(); if(D.recibo.checklist.length >= 20){ toast('Máximo 20 puntos.'); return; } D.recibo.checklist.push(''); renderStd(); const ins = $('sdChk').querySelectorAll('input'); if(ins.length) ins[ins.length-1].focus(); });
+  $('sdLines').addEventListener('input', e => { const i = e.target.dataset.lz; if(i==null || !ME.canWrite) return; stdWork().slot.lineZones[+i][e.target.dataset.lzf] = e.target.value; stdChanged(); });
+  $('sdLines').addEventListener('click', e => { const b = e.target.closest('[data-lzdel]'); if(!b) return; stdWork().slot.lineZones.splice(+b.dataset.lzdel, 1); renderStd(); });
+  $('sdLineAdd').addEventListener('click', () => { const D = stdWork(); if(D.slot.lineZones.length >= 60) return; D.slot.lineZones.push({ line:'', zones:'' }); renderStd(); const ins = $('sdLines').querySelectorAll('input[data-lzf="line"]'); if(ins.length) ins[ins.length-1].focus(); });
+  $('sdSave').addEventListener('click', () => {
+    if(!ME.canWrite || !S.stdDraft) return;
+    const D = S.stdDraft; D.slot.lineZones = D.slot.lineZones.filter(r => r.line.trim() && r.zones.trim());
+    const next = normStd(D);
+    if(next.rack.gap*2 >= Math.min(next.rack.L, next.rack.W) || next.rack.palH >= next.rack.H - next.rack.gap){ toast('Revisa el hueco del rack: la holgura o la parihuela no dejan espacio útil.'); return; }
+    if(saveStd(next)){ S.stdDraft = null; renderAll(); }
+  });
+  $('sdUndo').addEventListener('click', () => { S.stdDraft = null; renderStd(); });
+  $('sdReset').addEventListener('click', e => {
+    const b = e.currentTarget;
+    if(!b.dataset.armed){ b.dataset.armed = '1'; b.textContent = '¿Restaurar? Toca otra vez'; setTimeout(()=>{ delete b.dataset.armed; b.textContent = 'Valores por defecto'; }, 3000); return; }
+    delete b.dataset.armed; b.textContent = 'Valores por defecto'; S.stdDraft = JSON.parse(JSON.stringify(normStd(DEF_STD))); renderStd();
+  });
+
+  // Datos
+  $('btnLayout').addEventListener('click', () => {
+    if(!ME.canWrite) return;
+    const old = S.layout;
+    const L = normLayout({ aisleFrom:$('lFrom').value, aisleTo:$('lTo').value, perSide:$('lPer').value, levels:$('lLev').value, numbering:$('lNum').value, blocked:old.blocked });
+    const cambios = {}; ['aisleFrom','aisleTo','perSide','levels','numbering'].forEach(k => { if(old[k] !== L[k]) cambios[k] = [old[k], L[k]]; });
+    if(!Object.keys(cambios).length){ toast('El plano no cambió.'); return; }
+    S.layout = L; saveLayout(); logEvent('plano', { cambios }); runAggregate(); renderMapping(); renderAll(); toast('Plano guardado.');
+  });
+  const handleFile = async f => {
+    if(!f) return;
+    $('mapping').innerHTML = '<div class="note">Leyendo archivo…</div>';
+    try{ startMapping(await readFile(f), f.name); }
+    catch(err){ renderMappingError(err && err.message ? err.message : 'No se pudo leer el archivo.'); }
+  };
+  $('file').addEventListener('change', e => { handleFile(e.target.files[0]); e.target.value = ''; });
+  const drop = $('drop');
+  ['dragenter','dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave','drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => handleFile(e.dataTransfer.files && e.dataTransfer.files[0]));
+  $('btnParse').addEventListener('click', () => {
+    const t = $('paste').value;
+    if(!t.trim()){ renderMappingError('Pega primero las celdas del reporte, incluida la fila de títulos.'); return; }
+    if(t.length > 30e6){ renderMappingError('El texto pegado es demasiado grande; importa el archivo.'); return; }
+    startMapping(parseDelimited(t), 'Datos pegados');
+  });
+  $('btnClear').addEventListener('click', () => { $('paste').value = ''; UI.parsed = null; renderMapping(); });
+  $('mapping').addEventListener('change', e => {
+    const P = UI.parsed; if(!P) return;
+    if(e.target.dataset.field){ P.map[e.target.dataset.field] = +e.target.value; savePrefs({ mapping:{ sig:P.header.join('|'), map:P.map } }); runAggregate(); renderMapping(); }
+    if(e.target.id==='impDate' && /^\d{4}-\d{2}-\d{2}$/.test(e.target.value)){ P.date = e.target.value; runAggregate(); }
+  });
+  $('mapping').addEventListener('click', e => {
+    const P = UI.parsed; if(!P || !P.result || e.target.id!=='btnSaveDay' || !ME.canWrite) return;
+    savePrefs({ mapping:{ sig:P.header.join('|'), map:P.map } }); saveSnap({ ...P.result.snap }, P.result.cont); UI.parsed = null; renderMapping(); showView('op');
+  });
+  $('btnExport').addEventListener('click', () => {
+    const c = ctx(); if(!c.snap) return;
+    const rows = [['pasillo','lado','posicion','estado','niveles_ocupados','capacidad','zona','unidades','skus','parihuelas','contenido']];
+    allKeys(c.L).forEach(k => { const [a,s,p] = k.split('-'), ci = cellInfo(c,k), items = (c.cont||{})[k] || [];
+      rows.push([a, s, +p, c.blocked.has(k) ? 'columna' : ci.occ===0 ? 'libre' : ci.raw>=ci.cap ? 'lleno' : 'parcial', ci.raw, ci.cap, ci.zone, ci.units, ci.skus, ci.pals, items.map(x=>`${x[0]} ${x[1]} x${x[2]}`).join(' | ')]); });
+    saveCSV(`rack-${c.snap.date}.csv`, rows);
+  });
+
+  // Auditoría
+  $('logFilter').addEventListener('change', e => { UI.logFilter = e.target.value; renderAudit(); });
+  $('btnVerify').addEventListener('click', async () => {
+    const b = $('btnVerify'); b.disabled = true; b.textContent = 'Verificando…';
+    try{
+      const a = await verifyLog([...S.log].sort(byTs)), l = await verifyLog([...S.localLog].sort(byTs));
+      UI.verify = { res:new Map([...a.res, ...l.res]) };
+      const bad = a.bad + l.bad, n = a.n + l.n;
+      $('verifyOut').innerHTML = n ? `<div class="note ${bad?'bad':'ok'}" style="margin:0 0 10px">${bad ? `✖ ${bad} de ${n} registros no cuadran: alguno fue alterado o falta un eslabón.` : `✔ ${n} registros verificados: la cadena está completa y sin alteraciones.`}${S.log.length >= 500 ? ' Se verifican los últimos 500 registros compartidos.' : ''}</div>` : '';
+      renderAudit();
+    } finally { b.disabled = false; b.textContent = 'Verificar cadena'; }
+  });
+  $('evVerifyFile').addEventListener('change', async e => {
+    const f = e.target.files[0]; if(!f || !pendingVerify) return;
+    const h = await sha256Hex(await f.arrayBuffer());
+    toast(h === pendingVerify ? '✔ Íntegro: este archivo coincide con la huella registrada.' : '✖ Este archivo NO coincide con la huella registrada.');
+    pendingVerify = null;
+  });
+
+  // Tema
+  const applyTheme = t => { if(t==='light' || t==='dark') document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme'); $('btnTheme').textContent = 'Tema: ' + ({ light:'claro', dark:'oscuro' }[t] || 'auto'); };
+  let theme = ''; try{ theme = localStorage.getItem(THEME_KEY) || ''; }catch(e){}
+  applyTheme(theme);
+  $('btnTheme').addEventListener('click', () => { theme = theme==='' ? 'light' : theme==='light' ? 'dark' : ''; try{ localStorage.setItem(THEME_KEY, theme); }catch(e){} applyTheme(theme); });
+}
+
+/* ================== INICIO ================== */
+S.plan = loadPlan();
+try{ const d0 = JSON.parse(localStorage.getItem(LOCAL_KEY)||'null'); if(!(d0 && d0.std) && S.plan.legacyRack) S.std = normStd({ ...DEF_STD, rack:{ ...DEF_RACK, ...S.plan.legacyRack } }); }catch(e){}
+wire();
+showView(location.hash.slice(1) || 'op');
+boot();
+})();
+</script>
+
+<script id="pf-shared-js">
+(function(){
+  /* Quita el degradado al llegar al final y centra la pestaña activa */
+  function setup(t){
+    var upd=function(){t.classList.toggle('pf-end', t.scrollLeft+t.clientWidth>=t.scrollWidth-4);};
+    t.addEventListener('scroll',upd,{passive:true}); window.addEventListener('resize',upd); upd();
+    t.addEventListener('click',function(e){var b=e.target.closest('button,a'); if(b&&b.scrollIntoView) b.scrollIntoView({block:'nearest',inline:'center'}); setTimeout(upd,350);});
+  }
+  function init(){ document.querySelectorAll('.tabs').forEach(setup); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+})();
+</script>
+</body></html>

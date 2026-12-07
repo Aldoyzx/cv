@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Slotting ABC | Aldo Delgado Congalla</title>
+    <meta name="description" content="Simulador web de slotting: clasifica productos por rotación (ABC), los reubica en el plano del almacén y calcula cuánto se reduce el recorrido de picking.">
+    <meta name="theme-color" content="#0A0A0A">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="slotting.css">
+</head>
+<body>
+
+<a href="#app" class="skip-link">Saltar al simulador</a>
+
+<header class="topbar">
+    <div class="container topbar-inner">
+        <a href="../../index.html#projects" class="back">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            Volver al portafolio
+        </a>
+        <span class="mono muted">Proyecto 01 · Logística + Desarrollo</span>
+    </div>
+</header>
+
+<main>
+    <section class="intro container">
+        <p class="mono accent">[ Herramienta web · Datos ficticios ]</p>
+        <h1 class="display">Simulador de<br><span class="accent">slotting ABC</span></h1>
+        <p class="lead">
+            Clasifica los productos por rotación, los reubica en el plano del almacén
+            (los de mayor salida, más cerca del despacho) y calcula cuánto se reduce el recorrido de picking.
+        </p>
+        <ul class="steps-inline mono">
+            <li><span>1</span> Edita o importa tus SKUs</li>
+            <li><span>2</span> Ajusta los cortes A/B/C</li>
+            <li><span>3</span> Compara antes y después</li>
+        </ul>
+    </section>
+
+    <section class="container app" id="app" aria-label="Simulador">
+
+        <!-- KPIs -->
+        <div class="kpis" aria-live="polite">
+            <div class="kpi kpi-hero">
+                <span class="mono">Reducción del recorrido</span>
+                <strong id="kpi-reduction">0%</strong>
+                <small id="kpi-reduction-detail">—</small>
+            </div>
+            <div class="kpi"><span class="mono">SKUs clase A</span><strong id="kpi-a">0</strong><small id="kpi-a-share">—</small></div>
+            <div class="kpi"><span class="mono">SKUs clase B</span><strong id="kpi-b">0</strong><small id="kpi-b-share">—</small></div>
+            <div class="kpi"><span class="mono">SKUs clase C</span><strong id="kpi-c">0</strong><small id="kpi-c-share">—</small></div>
+        </div>
+
+        <div class="app-grid">
+            <!-- PANEL DE DATOS -->
+            <div class="panel panel-data">
+                <div class="panel-head">
+                    <h2>Productos <span class="count mono" id="sku-count">0</span></h2>
+                    <div class="panel-actions">
+                        <button type="button" class="btn-sm" id="btn-add">+ SKU</button>
+                        <label class="btn-sm" for="csv-input">Importar CSV</label>
+                        <input type="file" id="csv-input" accept=".csv,text/csv" hidden>
+                        <button type="button" class="btn-sm" id="btn-export">Exportar</button>
+                        <button type="button" class="btn-sm btn-ghost" id="btn-reset">Restablecer</button>
+                    </div>
+                </div>
+
+                <div class="thresholds">
+                    <label for="cut-a">Corte A <output id="cut-a-out" class="mono">80%</output></label>
+                    <input type="range" id="cut-a" min="50" max="90" step="5" value="80">
+                    <label for="cut-b">Corte B <output id="cut-b-out" class="mono">95%</output></label>
+                    <input type="range" id="cut-b" min="80" max="99" step="1" value="95">
+                </div>
+
+                <p class="hint mono">Salidas = unidades despachadas al mes</p>
+                <div class="table-wrap">
+                    <table class="sku-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Código</th>
+                                <th scope="col">Descripción</th>
+                                <th scope="col" class="num">Salidas</th>
+                                <th scope="col" class="num">% acum.</th>
+                                <th scope="col">Clase</th>
+                                <th scope="col"><span class="sr-only">Eliminar</span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="sku-body"></tbody>
+                    </table>
+                </div>
+                <p class="msg" id="msg" role="status"></p>
+            </div>
+
+            <!-- PANEL DEL PLANO -->
+            <div class="panel panel-map">
+                <div class="panel-head">
+                    <h2>Plano del almacén</h2>
+                    <div class="seg" role="group" aria-label="Vista del plano">
+                        <button type="button" class="seg-btn" data-view="before" aria-pressed="false">Antes</button>
+                        <button type="button" class="seg-btn" data-view="after" aria-pressed="true">Después</button>
+                    </div>
+                </div>
+
+                <div class="map-config">
+                    <label for="aisles">Pasillos
+                        <select id="aisles"><option>4</option><option>5</option><option selected>6</option><option>7</option><option>8</option></select>
+                    </label>
+                    <label for="depth">Ubicaciones por pasillo
+                        <select id="depth"><option>6</option><option>7</option><option selected>8</option><option>9</option><option>10</option></select>
+                    </label>
+                </div>
+
+                <div class="map-wrap">
+                    <div class="map" id="map" role="img" aria-label="Plano del almacén"></div>
+                    <div class="dock mono" aria-hidden="true">▼ Zona de despacho</div>
+                </div>
+
+                <ul class="legend mono" aria-label="Leyenda">
+                    <li><span class="sw sw-a"></span>A · alta rotación</li>
+                    <li><span class="sw sw-b"></span>B · media</li>
+                    <li><span class="sw sw-c"></span>C · baja</li>
+                    <li><span class="sw sw-empty"></span>Libre</li>
+                </ul>
+
+                <div class="compare">
+                    <div><span class="mono">Recorrido antes</span><strong id="dist-before">0</strong></div>
+                    <div><span class="mono">Recorrido después</span><strong id="dist-after" class="accent">0</strong></div>
+                </div>
+                <p class="hint mono">Recorrido = Σ salidas × distancia de ida y vuelta (en ubicaciones)</p>
+            </div>
+        </div>
+
+        <!-- PARETO -->
+        <div class="panel panel-pareto">
+            <div class="panel-head">
+                <h2>Curva de Pareto</h2>
+                <span class="mono muted">Barras: salidas por SKU · Línea: % acumulado</span>
+            </div>
+            <div class="pareto" id="pareto"></div>
+        </div>
+
+        <!-- CÓMO FUNCIONA -->
+        <div class="how">
+            <article>
+                <span class="mono accent">01</span>
+                <h3>Clasificación ABC</h3>
+                <p>Ordena los SKUs por salidas y acumula el porcentaje. Los que suman hasta el corte A (80% por defecto) son clase A; hasta el corte B, clase B; el resto, C.</p>
+            </article>
+            <article>
+                <span class="mono accent">02</span>
+                <h3>Asignación por distancia</h3>
+                <p>Calcula la distancia de cada ubicación a la zona de despacho y asigna las más cercanas a los productos con más salidas.</p>
+            </article>
+            <article>
+                <span class="mono accent">03</span>
+                <h3>Impacto en el picking</h3>
+                <p>Compara el recorrido total con la ubicación actual frente a la propuesta. Es la misma lógica que aplico en el área de slotting.</p>
+            </article>
+        </div>
+    </section>
+</main>
+
+<footer class="foot container">
+    <p class="mono muted">Hecho por <a href="../../index.html">Aldo Delgado Congalla</a> · HTML, CSS y JavaScript</p>
+    <p class="mono muted">Datos de ejemplo ficticios. No contiene información de ninguna empresa.</p>
+</footer>
+
+<script src="slotting.js" defer></script>
+</body>
+</html>
