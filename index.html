@@ -10,7 +10,12 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Anton&family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" referrerpolicy="no-referrer">
+    <script>
+        // Aplica el tema guardado antes de pintar, para evitar un parpadeo de colores
+        try { var t = localStorage.getItem('adc_theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+    </script>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/extras.css">
 </head>
 <body>
 
@@ -48,6 +53,15 @@
             <li><a href="#education" data-scramble><span>04</span>Formación</a></li>
             <li><a href="#contact" class="nav-cta magnetic">Hablemos <i class="fas fa-arrow-right" aria-hidden="true"></i></a></li>
         </ul>
+        <div class="nav-tools js-only">
+            <button class="tool-btn" type="button" id="cmdk-open" aria-label="Buscar en el sitio (Ctrl+K)" aria-haspopup="dialog" data-cursor="Buscar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><kbd id="cmdk-kbd">Ctrl K</kbd>
+            </button>
+            <button class="tool-btn theme-btn" type="button" id="theme-toggle" aria-label="Cambiar a tema claro" aria-pressed="false">
+                <span class="ic ic-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
+                <span class="ic ic-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M1.5 12H4M20 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg></span>
+            </button>
+        </div>
     </nav>
 </header>
 
@@ -56,6 +70,8 @@
     <!-- ═════════ HERO ═════════ -->
     <section class="hero">
         <div class="grid-bg" aria-hidden="true"></div>
+        <canvas class="hero-canvas js-only" id="hero-canvas" aria-hidden="true"></canvas>
+        <p class="hero-hint mono js-only" aria-hidden="true">Mueve el mouse · clic = ola</p>
         <div class="container hero-inner">
             <div class="hero-meta">
                 <span class="tag"><span class="pulse" aria-hidden="true"></span> Disponible para nuevas oportunidades</span>
@@ -250,6 +266,41 @@
                     <h3>Personales</h3>
                     <ul class="chips"><li>Atención al detalle</li><li>Trabajo en equipo</li><li>Trabajo bajo presión</li><li>Proactividad</li></ul>
                 </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═════════ CONSOLA INTERACTIVA ═════════ -->
+    <section class="section section-line js-only" id="terminal">
+        <div class="container">
+            <header class="section-head reveal">
+                <span class="index mono">&gt;_</span>
+                <h2 class="display-sm" data-shift="6">Consola</h2>
+            </header>
+            <div class="term-wrap">
+                <div class="term-copy reveal">
+                    <h3>Conóceme a mi manera: <span class="accent-text">escribiendo comandos.</span></h3>
+                    <p>Una terminal real hecha con JavaScript puro. Escribe <code>help</code> para ver los comandos, usa <code>Tab</code> para autocompletar y <code>↑ ↓</code> para el historial.</p>
+                    <p>Prueba <code>abc 500 300 120 60 20</code>: clasifica productos por rotación igual que en el slotting.</p>
+                    <div class="term-chips" id="term-chips">
+                        <button type="button" class="term-chip" data-cmd="whoami">whoami</button>
+                        <button type="button" class="term-chip" data-cmd="experiencia">experiencia</button>
+                        <button type="button" class="term-chip" data-cmd="proyectos">proyectos</button>
+                        <button type="button" class="term-chip" data-cmd="skills">skills</button>
+                        <button type="button" class="term-chip" data-cmd="abc 500 300 120 60 20">abc</button>
+                        <button type="button" class="term-chip" data-cmd="contacto">contacto</button>
+                    </div>
+                </div>
+                <div class="term reveal" id="term">
+                    <div class="term-bar"><i></i><i></i><i></i><span>aldo@portafolio: ~</span><span class="term-status">online</span></div>
+                    <div class="term-body" id="term-body">
+                        <div class="term-out" id="term-out" role="log" aria-live="polite" aria-label="Salida de la consola"></div>
+                        <form class="term-line" id="term-form" autocomplete="off">
+                            <label for="term-input" class="t-prompt">aldo@portafolio:<b>~</b>$</label>
+                            <input id="term-input" type="text" spellcheck="false" autocapitalize="off" autocorrect="off" enterkeyhint="send" maxlength="120" placeholder="escribe help y presiona Enter">
+                        </form>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
@@ -470,5 +521,6 @@
 </div>
 
 <script src="js/main.js" defer></script>
+<script src="js/extras.js" defer></script>
 </body>
 </html>
