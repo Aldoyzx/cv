@@ -16,42 +16,11 @@
     const $ = (sel, ctx = document) => ctx.querySelector(sel);
     const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
     const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+    const ICON_PLAY = '<i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z"/></svg></i>';
+    const ICON_PAUSE = '<i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg></i>';
 
-    /* ── Pantalla de carga (solo la primera vez en la sesión) ── */
-    const loader = $('#loader');
-    const startHero = () => requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('loaded')));
-    const seenKey = 'adc_loader_seen';
-    let seen = false;
-    try { seen = sessionStorage.getItem(seenKey) === '1'; } catch (e) { /* almacenamiento bloqueado */ }
-
-    if (!loader || seen || reduceMotion) {
-        if (loader) loader.classList.add('gone');
-        startHero();
-    } else {
-        const num = $('#loader-num');
-        const bar = $('#loader-bar');
-        let shown = 0;
-        let pageLoaded = document.readyState === 'complete';
-        window.addEventListener('load', () => { pageLoaded = true; }, { once: true });
-        const t0 = performance.now();
-        const step = (now) => {
-            // Avanza solo hasta 90% mientras la página carga; luego completa
-            const cap = pageLoaded ? 100 : 90;
-            const target = Math.min(cap, ((now - t0) / 1300) * 100);
-            shown += (target - shown) * 0.18;
-            if (cap === 100 && target >= 100 && shown > 99.4) shown = 100;
-            num.textContent = Math.round(shown);
-            bar.style.transform = `scaleX(${shown / 100})`;
-            if (shown < 100) { requestAnimationFrame(step); return; }
-            try { sessionStorage.setItem(seenKey, '1'); } catch (e) { /* sin almacenamiento */ }
-            loader.classList.add('done');
-            setTimeout(startHero, 350);
-            setTimeout(() => loader.classList.add('gone'), 1300);
-        };
-        requestAnimationFrame(step);
-        // Seguro: si algo falla, nunca bloquear la página más de 4 s
-        setTimeout(() => { if (!loader.classList.contains('done')) { loader.classList.add('done', 'gone'); startHero(); } }, 4000);
-    }
+    /* ── Entrada del hero (sin pantalla de carga) ── */
+    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('loaded')));
 
     /* ── Año y reloj de Lima ── */
     const year = $('#year');
@@ -163,12 +132,9 @@
     const header = $('.site-header');
     const progressBar = $('#progress-bar');
     const parallaxEls = $$('[data-parallax]');
-    const shiftEls = $$('[data-shift]');
     const marquees = $$('.marquee-track[data-speed]').map((el) => ({ el, speed: Number(el.dataset.speed) || 1, x: 0, width: 0 }));
 
     let vh = window.innerHeight;
-    let lastY = window.scrollY;
-    let velocity = 0;
 
     const measure = () => {
         vh = window.innerHeight;
@@ -191,14 +157,9 @@
         parallaxEls.forEach((el) => {
             const r = el.getBoundingClientRect();
             if (r.bottom < -200 || r.top > vh + 200) return;
-            const offset = (r.top + r.height / 2 - vh / 2) * Number(el.dataset.parallax);
+            const offset = (r.top + r.height / 2 - vh / 2) * Number(el.dataset.parallax) * 0.5;
             // 'translate' es independiente de 'transform', así no choca con las animaciones de entrada
             el.style.translate = `0 ${offset.toFixed(1)}px`;
-        });
-
-        shiftEls.forEach((el) => {
-            const p = progressOf(el);
-            el.style.setProperty('--shift', ((p - 0.5) * Number(el.dataset.shift)).toFixed(2));
         });
 
         wordBlocks.forEach(({ el, words }) => {
@@ -211,17 +172,14 @@
 
     };
 
-    // Marquees: velocidad base + impulso según la velocidad del scroll
+    // Marquesinas: avance constante y suave
     let lastT = performance.now();
     const loop = (t) => {
         const dt = Math.min(64, t - lastT);
         lastT = t;
-        velocity *= 0.92;
         marquees.forEach((m) => {
             if (!m.width) return;
-            const boost = 1 + Math.min(6, Math.abs(velocity) * 0.25);
-            const dir = velocity < -0.5 ? -1 : 1;
-            m.x -= m.speed * dir * boost * dt * 0.06;
+            m.x -= m.speed * dt * 0.04;
             if (m.x <= -m.width) m.x += m.width;
             if (m.x > 0) m.x -= m.width;
             m.el.style.transform = `translate3d(${m.x.toFixed(1)}px, 0, 0)`;
@@ -231,9 +189,6 @@
 
     let ticking = false;
     window.addEventListener('scroll', () => {
-        const y = window.scrollY;
-        velocity = y - lastY;
-        lastY = y;
         if (ticking) return;
         ticking = true;
         requestAnimationFrame(() => { updateScroll(); ticking = false; });
@@ -250,7 +205,7 @@
     updateScroll();
     if (!reduceMotion) requestAnimationFrame(loop);
 
-    /* ══════════ Texto revuelto (scramble) ══════════ */
+    /* ══════════ Texto revuelto (títulos de la vitrina) ══════════ */
     const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+<>/';
     const scrambleNode = (node, duration = 520) => {
         if (reduceMotion || !node) return;
@@ -271,11 +226,6 @@
         };
         node.__raf = requestAnimationFrame(frame);
     };
-    const lastTextNode = (el) => [...el.childNodes].reverse().find((n) => n.nodeType === 3 && n.textContent.trim());
-    $$('[data-scramble]').forEach((el) => {
-        el.addEventListener('mouseenter', () => scrambleNode(lastTextNode(el), 380));
-        el.addEventListener('focus', () => scrambleNode(lastTextNode(el), 380));
-    });
 
     /* ══════════ Vitrina de proyectos giratoria ══════════ */
     const sc = $('#showcase');
@@ -344,7 +294,7 @@
             userPaused = paused;
             playBtn.setAttribute('aria-pressed', String(paused));
             playBtn.setAttribute('aria-label', paused ? 'Reproducir el carrusel' : 'Pausar el carrusel');
-            playBtn.innerHTML = paused ? '<i class="fas fa-play" aria-hidden="true"></i>' : '<i class="fas fa-pause" aria-hidden="true"></i>';
+            playBtn.innerHTML = paused ? ICON_PLAY : ICON_PAUSE;
         };
 
         // Bucle de tiempo: avanza solo si nadie lo está usando y se ve en pantalla
@@ -399,63 +349,6 @@
         setPaused(userPaused);
         goTo(0);
         requestAnimationFrame(tickShow);
-    }
-
-    /* ══════════ Cursor personalizado ══════════ */
-    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    if (finePointer && !reduceMotion) {
-        const ring = $('#cursor');
-        const dot = $('#cursor-dot');
-        const label = $('#cursor-label');
-        let mx = -100, my = -100, rx = -100, ry = -100;
-        root.classList.add('has-cursor');
-        window.addEventListener('pointermove', (e) => {
-            mx = e.clientX; my = e.clientY;
-            dot.style.transform = `translate3d(${mx}px, ${my}px, 0)`;
-        }, { passive: true });
-        const follow = () => {
-            rx += (mx - rx) * 0.18;
-            ry += (my - ry) * 0.18;
-            ring.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0)`;
-            requestAnimationFrame(follow);
-        };
-        requestAnimationFrame(follow);
-        document.addEventListener('mouseover', (e) => {
-            const withLabel = e.target.closest('[data-cursor]');
-            const link = e.target.closest('a, button, label, select, .sc-slide');
-            label.textContent = withLabel ? withLabel.dataset.cursor : '';
-            ring.classList.toggle('has-label', !!withLabel);
-            ring.classList.toggle('is-link', !withLabel && !!link);
-        });
-        document.addEventListener('pointerdown', () => ring.classList.add('is-down'));
-        document.addEventListener('pointerup', () => ring.classList.remove('is-down'));
-        document.addEventListener('mouseleave', () => { ring.style.opacity = '0'; dot.style.opacity = '0'; });
-        document.addEventListener('mouseenter', () => { ring.style.opacity = '1'; dot.style.opacity = '1'; });
-    }
-
-    /* ══════════ Botones magnéticos e inclinación ══════════ */
-    if (canHover && !reduceMotion) {
-        $$('.magnetic').forEach((el) => {
-            const strength = el.classList.contains('sc-btn') ? 0.35 : 0.25;
-            el.addEventListener('pointermove', (e) => {
-                const r = el.getBoundingClientRect();
-                const dx = e.clientX - (r.left + r.width / 2);
-                const dy = e.clientY - (r.top + r.height / 2);
-                // 'translate' no choca con los 'transform' de :hover
-                el.style.translate = `${(dx * strength).toFixed(1)}px ${(dy * strength).toFixed(1)}px`;
-            });
-            el.addEventListener('pointerleave', () => { el.style.translate = ''; });
-        });
-        $$('.tilt').forEach((el) => {
-            el.addEventListener('pointermove', (e) => {
-                const r = el.getBoundingClientRect();
-                const x = (e.clientX - r.left) / r.width - 0.5;
-                const y = (e.clientY - r.top) / r.height - 0.5;
-                el.style.setProperty('--ry', `${(x * 14).toFixed(2)}deg`);
-                el.style.setProperty('--rx', `${(-y * 14).toFixed(2)}deg`);
-            });
-            el.addEventListener('pointerleave', () => { el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); });
-        });
     }
 
     /* ── Enlace activo del menú ── */

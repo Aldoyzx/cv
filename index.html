@@ -9,7 +9,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Anton&family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" referrerpolicy="no-referrer">
     <script>
         // Aplica el tema guardado antes de pintar, para evitar un parpadeo de colores
         try { var t = localStorage.getItem('adc_theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
@@ -23,19 +22,6 @@
 <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
 
 <!-- Pantalla de carga (solo en la primera visita de la sesión) -->
-<div class="loader" id="loader" aria-hidden="true">
-    <div class="loader-inner">
-        <span class="loader-mark">AD</span>
-        <span class="loader-count"><span id="loader-num">0</span>%</span>
-    </div>
-    <div class="loader-bar"><span id="loader-bar"></span></div>
-    <p class="loader-text mono">Aldo Delgado · Logística y Sistemas</p>
-</div>
-
-<!-- Cursor personalizado (solo con mouse) -->
-<div class="cursor" id="cursor" aria-hidden="true"><span class="cursor-label" id="cursor-label"></span></div>
-<div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
-
 <!-- ═════════ NAV ═════════ -->
 <header class="site-header" id="top">
     <nav class="nav container" aria-label="Navegación principal">
@@ -47,14 +33,14 @@
             <span></span><span></span>
         </button>
         <ul class="nav-links" id="nav-menu">
-            <li><a href="#about" data-scramble><span>01</span>Perfil</a></li>
-            <li><a href="#experience" data-scramble><span>02</span>Experiencia</a></li>
-            <li><a href="#projects" data-scramble><span>03</span>Proyectos</a></li>
-            <li><a href="#education" data-scramble><span>04</span>Formación</a></li>
-            <li><a href="#contact" class="nav-cta magnetic">Hablemos <i class="fas fa-arrow-right" aria-hidden="true"></i></a></li>
+            <li><a href="#about"><span>01</span>Perfil</a></li>
+            <li><a href="#experience"><span>02</span>Experiencia</a></li>
+            <li><a href="#projects"><span>03</span>Proyectos</a></li>
+            <li><a href="#education"><span>04</span>Formación</a></li>
+            <li><a href="#contact" class="nav-cta">Hablemos <i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></i></a></li>
         </ul>
         <div class="nav-tools js-only">
-            <button class="tool-btn" type="button" id="cmdk-open" aria-label="Buscar en el sitio (Ctrl+K)" aria-haspopup="dialog" data-cursor="Buscar">
+            <button class="tool-btn" type="button" id="cmdk-open" aria-label="Buscar en el sitio (Ctrl+K)" aria-haspopup="dialog">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><kbd id="cmdk-kbd">Ctrl K</kbd>
             </button>
             <button class="tool-btn theme-btn" type="button" id="theme-toggle" aria-label="Cambiar a tema claro" aria-pressed="false">
@@ -88,7 +74,7 @@
                     </h1>
                 </div>
 
-                <figure class="hero-photo tilt" data-parallax="0.12">
+                <figure class="hero-photo" data-parallax="0.12">
                     <span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span>
                     <span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
                     <img src="visual/perf.jpeg" alt="Retrato de Aldo Delgado Congalla" width="420" height="420">
@@ -105,8 +91,8 @@
                     <strong>datos</strong> para decidir mejor. Último ciclo de Desarrollo de Sistemas de Información.
                 </p>
                 <div class="hero-actions">
-                    <a href="#experience" class="btn btn-accent magnetic">Ver experiencia <i class="fas fa-arrow-down" aria-hidden="true"></i></a>
-                    <a href="visual/CV-Aldo-Delgado-Congalla.pdf" download class="btn btn-line magnetic"><i class="fas fa-file-arrow-down" aria-hidden="true"></i> Descargar CV</a>
+                    <a href="#experience" class="btn btn-accent">Ver experiencia <i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg></i></a>
+                    <a href="visual/CV-Aldo-Delgado-Congalla.pdf" download class="btn btn-line"><i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 12v6M9 15l3 3 3-3"/></svg></i> Descargar CV</a>
                 </div>
             </div>
         </div>
@@ -133,7 +119,7 @@
         <div class="container">
             <header class="section-head reveal">
                 <span class="index mono">01</span>
-                <h2 class="display-sm" data-shift="-6">Perfil</h2>
+                <h2 class="display-sm">Perfil</h2>
             </header>
             <p class="statement words">
                 Empecé en el piso del almacén y hoy decido <em>dónde vive cada producto</em>.
@@ -164,7 +150,7 @@
         <div class="container">
             <header class="section-head reveal">
                 <span class="index mono">02</span>
-                <h2 class="display-sm" data-shift="6">Experiencia</h2>
+                <h2 class="display-sm">Experiencia</h2>
             </header>
 
             <div class="exp-layout">
@@ -237,17 +223,17 @@
         <div class="container">
             <header class="section-head reveal">
                 <span class="index mono">+</span>
-                <h2 class="display-sm" data-shift="-6">Competencias</h2>
+                <h2 class="display-sm">Competencias</h2>
             </header>
             <div class="bento">
                 <article class="tile tile-lg reveal spot">
-                    <div class="tile-head"><i class="fas fa-boxes-stacked" aria-hidden="true"></i><span class="mono">Core</span></div>
+                    <div class="tile-head"><i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/><rect x="8" y="3" width="8" height="8" rx="1"/></svg></i><span class="mono">Core</span></div>
                     <h3>Logística y almacén</h3>
                     <p>Slotting, picking, recepción, inventarios cíclicos y control de ubicaciones.</p>
                     <ul class="chips"><li>Slotting</li><li>Picking</li><li>Recepción</li><li>Inventarios cíclicos</li><li>Control de ubicaciones</li></ul>
                 </article>
                 <article class="tile tile-accent reveal spot">
-                    <div class="tile-head"><i class="fas fa-dolly" aria-hidden="true"></i><span class="mono">Equipos</span></div>
+                    <div class="tile-head"><i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h2l3 12h12"/><rect x="10" y="5" width="8" height="7" rx="1"/><circle cx="8" cy="19" r="2"/></svg></i><span class="mono">Equipos</span></div>
                     <h3>Maquinaria</h3>
                     <ul class="machines">
                         <li class="machine"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22h14"/><path d="M18 22V9l4-3"/><path d="M18 14h7v8h-7"/><circle cx="7" cy="25" r="2"/><circle cx="21" cy="25" r="2"/></svg><span class="m-name">Transpaleta eléctrica</span><span class="m-code">EQ-01</span></li>
@@ -257,17 +243,17 @@
                     </ul>
                 </article>
                 <article class="tile reveal spot">
-                    <div class="tile-head"><i class="fas fa-chart-pie" aria-hidden="true"></i><span class="mono">Datos</span></div>
+                    <div class="tile-head"><i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.2 15.9A10 10 0 1 1 8 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg></i><span class="mono">Datos</span></div>
                     <h3>Análisis de datos</h3>
                     <ul class="chips"><li>Excel intermedio</li><li>Tablas dinámicas</li><li>Segmentación</li><li>Power BI</li></ul>
                 </article>
                 <article class="tile reveal spot">
-                    <div class="tile-head"><i class="fas fa-code" aria-hidden="true"></i><span class="mono">Dev</span></div>
+                    <div class="tile-head"><i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg></i><span class="mono">Dev</span></div>
                     <h3>Desarrollo</h3>
                     <ul class="chips"><li>HTML5</li><li>CSS3</li><li>PHP</li><li>MySQL</li><li>Git</li></ul>
                 </article>
                 <article class="tile reveal spot">
-                    <div class="tile-head"><i class="fas fa-people-group" aria-hidden="true"></i><span class="mono">Soft</span></div>
+                    <div class="tile-head"><i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></i><span class="mono">Soft</span></div>
                     <h3>Personales</h3>
                     <ul class="chips"><li>Atención al detalle</li><li>Trabajo en equipo</li><li>Trabajo bajo presión</li><li>Proactividad</li></ul>
                 </article>
@@ -280,7 +266,7 @@
         <div class="container">
             <header class="section-head reveal">
                 <span class="index mono">&gt;_</span>
-                <h2 class="display-sm" data-shift="6">Consola</h2>
+                <h2 class="display-sm">Consola</h2>
             </header>
             <div class="term-wrap">
                 <div class="term-copy reveal">
@@ -315,42 +301,42 @@
         <div class="container">
             <header class="section-head reveal">
                 <span class="index mono">03</span>
-                <h2 class="display-sm" data-shift="6">Proyectos</h2>
+                <h2 class="display-sm">Proyectos</h2>
             </header>
             <p class="statement statement-sm words">Herramientas que nacen de problemas reales del almacén y de la carrera: probadas en escritorio y celular, con demos que puedes abrir ahora mismo.</p>
 
             <div class="showcase" id="showcase" aria-roledescription="carrusel" aria-label="Proyectos destacados" data-interval="6500">
                 <div class="sc-stage" id="sc-stage">
                     <figure class="sc-slide" data-index="0" aria-hidden="false">
-                        <a href="proyectos/slotting/index.html" class="sc-desk" data-cursor="Abrir" tabindex="-1" aria-label="Abrir Simulador de slotting ABC">
+                        <a href="proyectos/slotting/index.html" class="sc-desk" tabindex="-1" aria-label="Abrir Simulador de slotting ABC">
                             <span class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></span>
                             <img src="visual/shots/slotting-a-d.jpg" alt="Captura de Simulador de slotting ABC en escritorio" width="1200" height="750">
                         </a>
                         <span class="sc-phone" aria-hidden="true"><img src="visual/shots/slotting-a-m.jpg" alt="" width="480" height="1040"></span>
                     </figure>
                     <figure class="sc-slide" data-index="1" aria-hidden="true">
-                        <a href="proyectos/rack/index.html" class="sc-desk" data-cursor="Abrir" tabindex="-1" aria-label="Abrir Rack · Operación">
+                        <a href="proyectos/rack/index.html" class="sc-desk" tabindex="-1" aria-label="Abrir Rack · Operación">
                             <span class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></span>
                             <img src="visual/shots/rack-b-d.jpg" alt="Captura de Rack · Operación en escritorio" width="1200" height="750">
                         </a>
                         <span class="sc-phone" aria-hidden="true"><img src="visual/shots/rack-a-m.jpg" alt="" width="480" height="1040"></span>
                     </figure>
                     <figure class="sc-slide" data-index="2" aria-hidden="true">
-                        <a href="proyectos/parihuelas/index.html" class="sc-desk" data-cursor="Abrir" tabindex="-1" aria-label="Abrir Calculadora de parihuelas">
+                        <a href="proyectos/parihuelas/index.html" class="sc-desk" tabindex="-1" aria-label="Abrir Calculadora de parihuelas">
                             <span class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></span>
                             <img src="visual/shots/parihuelas-a-d.jpg" alt="Captura de Calculadora de parihuelas en escritorio" loading="lazy" width="1200" height="750">
                         </a>
                         <span class="sc-phone" aria-hidden="true"><img src="visual/shots/parihuelas-a-m.jpg" alt="" loading="lazy" width="480" height="1040"></span>
                     </figure>
                     <figure class="sc-slide" data-index="3" aria-hidden="true">
-                        <a href="proyectos/frio-valle/index.html" class="sc-desk" data-cursor="Abrir" tabindex="-1" aria-label="Abrir Frío Valle · Monitor de frío">
+                        <a href="proyectos/frio-valle/index.html" class="sc-desk" tabindex="-1" aria-label="Abrir Frío Valle · Monitor de frío">
                             <span class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></span>
                             <img src="visual/shots/frio-a-d.jpg" alt="Captura de Frío Valle · Monitor de frío en escritorio" loading="lazy" width="1200" height="750">
                         </a>
                         <span class="sc-phone" aria-hidden="true"><img src="visual/shots/frio-b-m.jpg" alt="" loading="lazy" width="480" height="1040"></span>
                     </figure>
                     <figure class="sc-slide" data-index="4" aria-hidden="true">
-                        <a href="https://github.com/Aldoyzx/colonial-contingencia" target="_blank" rel="noopener noreferrer" class="sc-desk" data-cursor="Abrir" tabindex="-1" aria-label="Abrir Centro de Contingencia">
+                        <a href="https://github.com/Aldoyzx/colonial-contingencia" target="_blank" rel="noopener noreferrer" class="sc-desk" tabindex="-1" aria-label="Abrir Centro de Contingencia">
                             <span class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></span>
                             <img src="visual/shots/contingencia-a-d.jpg" alt="Captura de Centro de Contingencia en escritorio" loading="lazy" width="1200" height="750">
                         </a>
@@ -368,7 +354,7 @@
                         <ul class="p-points"><li>Cortes A/B/C ajustables y curva de Pareto en SVG</li><li>Plano interactivo antes y después de reubicar</li><li>Importa y exporta CSV para trabajar con datos reales</li></ul>
                         <div class="p-metric"><strong>56%</strong><span>menos recorrido con los datos de ejemplo</span></div>
                         <ul class="p-stack" aria-label="Tecnologías"><li><span class="dot" style="--brand:#F7DF1E"></span>JavaScript</li><li><span class="dot" style="--brand:#E34F26"></span>HTML5</li><li><span class="dot" style="--brand:#2965F1"></span>CSS3</li><li><span class="dot" style="--brand:#FFB13B"></span>SVG</li></ul>
-                        <div class="p-links"><a href="proyectos/slotting/index.html" class="btn btn-accent magnetic">Abrir demo <i class="fas fa-arrow-right" aria-hidden="true"></i></a></div>
+                        <div class="p-links"><a href="proyectos/slotting/index.html" class="btn btn-accent">Abrir demo <i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></i></a></div>
                         
                     </article>
                     <article class="sc-panel" id="p-rack" data-index="1" aria-roledescription="diapositiva" aria-label="2 de 5: Rack · Operación" aria-hidden="true" inert>
@@ -378,7 +364,7 @@
                         <ul class="p-points"><li>Mapa de calor de 1 456 ubicaciones por pasillo y nivel</li><li>Sugerencia de ubicaciones libres por zona y clase</li><li>Modo demo y datos guardados en el navegador</li></ul>
                         <div class="p-metric"><strong>1 456</strong><span>ubicaciones en el mapa de calor</span></div>
                         <ul class="p-stack" aria-label="Tecnologías"><li><span class="dot" style="--brand:#F7DF1E"></span>JavaScript</li><li><span class="dot" style="--brand:#E34F26"></span>HTML5</li><li><span class="dot" style="--brand:#2965F1"></span>CSS3</li><li><span class="dot" style="--brand:#D4FF3F"></span>Web Storage y Crypto</li></ul>
-                        <div class="p-links"><a href="proyectos/rack/index.html" class="btn btn-accent magnetic">Abrir demo <i class="fas fa-arrow-right" aria-hidden="true"></i></a></div>
+                        <div class="p-links"><a href="proyectos/rack/index.html" class="btn btn-accent">Abrir demo <i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></i></a></div>
                         
                     </article>
                     <article class="sc-panel" id="p-parihuelas" data-index="2" aria-roledescription="diapositiva" aria-label="3 de 5: Calculadora de parihuelas" aria-hidden="true" inert>
@@ -388,7 +374,7 @@
                         <ul class="p-points"><li>Motor de cálculo separado de la interfaz</li><li>11 pruebas automáticas con Node.js</li><li>Vista 3D del armado con Three.js</li></ul>
                         <div class="p-metric"><strong>11/11</strong><span>pruebas automáticas aprobadas</span></div>
                         <ul class="p-stack" aria-label="Tecnologías"><li><span class="dot" style="--brand:#F7DF1E"></span>JavaScript</li><li><span class="dot" style="--brand:#E34F26"></span>HTML5</li><li><span class="dot" style="--brand:#2965F1"></span>CSS3</li><li><span class="dot" style="--brand:#FFFFFF"></span>Three.js</li><li><span class="dot" style="--brand:#5FA04E"></span>Node.js</li></ul>
-                        <div class="p-links"><a href="proyectos/parihuelas/index.html" class="btn btn-accent magnetic">Abrir demo <i class="fas fa-arrow-right" aria-hidden="true"></i></a></div>
+                        <div class="p-links"><a href="proyectos/parihuelas/index.html" class="btn btn-accent">Abrir demo <i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></i></a></div>
                         
                     </article>
                     <article class="sc-panel" id="p-frio" data-index="3" aria-roledescription="diapositiva" aria-label="4 de 5: Frío Valle · Monitor de frío" aria-hidden="true" inert>
@@ -398,7 +384,7 @@
                         <ul class="p-points"><li>Mapa de cámaras con FEFO y días en cámara</li><li>Alarmas, mantenimiento e indicadores por rol</li><li>Contraseñas con hash SHA-256; datos simulados</li></ul>
                         <div class="p-metric"><strong>3</strong><span>cámaras monitoreadas en la demo</span></div>
                         <ul class="p-stack" aria-label="Tecnologías"><li><span class="dot" style="--brand:#F7DF1E"></span>JavaScript</li><li><span class="dot" style="--brand:#E34F26"></span>HTML5</li><li><span class="dot" style="--brand:#2965F1"></span>CSS3</li><li><span class="dot" style="--brand:#D4FF3F"></span>Web Storage y Crypto</li></ul>
-                        <div class="p-links"><a href="proyectos/frio-valle/index.html" class="btn btn-accent magnetic">Abrir demo <i class="fas fa-arrow-right" aria-hidden="true"></i></a></div>
+                        <div class="p-links"><a href="proyectos/frio-valle/index.html" class="btn btn-accent">Abrir demo <i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></i></a></div>
                         <p class="mono p-note">Cuentas demo en la pantalla de ingreso</p>
                     </article>
                     <article class="sc-panel" id="p-contingencia" data-index="4" aria-roledescription="diapositiva" aria-label="5 de 5: Centro de Contingencia" aria-hidden="true" inert>
@@ -408,14 +394,14 @@
                         <ul class="p-points"><li>Frontend en React y API en Node.js + Express</li><li>PostgreSQL, MFA con código QR y bitácora de seguridad</li><li>Desplegado en Render</li></ul>
                         <div class="p-metric"><strong>Equipo</strong><span>proyecto académico grupal</span></div>
                         <ul class="p-stack" aria-label="Tecnologías"><li><span class="dot" style="--brand:#61DAFB"></span>React</li><li><span class="dot" style="--brand:#5FA04E"></span>Node.js</li><li><span class="dot" style="--brand:#BFBFBF"></span>Express</li><li><span class="dot" style="--brand:#4169E1"></span>PostgreSQL</li><li><span class="dot" style="--brand:#F05032"></span>Git y GitHub</li><li><span class="dot" style="--brand:#46E3B7"></span>Render</li></ul>
-                        <div class="p-links"><a href="https://github.com/Aldoyzx/colonial-contingencia" target="_blank" rel="noopener noreferrer" class="btn btn-accent magnetic">Ver código <i class="fab fa-github" aria-hidden="true"></i></a><a href="https://centro-contingencia.onrender.com" target="_blank" rel="noopener noreferrer" class="btn btn-line magnetic">Demo en vivo <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a></div>
+                        <div class="p-links"><a href="https://github.com/Aldoyzx/colonial-contingencia" target="_blank" rel="noopener noreferrer" class="btn btn-accent">Ver código <i class="ic" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></i></a><a href="https://centro-contingencia.onrender.com" target="_blank" rel="noopener noreferrer" class="btn btn-line">Demo en vivo <i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></i></a></div>
                         <p class="mono p-note">La demo puede tardar ~1 min en despertar</p>
                     </article>
                     </div>
                     <div class="sc-controls">
-                        <button type="button" class="sc-btn magnetic" data-dir="-1" aria-label="Proyecto anterior"><i class="fas fa-arrow-left" aria-hidden="true"></i></button>
-                        <button type="button" class="sc-btn sc-play magnetic" aria-label="Pausar el carrusel" aria-pressed="false"><i class="fas fa-pause" aria-hidden="true"></i></button>
-                        <button type="button" class="sc-btn magnetic" data-dir="1" aria-label="Proyecto siguiente"><i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+                        <button type="button" class="sc-btn" data-dir="-1" aria-label="Proyecto anterior"><i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></i></button>
+                        <button type="button" class="sc-btn sc-play" aria-label="Pausar el carrusel" aria-pressed="false"><i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg></i></button>
+                        <button type="button" class="sc-btn" data-dir="1" aria-label="Proyecto siguiente"><i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></i></button>
                         <span class="sc-count mono"><span id="sc-current">01</span> / 05</span>
                     </div>
                 </div>
@@ -432,7 +418,7 @@
         <div class="container">
             <header class="section-head reveal">
                 <span class="index mono">04</span>
-                <h2 class="display-sm" data-shift="-6">Formación</h2>
+                <h2 class="display-sm">Formación</h2>
             </header>
             <div class="edu-grid">
                 <article class="edu reveal spot">
@@ -446,9 +432,9 @@
                 </article>
 
                 <article class="edu edu-cert reveal spot">
-                    <button type="button" class="cert-thumb" data-cursor="Ampliar" data-cert="visual/cert-powerbi.jpg" aria-label="Ver certificado de Power BI en grande">
+                    <button type="button" class="cert-thumb" data-cert="visual/cert-powerbi.jpg" aria-label="Ver certificado de Power BI en grande">
                         <img src="visual/cert-powerbi.jpg" alt="Certificado del curso Power BI, Instituto Europeo de Posgrado" loading="lazy" width="1287" height="910">
-                        <span class="cert-zoom mono"><i class="fas fa-up-right-and-down-left-from-center" aria-hidden="true"></i> Ver certificado</span>
+                        <span class="cert-zoom mono"><i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></i> Ver certificado</span>
                     </button>
                     <div class="cert-info">
                         <span class="mono edu-kicker">Certificación · Jun 2026</span>
@@ -467,8 +453,8 @@
                 <span class="index mono">05</span>
                 <span class="mono muted">¿Tienes una oportunidad?</span>
             </header>
-            <a href="mailto:delgadocongallaaldo@gmail.com" class="mega-cta reveal" data-cursor="Escríbeme">
-                Hablemos <i class="fas fa-arrow-right" aria-hidden="true"></i>
+            <a href="mailto:delgadocongallaaldo@gmail.com" class="mega-cta reveal">
+                Hablemos <i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></i>
             </a>
 
             <div class="contact-grid">
@@ -499,7 +485,7 @@
                         <textarea id="wa-mensaje" name="mensaje" maxlength="1500" required></textarea>
                     </div>
                     <p class="form-error" id="form-error" role="alert"></p>
-                    <button type="submit" class="btn btn-accent"><i class="fab fa-whatsapp" aria-hidden="true"></i> Enviar por WhatsApp</button>
+                    <button type="submit" class="btn btn-accent"><i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.6-4.6A8.5 8.5 0 1 1 7.7 19.6z"/><path d="M9 8.5c0 3.6 2.9 6.5 6.5 6.5l1-1.6-2.1-1-1 1a4.5 4.5 0 0 1-2.3-2.3l1-1-1-2.1z"/></svg></i> Enviar por WhatsApp</button>
                 </form>
             </div>
         </div>
@@ -511,9 +497,9 @@
     <div class="container footer-top">
         <p class="mono">© <span id="year">2026</span> Aldo Delgado Congalla</p>
         <ul class="footer-social">
-            <li><a href="https://www.linkedin.com/in/aldo-dc-218a71415" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fab fa-linkedin-in" aria-hidden="true"></i></a></li>
-            <li><a href="https://github.com/Aldoyzx" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a></li>
-            <li><a href="mailto:delgadocongallaaldo@gmail.com" aria-label="Correo"><i class="fas fa-envelope" aria-hidden="true"></i></a></li>
+            <li><a href="https://www.linkedin.com/in/aldo-dc-218a71415" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></i></a></li>
+            <li><a href="https://github.com/Aldoyzx" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="ic" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></i></a></li>
+            <li><a href="mailto:delgadocongallaaldo@gmail.com" aria-label="Correo"><i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></i></a></li>
         </ul>
         <a href="#top" class="mono back-top">Volver arriba ↑</a>
     </div>

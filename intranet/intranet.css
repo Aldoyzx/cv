@@ -366,3 +366,42 @@ mark { background: rgba(212, 255, 63, .18); color: var(--accent-fg); padding: 0 
 }
 .book .tag, .quote .tag, #fact-card .tag { align-self: flex-start; }
 .book .seg button { white-space: nowrap; }
+
+/* ══════════ FONDO DE INSPIRACIÓN ══════════ */
+.insp-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .8s var(--ease), visibility 0s linear .8s; background: #05070d; }
+body.insp-on .insp-bg { opacity: 1; visibility: visible; transition: opacity .8s var(--ease); }
+.insp-bg canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.bg-layer { position: absolute; inset: 0; opacity: 0; transition: opacity 1.4s var(--ease); }
+.bg-layer.on { opacity: 1; }
+.bg-layer img, .bg-layer video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bg-dim { position: absolute; inset: 0; background: #000; opacity: var(--dim, .45); }
+.app, .lock { position: relative; z-index: 1; }
+
+/* Tarjetas tipo cristal cuando hay fondo */
+body.insp-on .main { color: var(--text); }
+body.insp-on #view-inspiracion .card { background: color-mix(in srgb, var(--surface) 72%, transparent); backdrop-filter: blur(16px) saturate(1.2); -webkit-backdrop-filter: blur(16px) saturate(1.2); border-color: rgba(255, 255, 255, .1); }
+body.insp-on #view-inspiracion .stoic-card { background: color-mix(in srgb, var(--accent) 88%, transparent); }
+body.insp-on #view-inspiracion .view-head h1 { text-shadow: 0 4px 30px rgba(0, 0, 0, .5); }
+@media (min-width: 761px) { body.insp-on .side { background: color-mix(in srgb, var(--bg-2) 80%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); } }
+.insp-bg:not(.files) .bg-dim { opacity: .12; }
+:root[data-theme="light"] body.insp-on #view-inspiracion .card { border-color: rgba(10, 10, 10, .08); }
+
+.bg-panel { padding: 0; }
+.bg-panel summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 24px; }
+.bg-panel summary::-webkit-details-marker { display: none; }
+.bg-panel summary::after { content: '+'; font-family: var(--mono); font-size: 18px; color: var(--muted); transition: transform .3s var(--ease); }
+.bg-panel[open] summary::after { transform: rotate(45deg); }
+.bg-sum-title { font-weight: 700; margin-right: auto; }
+.bg-body { padding: 0 24px 22px; display: flex; flex-direction: column; gap: 16px; }
+.bg-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+.bg-thumb { position: relative; aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; border: 1px solid var(--line-strong); background: #000; }
+.bg-thumbs.mobile .bg-thumb { aspect-ratio: 9 / 16; }
+.bg-thumb img, .bg-thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bg-thumb .kind { position: absolute; left: 6px; bottom: 6px; font-family: var(--mono); font-size: 9.5px; padding: 2px 6px; border-radius: 6px; background: rgba(0, 0, 0, .65); color: #fff; }
+.bg-thumb button { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 50%; background: rgba(0, 0, 0, .7); color: #fff; font-size: 14px; display: grid; place-items: center; }
+.bg-thumb button:hover { background: var(--danger); }
+.bg-empty { grid-column: 1 / -1; color: var(--dim); font-size: 14px; padding: 14px; border: 1px dashed var(--line-strong); border-radius: 10px; text-align: center; }
+.bg-opts { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; }
+.bg-opts label { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
+.bg-opts select { padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--text); }
+.bg-opts input[type="range"] { accent-color: var(--accent); width: 140px; }

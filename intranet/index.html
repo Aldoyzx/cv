@@ -33,6 +33,14 @@
     </form>
 </main>
 
+<!-- Fondo de "Inspiración": escena original o archivos propios -->
+<div class="insp-bg" id="insp-bg" aria-hidden="true">
+    <canvas id="insp-canvas"></canvas>
+    <div class="bg-layer" id="bg-a"></div>
+    <div class="bg-layer" id="bg-b"></div>
+    <div class="bg-dim" id="bg-dim"></div>
+</div>
+
 <!-- ═════════ APLICACIÓN ═════════ -->
 <div class="app" id="app" hidden>
     <aside class="side">
@@ -217,6 +225,33 @@
                     <a href="#i-hoy">Hoy</a><a href="#i-sientes">¿Cómo te sientes?</a><a href="#i-libros">Biblioteca</a><a href="#i-arte">Galería</a><a href="#i-frases">Frases</a>
                 </nav>
             </header>
+
+            <details class="card bg-panel" id="bg-panel">
+                <summary>
+                    <span class="bg-sum-title">Fondo de mi espacio</span>
+                    <span class="mono muted" id="bg-status">—</span>
+                </summary>
+                <div class="bg-body">
+                    <p class="muted small-p">Sube tus propias imágenes o videos (JPG, PNG, WEBP, GIF, MP4, WEBM): una lista para PC y otra para celular. La intranet usa la que corresponde a tu pantalla y las va rotando. Los archivos se guardan solo en este navegador; no se suben a internet ni entran en la copia de seguridad.</p>
+                    <div class="row wrap">
+                        <div class="seg" role="tablist" aria-label="Dispositivo">
+                            <button role="tab" aria-selected="true" data-dev="pc">PC · horizontal</button>
+                            <button role="tab" aria-selected="false" data-dev="mobile">Celular · vertical</button>
+                        </div>
+                        <label class="btn btn-accent sm file-btn">+ Agregar archivos<input type="file" id="bg-file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm" multiple hidden></label>
+                    </div>
+                    <div class="bg-thumbs" id="bg-thumbs"></div>
+                    <div class="bg-opts">
+                        <label>Cambiar cada
+                            <select id="bg-interval">
+                                <option value="15">15 segundos</option><option value="30">30 segundos</option><option value="60">1 minuto</option><option value="300">5 minutos</option><option value="0">No cambiar</option>
+                            </select>
+                        </label>
+                        <label>Oscurecer <input type="range" id="bg-dimmer" min="0" max="85" step="5"><span class="mono" id="bg-dim-val"></span></label>
+                        <label class="toggle"><input type="checkbox" id="bg-original"> Usar el fondo animado original (montaña)</label>
+                    </div>
+                </div>
+            </details>
 
             <article class="card insp-hero" id="i-hoy">
                 <figure class="art-frame" id="hero-art"></figure>

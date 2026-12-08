@@ -35,6 +35,9 @@ img { max-width: 100%; height: auto; display: block; }
 ul { list-style: none; }
 a { color: inherit; }
 button { font: inherit; cursor: pointer; }
+/* Iconos SVG propios: heredan color y tamaño de fuente */
+i.ic { display: inline-flex; align-items: center; justify-content: center; font-style: normal; line-height: 1; }
+i.ic svg { width: 1em; height: 1em; flex-shrink: 0; }
 ::selection { background: var(--accent); color: var(--accent-ink); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
@@ -358,8 +361,6 @@ html:not(.js) .bar span { width: 90%; }
 .marquee-b .marquee-track i { color: var(--accent-fg); }
 .js .marquee-track { animation: none; will-change: transform; }
 
-/* ── Títulos que se desplazan con el scroll ── */
-[data-shift] { transform: translateX(calc(var(--shift, 0) * 1%)); will-change: transform; }
 
 /* ── Texto que se ilumina palabra por palabra ── */
 .statement-sm { font-size: clamp(22px, 2.6vw, 34px); max-width: 980px; margin-bottom: 56px; }
@@ -422,7 +423,6 @@ html:not(.js) .bar span { width: 90%; }
 
 /* ── Movimiento reducido: todo visible y sin desplazamientos ── */
 @media (prefers-reduced-motion: reduce) {
-    [data-shift] { transform: none !important; }
     [data-parallax] { translate: none !important; }
     .words .w { opacity: 1; }
     .js .wipe { clip-path: none; }
@@ -444,8 +444,7 @@ html:not(.js) .bar span { width: 90%; }
 }
 
 /* ══════════════════════════════════════════════════════════
-   V4 · Vitrina giratoria, pantalla de carga, cursor,
-   botones magnéticos e inclinación
+   V4 · Vitrina giratoria de proyectos
 ══════════════════════════════════════════════════════════ */
 
 /* ── Vitrina de proyectos (carrusel 3D con autoavance) ── */
@@ -485,38 +484,8 @@ html:not(.js) .bar span { width: 90%; }
 .sc-tab-bar span { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); }
 .sc-tab.is-done .sc-tab-bar span { transform: scaleX(1); }
 
-/* ── Pantalla de carga ── */
-.loader { position: fixed; inset: 0; z-index: 1000; background: var(--bg); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 22px; transition: transform 1s var(--ease) .1s; }
-.loader.done { transform: translateY(-101%); }
-.loader.gone { display: none; }
-.loader-inner { display: flex; align-items: flex-end; gap: 20px; }
-.loader-mark { width: 64px; height: 64px; border-radius: 16px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-family: var(--display); font-size: 28px; }
-.loader-count { font-family: var(--display); font-size: clamp(80px, 14vw, 180px); line-height: .8; font-variant-numeric: tabular-nums; }
-.loader-bar { width: min(420px, 70vw); height: 2px; background: var(--line); }
-.loader-bar span { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); }
-.loader-text { color: var(--muted); }
-html:not(.js) .loader { display: none; }
-
-/* ── Cursor personalizado ── */
-.cursor, .cursor-dot { position: fixed; top: 0; left: 0; z-index: 900; pointer-events: none; display: none; }
-.has-cursor .cursor, .has-cursor .cursor-dot { display: block; }
-.cursor { width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 1px solid rgba(244, 244, 242, .5); display: grid; place-items: center; transition: width .35s var(--ease), height .35s var(--ease), margin .35s var(--ease), background-color .3s, border-color .3s; }
-.cursor-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--accent); }
-.cursor.is-link { width: 64px; height: 64px; margin: -32px 0 0 -32px; border-color: var(--accent); background: rgba(212, 255, 63, .08); }
-.cursor.has-label { width: 96px; height: 96px; margin: -48px 0 0 -48px; background: var(--accent); border-color: var(--accent); }
-.cursor-label { font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-ink); opacity: 0; transition: opacity .2s; }
-.cursor.has-label .cursor-label { opacity: 1; }
-.cursor.is-down { transform: scale(.85); }
-.has-cursor, .has-cursor a, .has-cursor button, .has-cursor label { cursor: none; }
-.has-cursor input, .has-cursor textarea { cursor: text; }
-
-/* ── Magnéticos e inclinación (los mueve main.js) ── */
-.magnetic { transition: transform .4s var(--ease), background-color .25s, color .25s, border-color .25s, box-shadow .3s; }
-.tilt { transform-style: preserve-3d; }
-.hero-photo.tilt img { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: filter .6s var(--ease), clip-path .8s var(--ease), transform .3s ease-out; }
 
 @media (prefers-reduced-motion: reduce) {
-    .loader { display: none; }
     .sc-slide, .sc-panel { transition: none; }
 }
 

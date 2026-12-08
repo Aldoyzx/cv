@@ -39,7 +39,7 @@
     /* ══════════ ALMACENAMIENTO ══════════ */
     const Store = (() => {
         const KEY = 'adc_intranet_v1';
-        const empty = () => ({ events: [], answers: {}, status: {}, checklist: {}, notes: '', favorites: {}, books: {} });
+        const empty = () => ({ events: [], answers: {}, status: {}, checklist: {}, notes: '', favorites: {}, books: {}, bg: { interval: 30, dim: 45, original: true } });
         let state = empty();
         try {
             const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
@@ -178,6 +178,8 @@
             b.classList.toggle('active', on);
             on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
         });
+        document.body.classList.toggle('insp-on', view === 'inspiracion');
+        Backgrounds.setActive(view === 'inspiracion');
         if (push) history.replaceState(null, '', `#${view}`);
         window.scrollTo(0, 0);
         if (view === 'panel') Panel.render();
@@ -599,6 +601,303 @@
     })();
 
 
+
+    /* ══════════ FONDOS DE "INSPIRACIÓN" ══════════
+       Escena original animada (montaña nocturna) o archivos propios del usuario
+       guardados en IndexedDB, con listas separadas para PC y celular. */
+    const Backgrounds = (() => {
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const mobileQuery = window.matchMedia('(max-width: 760px), (orientation: portrait) and (max-width: 1100px)');
+        const MAX_FILES = 12;
+        const MAX_BYTES = 200 * 1024 * 1024;
+        const settings = () => { const st = Store.get(); st.bg = { interval: 30, dim: 45, original: true, ...(st.bg || {}) }; return st.bg; };
+        const device = () => (mobileQuery.matches ? 'mobile' : 'pc');
+
+        /* ── IndexedDB mínimo con promesas ── */
+        const DB = (() => {
+            let dbp = null;
+            const open = () => dbp || (dbp = new Promise((resolve, reject) => {
+                if (!('indexedDB' in window)) { reject(new Error('Sin IndexedDB')); return; }
+                const req = indexedDB.open('adc_intranet_media', 1);
+                req.onupgradeneeded = () => req.result.createObjectStore('files', { keyPath: 'id' });
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            }));
+            const tx = async (mode, fn) => {
+                const db = await open();
+                return new Promise((resolve, reject) => {
+                    const t = db.transaction('files', mode);
+                    const result = fn(t.objectStore('files'));
+                    t.oncomplete = () => resolve(result && result.result !== undefined ? result.result : result);
+                    t.onerror = () => reject(t.error);
+                    t.onabort = () => reject(t.error || new Error('Transacción cancelada'));
+                });
+            };
+            return {
+                all: () => tx('readonly', (st) => st.getAll()),
+                put: (rec) => tx('readwrite', (st) => st.put(rec)),
+                del: (id) => tx('readwrite', (st) => st.delete(id)),
+            };
+        })();
+
+        let files = [];
+        let active = false;
+        let editDevice = device();
+        let playlist = [];
+        let idx = 0;
+        let rotateTimer = 0;
+        let front = $('#bg-a');
+        let back = $('#bg-b');
+        const urls = new Map();
+        const urlFor = (rec) => { if (!urls.has(rec.id)) urls.set(rec.id, URL.createObjectURL(rec.blob)); return urls.get(rec.id); };
+        const forget = (id) => { if (urls.has(id)) { URL.revokeObjectURL(urls.get(id)); urls.delete(id); } };
+
+        /* ── Escena original: montañas, estrellas, nieve y una linterna que asciende ── */
+        const Scene = (() => {
+            const canvas = $('#insp-canvas');
+            const ctx = canvas.getContext('2d');
+            let w = 0, h = 0, dpr = 1, raf = 0, running = false, t0 = 0;
+            let stars = [], flakes = [], ridgeCache = null, path = [], peakIdx = 0;
+            const rand = (seed) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+            // Perfil de cordillera con ruido suave (semilla fija para que no cambie en cada visita)
+            const ridge = (r, base, amp, rough, peakX, peakH) => {
+                const pts = [];
+                const n = 90;
+                let y = 0, v = 0;
+                for (let i = 0; i <= n; i++) {
+                    const x = i / n;
+                    v += (r() - 0.5) * rough; v *= 0.85; y = (y + v) * 0.96;   // relieve acotado
+                    const peak = peakH * Math.exp(-((x - peakX) ** 2) / 0.03);
+                    pts.push([x * w, h * base - (Math.sin(x * 6 + r() * 0.3) * amp + y * amp + peak) * h]);
+                }
+                return pts;
+            };
+
+            const build = () => {
+                const rect = canvas.getBoundingClientRect();
+                dpr = Math.min(2, window.devicePixelRatio || 1);
+                w = Math.max(1, rect.width); h = Math.max(1, rect.height);
+                canvas.width = w * dpr; canvas.height = h * dpr;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                const mobile = device() === 'mobile';
+                const r = rand(mobile ? 4242 : 1337);
+                stars = Array.from({ length: Math.round((w * h) / 2600) }, () => ({ x: r() * w, y: r() * h * 0.62, s: r() * 1.4 + 0.3, p: r() * Math.PI * 2 }));
+                flakes = Array.from({ length: mobile ? 70 : 130 }, () => ({ x: r() * w, y: r() * h, s: r() * 2 + 0.6, v: r() * 0.6 + 0.3 }));
+
+                // Composición distinta para PC (cumbre a la derecha) y celular (cumbre central, más alta)
+                const layers = mobile
+                    ? [[0.7, 0.03, 0.5, 0.55, 0.26, '#3a5078'], [0.8, 0.03, 0.6, 0.2, 0.06, '#24355a'], [0.9, 0.025, 0.7, 0.85, 0.04, '#16223d'], [0.98, 0.02, 0.8, 0.4, 0.0, '#0a1122']]
+                    : [[0.66, 0.04, 0.5, 0.7, 0.24, '#3a5078'], [0.76, 0.035, 0.6, 0.28, 0.08, '#24355a'], [0.87, 0.03, 0.7, 0.9, 0.04, '#16223d'], [0.97, 0.02, 0.8, 0.5, 0.0, '#0a1122']];
+                const off = document.createElement('canvas');
+                off.width = canvas.width; off.height = canvas.height;
+                const o = off.getContext('2d');
+                o.setTransform(dpr, 0, 0, dpr, 0, 0);
+                layers.forEach(([base, amp, rough, px, ph, color], li) => {
+                    const pts = ridge(r, base, amp, rough, px, ph);
+                    if (li === 0) { path = pts; peakIdx = Math.round(px * 90); }
+                    o.beginPath(); o.moveTo(0, h);
+                    pts.forEach(([x, y]) => o.lineTo(x, y));
+                    o.lineTo(w, h); o.closePath();
+                    const g = o.createLinearGradient(0, h * (base - 0.3), 0, h);
+                    g.addColorStop(0, color); g.addColorStop(1, '#050a14');
+                    o.fillStyle = g; o.fill();
+                    if (li === 0) {
+                        // Nieve en las cumbres de la primera cordillera
+                        o.save(); o.clip();
+                        const sn = o.createLinearGradient(0, h * (base - ph - amp - 0.05), 0, h * base);
+                        sn.addColorStop(0, 'rgba(235,242,255,.9)'); sn.addColorStop(0.3, 'rgba(225,235,255,.25)'); sn.addColorStop(0.5, 'rgba(225,235,255,0)');
+                        o.fillStyle = sn; o.fillRect(0, 0, w, h); o.restore();
+                    }
+                });
+                ridgeCache = off;
+            };
+
+            // Punto de la ruta de ascenso (de la base a la cumbre de la primera cordillera)
+            const routePoint = (p) => {
+                if (!path.length) return [0, 0];
+                const peak = Math.min(path.length - 1, peakIdx);
+                const start = Math.max(0, peak - 10);   // solo el tramo alto, siempre visible
+                const f = start + (peak - start) * Math.min(1, Math.max(0, p));
+                const i = Math.min(path.length - 1, Math.max(0, Math.floor(f))), frac = f - i;
+                const a = path[i], b = path[Math.min(path.length - 1, i + 1)];
+                return [a[0] + (b[0] - a[0]) * frac, a[1] + (b[1] - a[1]) * frac - 3];
+            };
+
+            const draw = (now) => {
+                const t = Math.max(0, (now - t0) / 1000);   // el primer cuadro puede llegar antes que t0
+                const sky = ctx.createLinearGradient(0, 0, 0, h);
+                sky.addColorStop(0, '#04060f'); sky.addColorStop(0.55, '#0e1b33'); sky.addColorStop(0.8, '#3a3550'); sky.addColorStop(1, '#5a4256');
+                ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+                stars.forEach((s) => {
+                    const a = reduce ? 0.7 : 0.45 + Math.sin(t * 1.3 + s.p) * 0.35;
+                    ctx.fillStyle = `rgba(255,255,255,${a.toFixed(2)})`;
+                    ctx.fillRect(s.x, s.y, s.s, s.s);
+                });
+                const mobile = w < h;
+                const glowH = ctx.createRadialGradient(w * 0.5, h * 0.72, 0, w * 0.5, h * 0.72, Math.max(w, h) * 0.6);
+                glowH.addColorStop(0, 'rgba(150,110,170,.35)'); glowH.addColorStop(1, 'rgba(150,110,170,0)');
+                ctx.fillStyle = glowH; ctx.fillRect(0, 0, w, h);
+                const mx = w * (mobile ? 0.74 : 0.2), my = h * (mobile ? 0.13 : 0.2), mr = Math.min(w, h) * (mobile ? 0.07 : 0.05);
+                const halo = ctx.createRadialGradient(mx, my, mr * 0.8, mx, my, mr * 5);
+                halo.addColorStop(0, 'rgba(230,236,255,.25)'); halo.addColorStop(1, 'rgba(230,236,255,0)');
+                ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(mx, my, mr * 5, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#eef2ff'; ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = 'rgba(200,208,230,.5)'; ctx.beginPath(); ctx.arc(mx - mr * 0.3, my - mr * 0.15, mr * 0.18, 0, Math.PI * 2); ctx.arc(mx + mr * 0.35, my + mr * 0.3, mr * 0.12, 0, Math.PI * 2); ctx.fill();
+                if (ridgeCache) ctx.drawImage(ridgeCache, 0, 0, w, h);
+
+                // Linterna: sube durante 90 s y vuelve a empezar
+                const p = reduce ? 0.6 : (t % 90) / 90;
+                const [lx, ly] = routePoint(p);
+                const glow = ctx.createRadialGradient(lx, ly, 0, lx, ly, 26);
+                glow.addColorStop(0, 'rgba(212,255,63,.9)'); glow.addColorStop(0.2, 'rgba(212,255,63,.35)'); glow.addColorStop(1, 'rgba(212,255,63,0)');
+                ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(lx, ly, 26, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#f4ffd0'; ctx.fillRect(lx - 1.5, ly - 1.5, 3, 3);
+
+                // Nieve con viento suave
+                ctx.fillStyle = 'rgba(255,255,255,.75)';
+                flakes.forEach((f) => {
+                    if (!reduce) {
+                        f.y += f.v; f.x += Math.sin(t * 0.6 + f.s) * 0.35 + 0.15;
+                        if (f.y > h) { f.y = -4; f.x = Math.random() * w; }
+                        if (f.x > w) f.x = 0;
+                    }
+                    ctx.beginPath(); ctx.arc(f.x, f.y, f.s, 0, Math.PI * 2); ctx.fill();
+                });
+            };
+
+            const frame = (now) => { draw(now); raf = requestAnimationFrame(frame); };
+            const start = () => {
+                if (running) return;
+                build();
+                if (!t0) t0 = performance.now();
+                if (reduce) { draw(performance.now()); return; }
+                running = true; raf = requestAnimationFrame(frame);
+            };
+            const stop = () => { running = false; cancelAnimationFrame(raf); };
+            const resize = () => { if (canvas.style.display !== 'none') { build(); if (!running) draw(performance.now()); } };
+            return { start, stop, resize, el: canvas };
+        })();
+
+        /* ── Capas de archivos con transición cruzada ── */
+        const clearLayer = (layer) => { layer.querySelectorAll('video').forEach((v) => { v.pause(); v.removeAttribute('src'); v.load(); }); layer.textContent = ''; };
+        const showItem = (rec) => {
+            clearLayer(back);
+            let media;
+            if (rec.type.startsWith('video/')) {
+                media = el('video', { muted: '', loop: '', playsinline: '', preload: 'auto' });
+                media.muted = true;
+                media.src = urlFor(rec);
+                if (!reduce) media.play().catch(() => { /* reproducción bloqueada: queda el primer cuadro */ });
+            } else {
+                media = el('img', { alt: '', decoding: 'async' });
+                media.src = urlFor(rec);
+            }
+            back.append(media);
+            back.classList.add('on');
+            front.classList.remove('on');
+            const old = front;
+            setTimeout(() => clearLayer(old), 1500);
+            [front, back] = [back, front];
+        };
+        const nextItem = () => { if (playlist.length) { idx = (idx + 1) % playlist.length; showItem(playlist[idx]); } };
+
+        const applyDim = () => { $('#bg-dim').style.setProperty('--dim', String(settings().dim / 100)); $('#bg-dim-val').textContent = `${settings().dim}%`; };
+
+        const refresh = () => {
+            clearInterval(rotateTimer);
+            const set = settings();
+            playlist = files.filter((f) => f.device === device()).sort((a, b) => a.added - b.added);
+            const useFiles = playlist.length > 0 && !set.original;
+            $('#bg-status').textContent = `${device() === 'mobile' ? 'Celular' : 'PC'} · ${useFiles ? `${playlist.length} archivo(s) propio(s)` : 'fondo original'}`;
+            $('#insp-bg').classList.toggle('files', useFiles);
+            if (!active) { Scene.stop(); return; }
+            if (useFiles) {
+                Scene.stop();
+                Scene.el.style.display = 'none';
+                idx = Math.floor(Math.random() * playlist.length);
+                showItem(playlist[idx]);
+                if (set.interval > 0 && playlist.length > 1 && !reduce) rotateTimer = setInterval(nextItem, set.interval * 1000);
+            } else {
+                [front, back].forEach((l) => { l.classList.remove('on'); clearLayer(l); });
+                Scene.el.style.display = '';
+                Scene.start();
+            }
+        };
+
+        const renderThumbs = () => {
+            const box = $('#bg-thumbs');
+            box.textContent = '';
+            box.classList.toggle('mobile', editDevice === 'mobile');
+            $$('[data-dev]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.dev === editDevice)));
+            const list = files.filter((f) => f.device === editDevice).sort((a, b) => a.added - b.added);
+            if (!list.length) { box.append(el('p', { class: 'bg-empty', text: `Sin archivos para ${editDevice === 'pc' ? 'PC' : 'celular'}. Se usa el fondo original.` })); return; }
+            list.forEach((rec) => {
+                const isVideo = rec.type.startsWith('video/');
+                const media = isVideo ? el('video', { muted: '', preload: 'metadata', playsinline: '' }) : el('img', { alt: rec.name, loading: 'lazy' });
+                if (isVideo) media.muted = true;
+                media.src = urlFor(rec);
+                box.append(el('div', { class: 'bg-thumb', title: rec.name }, media, el('span', { class: 'kind', text: isVideo ? 'VIDEO' : 'IMAGEN' }),
+                    el('button', { type: 'button', 'aria-label': `Quitar ${rec.name}`, text: '✕', onclick: async () => {
+                        await DB.del(rec.id);
+                        files = files.filter((f) => f.id !== rec.id);
+                        forget(rec.id);
+                        renderThumbs(); refresh();
+                    } })));
+            });
+        };
+
+        const addFiles = async (list) => {
+            const allowed = /^(image\/(jpeg|png|webp|gif)|video\/(mp4|webm))$/;
+            let added = 0;
+            for (const file of list) {
+                if (files.filter((f) => f.device === editDevice).length >= MAX_FILES) { toast(`Máximo ${MAX_FILES} archivos por dispositivo`); break; }
+                if (!allowed.test(file.type)) { toast(`Formato no admitido: ${file.name}`); continue; }
+                if (file.size > MAX_BYTES) { toast(`${file.name} supera los 200 MB`); continue; }
+                const rec = { id: `bg-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`, device: editDevice, type: file.type, name: file.name.slice(0, 80), blob: file, added: Date.now() };
+                try { await DB.put(rec); files.push(rec); added += 1; } catch (e) { toast('No hay espacio suficiente en el navegador'); break; }
+            }
+            if (added) {
+                const set = settings();
+                if (set.original) { set.original = false; $('#bg-original').checked = false; Store.save(); }
+                toast(`${added} archivo(s) agregado(s)`);
+            }
+            renderThumbs(); refresh();
+        };
+
+        const setActive = (on) => {
+            active = on;
+            if (!on) {
+                clearInterval(rotateTimer);
+                Scene.stop();
+                [front, back].forEach((l) => l.querySelectorAll('video').forEach((v) => v.pause()));
+                return;
+            }
+            refresh();
+        };
+
+        const init = async () => {
+            const set = settings();
+            $('#bg-interval').value = String(set.interval);
+            $('#bg-dimmer').value = String(set.dim);
+            $('#bg-original').checked = !!set.original;
+            applyDim();
+            $('#bg-interval').addEventListener('change', (e) => { settings().interval = Number(e.target.value); Store.save(); refresh(); });
+            $('#bg-dimmer').addEventListener('input', (e) => { settings().dim = Number(e.target.value); applyDim(); Store.saveSoon(); });
+            $('#bg-original').addEventListener('change', (e) => { settings().original = e.target.checked; Store.save(); refresh(); });
+            $$('[data-dev]').forEach((b) => b.addEventListener('click', () => { editDevice = b.dataset.dev; renderThumbs(); }));
+            $('#bg-file').addEventListener('change', (e) => { const list = [...(e.target.files || [])]; e.target.value = ''; if (list.length) addFiles(list); });
+            mobileQuery.addEventListener('change', () => { Scene.resize(); refresh(); });
+            let rz;
+            window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (active) Scene.resize(); }, 200); });
+            document.addEventListener('visibilitychange', () => { if (document.hidden) setActive(false); else if (document.body.classList.contains('insp-on')) setActive(true); });
+            try { files = await DB.all(); } catch (e) { files = []; $('#bg-file').closest('label').hidden = true; }
+            renderThumbs();
+            refresh();
+        };
+        return { init, setActive };
+    })();
+
     /* ══════════ INSPIRACIÓN ══════════
        Arte, frases, palabras, datos y libros. El contenido "del día" cambia a medianoche. */
     const Inspiration = (() => {
@@ -849,7 +1148,9 @@
             Object.entries(obj(raw.favorites)).forEach(([k, v]) => { if (v === true) favorites[k.slice(0, 10)] = true; });
             const books = {};
             Object.entries(obj(raw.books)).forEach(([k, v]) => { if (['want', 'reading', 'done'].includes(v)) books[k.slice(0, 10)] = v; });
-            return { events, answers, status, checklist, notes: str(raw.notes, 20000), favorites, books };
+            const bgRaw = obj(raw.bg);
+            const bg = { interval: [0, 15, 30, 60, 300].includes(bgRaw.interval) ? bgRaw.interval : 30, dim: Number.isFinite(bgRaw.dim) ? Math.min(85, Math.max(0, bgRaw.dim)) : 45, original: bgRaw.original !== false };
+            return { events, answers, status, checklist, notes: str(raw.notes, 20000), favorites, books, bg };
         };
 
         const init = () => {
@@ -894,6 +1195,7 @@
             Interview.init();
             Practice.init();
             Inspiration.init();
+            Backgrounds.init();
             Notes.init();
             Backup.init();
 
