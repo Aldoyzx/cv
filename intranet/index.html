@@ -222,7 +222,7 @@
                 <p class="mono eyebrow" id="insp-date">Hoy</p>
                 <h1 id="h-insp">Inspiración</h1>
                 <nav class="subnav" aria-label="Partes de inspiración">
-                    <a href="#i-hoy">Hoy</a><a href="#i-sientes">¿Cómo te sientes?</a><a href="#i-libros">Biblioteca</a><a href="#i-arte">Galería</a><a href="#i-frases">Frases</a>
+                    <a href="#i-hoy">Hoy</a><a href="#i-sientes">¿Cómo te sientes?</a><a href="#i-filo">Filosofías</a><a href="#i-negocios">Negocios</a><a href="#i-psico">Psicología</a><a href="#i-libros">Biblioteca</a><a href="#i-arte">Galería</a><a href="#i-frases">Frases</a>
                 </nav>
             </header>
 
@@ -271,6 +271,9 @@
                 <article class="card word-card" id="word-card"></article>
                 <article class="card" id="fact-card"></article>
                 <article class="card stoic-card" id="stoic-card"></article>
+                <article class="card" id="biz-today"></article>
+                <article class="card" id="psych-today"></article>
+                <article class="card" id="philo-today"></article>
             </div>
 
             <article class="card" id="i-sientes">
@@ -278,6 +281,26 @@
                 <p class="muted small-p">Elige una situación y recibe una frase, una reflexión y algo concreto que hacer.</p>
                 <div class="chips" id="feel-chips"></div>
                 <div class="feel-out" id="feel-out" aria-live="polite"></div>
+            </article>
+
+            <article class="card" id="i-filo">
+                <h2 class="card-title">Filosofías del mundo</h2>
+                <p class="muted small-p">Formas de pensar de distintas épocas y culturas, y cómo llevarlas a tu día.</p>
+                <div class="concepts" id="philo-grid"></div>
+            </article>
+
+            <article class="card" id="i-negocios">
+                <div class="row wrap"><h2 class="card-title">Negocios y trabajo</h2><span class="mono muted" id="biz-count"></span></div>
+                <p class="muted small-p">Principios de operaciones, estrategia, productividad, negociación y finanzas, con una aplicación concreta.</p>
+                <div class="chips" id="biz-filters"></div>
+                <div class="concepts" id="biz-grid"></div>
+            </article>
+
+            <article class="card" id="i-psico">
+                <div class="row wrap"><h2 class="card-title">Psicología útil</h2><span class="mono muted" id="psych-count"></span></div>
+                <p class="muted small-p">Conceptos con respaldo en investigación para entenderte mejor y rendir en el trabajo y en entrevistas.</p>
+                <div class="chips" id="psych-filters"></div>
+                <div class="concepts" id="psych-grid"></div>
             </article>
 
             <article class="card" id="i-libros">
@@ -293,7 +316,7 @@
             </article>
 
             <article class="card" id="i-frases">
-                <div class="row wrap"><h2 class="card-title">Todas las frases</h2><span class="mono muted" id="quotes-count"></span></div>
+                <div class="row wrap"><h2 class="card-title">Todas las frases</h2><label class="search"><span class="sr-only">Buscar frase o autor</span><input id="quote-search" type="search" placeholder="Buscar frase o autor…" maxlength="40"></label><span class="mono muted" id="quotes-count"></span></div>
                 <div class="chips" id="quote-filters"></div>
                 <div class="quotes" id="quotes"></div>
             </article>

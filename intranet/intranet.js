@@ -970,6 +970,19 @@
 
             renderFact();
 
+            const todayConcept = (id, title, item, catList) => {
+                const box = $(id);
+                if (!box || !item) return;
+                box.classList.add('today-concept');
+                box.append(el('h2', { class: 'card-title', text: title }));
+                if (catList) box.append(el('span', { class: 'tag', text: catName(catList, item.cat) }));
+                box.append(el('h3', { text: item.title || item.name }), el('span', { class: 'origin', text: item.origin || item.place }),
+                    el('p', { text: item.idea }), el('p', { class: 'apply' }, el('b', { text: 'Aplícalo: ' }), item.apply || item.daily));
+            };
+            todayConcept('#biz-today', 'Idea de negocio', pick(INS.business || [], 7), INS.businessCats);
+            todayConcept('#psych-today', 'Psicología', pick(INS.psych || [], 11), INS.psychCats);
+            todayConcept('#philo-today', 'Filosofía del día', pick(INS.philosophies || [], 4));
+
             const ex = pick(INS.exercises, 2);
             $('#stoic-card').append(el('h2', { class: 'card-title', text: 'Ejercicio estoico' }), el('h3', { text: ex.name }),
                 el('span', { class: 'mono', text: ex.origin }), el('p', { text: ex.how }));
@@ -992,6 +1005,53 @@
                     },
                 }, s.label));
             });
+        };
+
+        /* ── Filosofías, negocios y psicología ── */
+        const conceptCard = (item, cats, applyLabel) => el('article', { class: 'concept' },
+            cats ? el('span', { class: 'tag', text: catName(cats, item.cat) }) : null,
+            el('h3', { text: item.title || item.name }),
+            el('span', { class: 'origin', text: item.origin || item.place }),
+            el('p', { text: item.idea }),
+            el('div', { class: 'apply' }, el('b', { text: applyLabel }), item.apply || item.daily));
+
+        const filterState = { biz: 'all', psych: 'all' };
+        const expanded = { biz: false, psych: false, philo: false, quotes: false };
+        const PREVIEW = 6;
+        // Muestra solo los primeros elementos y un botón para ver el resto
+        const fillLimited = (grid, key, nodes) => {
+            const limit = expanded[key] ? nodes.length : PREVIEW;
+            nodes.slice(0, limit).forEach((n) => grid.append(n));
+            const old = grid.nextElementSibling;
+            if (old && old.classList.contains('more-btn')) old.remove();
+            if (nodes.length > PREVIEW) {
+                grid.after(el('button', {
+                    type: 'button', class: 'btn btn-line sm more-btn',
+                    onclick: () => { expanded[key] = !expanded[key]; rerender[key](); if (!expanded[key]) grid.closest('.card').scrollIntoView({ block: 'start' }); },
+                }, expanded[key] ? 'Ver menos' : `Ver todos (${nodes.length})`));
+            }
+        };
+        const rerender = {};
+        const renderConceptSection = (key, items, cats, gridId, filtersId, countId, applyLabel) => {
+            const filters = $(filtersId);
+            filters.textContent = '';
+            [{ id: 'all', name: 'Todos' }, ...cats].forEach((c) => filters.append(el('button', {
+                type: 'button', class: 'chip', 'aria-pressed': String(filterState[key] === c.id),
+                onclick: () => { filterState[key] = c.id; expanded[key] = false; renderConceptSection(key, items, cats, gridId, filtersId, countId, applyLabel); },
+            }, c.name)));
+            const grid = $(gridId);
+            grid.textContent = '';
+            const list = items.filter((i) => filterState[key] === 'all' || i.cat === filterState[key]);
+            rerender[key] = () => renderConceptSection(key, items, cats, gridId, filtersId, countId, applyLabel);
+            fillLimited(grid, key, list.map((i) => conceptCard(i, cats, applyLabel)));
+            $(countId).textContent = `${list.length} de ${items.length}`;
+        };
+        const renderConcepts = () => {
+            const philo = $('#philo-grid');
+            rerender.philo = () => { philo.textContent = ''; fillLimited(philo, 'philo', (INS.philosophies || []).map((f) => conceptCard(f, null, 'En tu día'))); };
+            rerender.philo();
+            if (INS.business) renderConceptSection('biz', INS.business, INS.businessCats, '#biz-grid', '#biz-filters', '#biz-count', 'Cómo aplicarlo');
+            if (INS.psych) renderConceptSection('psych', INS.psych, INS.psychCats, '#psych-grid', '#psych-filters', '#psych-count', 'En la práctica');
         };
 
         /* ── Biblioteca ── */
@@ -1047,6 +1107,7 @@
 
         /* ── Frases ── */
         let quoteFilter = 'all';
+        let quoteQuery = '';
         const renderQuotes = () => {
             const filters = $('#quote-filters');
             filters.textContent = '';
@@ -1056,9 +1117,15 @@
             }, c.name)));
             const box = $('#quotes');
             box.textContent = '';
-            const list = INS.quotes.filter((q) => quoteFilter === 'all' || (quoteFilter === 'fav' ? isFav(q.id) : q.cat === quoteFilter));
+            const staleMore = box.nextElementSibling;
+            if (staleMore && staleMore.classList.contains('more-btn')) staleMore.remove();
+            const qq = normalize(quoteQuery.trim());
+            const list = INS.quotes.filter((q) => (quoteFilter === 'all' || (quoteFilter === 'fav' ? isFav(q.id) : q.cat === quoteFilter))
+                && (!qq || normalize(`${q.text} ${q.author} ${q.source}`).includes(qq)));
             $('#quotes-count').textContent = `${list.length} frases`;
-            if (!list.length) { box.append(el('p', { class: 'empty', text: 'Aún no guardaste frases. Toca ♡ en las que te gusten.' })); return; }
+            if (!list.length) { box.append(el('p', { class: 'empty', text: quoteFilter === 'fav' && !qq ? 'Aún no guardaste frases. Toca ♡ en las que te gusten.' : 'Ninguna frase coincide con la búsqueda.' })); return; }
+            rerender.quotes = renderQuotes;
+            const quoteNodes = [];
             list.forEach((q) => {
                 const fav = el('button', { type: 'button', class: 'fav', 'aria-pressed': String(isFav(q.id)), 'aria-label': `Guardar frase de ${q.author}`, text: isFav(q.id) ? '♥' : '♡' });
                 fav.addEventListener('click', () => {
@@ -1068,9 +1135,10 @@
                     if (quoteFilter === 'fav') renderQuotes();
                     if (INS.quotes[heroIndex].id === q.id) renderHeroQuote();
                 });
-                box.append(el('article', { class: 'quote' }, el('span', { class: 'tag', text: catName(INS.quoteCats, q.cat) }), el('p', { text: `“${q.text}”` }),
+                quoteNodes.push(el('article', { class: 'quote' }, el('span', { class: 'tag', text: catName(INS.quoteCats, q.cat) }), el('p', { text: `“${q.text}”` }),
                     el('footer', {}, el('small', {}, el('b', { text: q.author }), q.source), fav)));
             });
+            fillLimited(box, 'quotes', quoteNodes);
         };
 
         /* ── Tarjeta del día en el panel ── */
@@ -1092,11 +1160,13 @@
             $('#insp-date').textContent = fmt(now, { weekday: 'long', day: 'numeric', month: 'long' });
             renderToday();
             renderFeelings();
+            renderConcepts();
             renderBooks();
             renderGallery();
             renderQuotes();
             renderDaily();
 
+            $('#quote-search').addEventListener('input', debounce((e) => { quoteQuery = e.target.value; renderQuotes(); }, 150));
             $('#hero-next').addEventListener('click', () => { heroIndex = (heroIndex + 1) % INS.quotes.length; renderHeroQuote(); });
             $('#hero-fav').addEventListener('click', () => { toggleFav(INS.quotes[heroIndex].id); renderHeroQuote(); renderQuotes(); });
             $('#hero-copy').addEventListener('click', async () => {

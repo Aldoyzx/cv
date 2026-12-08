@@ -405,3 +405,21 @@ body.insp-on #view-inspiracion .view-head h1 { text-shadow: 0 4px 30px rgba(0, 0
 .bg-opts label { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
 .bg-opts select { padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--text); }
 .bg-opts input[type="range"] { accent-color: var(--accent); width: 140px; }
+
+/* ══════════ Conceptos: filosofías, negocios, psicología ══════════ */
+.concepts { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 14px; }
+.concept { display: flex; flex-direction: column; gap: 8px; padding: 18px; border-radius: 12px; background: var(--bg-2); border: 1px solid var(--line); transition: transform .35s var(--ease), border-color .2s; }
+.concept:hover { transform: translateY(-3px); border-color: var(--line-strong); }
+.concept h3 { font-size: 17px; line-height: 1.25; letter-spacing: -.01em; }
+.concept .origin { font-family: var(--mono); font-size: 11px; color: var(--dim); letter-spacing: .03em; }
+.concept p { font-size: 14px; line-height: 1.55; }
+.concept .apply { margin-top: auto; padding: 10px 12px; border-radius: 10px; border-left: 3px solid var(--accent-fg); background: var(--soft); font-size: 13.5px; }
+.concept .apply b { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-fg); margin-bottom: 2px; }
+.concept .tag { align-self: flex-start; }
+.today-concept h3 { font-size: 20px; line-height: 1.2; letter-spacing: -.02em; margin: 8px 0 6px; }
+.today-concept p { font-size: 14.5px; line-height: 1.55; }
+.today-concept .apply { margin-top: 12px; font-size: 13.5px; color: var(--muted); }
+.today-concept .apply b { color: var(--accent-fg); }
+.today-concept .origin { font-family: var(--mono); font-size: 11px; color: var(--dim); }
+#i-frases .search { margin-left: auto; }
+.more-btn { margin-top: 14px; }
