@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="theme-color" content="#0A0A0A">
+    <title>Intranet · Aldo DC</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23D4FF3F'/><text x='16' y='22' font-family='Arial' font-weight='900' font-size='14' text-anchor='middle' fill='%230A0A0A'>IN</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script>
+        try { var t = localStorage.getItem('adc_theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="intranet.css">
+</head>
+<body>
+
+<!-- ═════════ BLOQUEO ═════════ -->
+<main class="lock" id="lock">
+    <form class="lock-card" id="lock-form" autocomplete="off">
+        <div class="lock-mark" aria-hidden="true">IN</div>
+        <h1 id="lock-title">Intranet</h1>
+        <p id="lock-msg">Ingresa tu PIN para continuar.</p>
+        <label class="sr-only" for="lock-pin">PIN</label>
+        <input type="password" id="lock-pin" inputmode="numeric" autocomplete="off" minlength="4" maxlength="32" required placeholder="PIN">
+        <input type="password" id="lock-pin2" class="hidden" inputmode="numeric" autocomplete="off" minlength="4" maxlength="32" placeholder="Repite el PIN" aria-label="Repite el PIN">
+        <button type="submit" class="btn btn-accent" id="lock-btn">Entrar</button>
+        <p class="lock-error" id="lock-error" role="alert"></p>
+        <button type="button" class="link-btn" id="lock-reset">Olvidé mi PIN</button>
+        <a class="link-btn" href="../index.html">← Volver al portafolio</a>
+    </form>
+</main>
+
+<!-- ═════════ APLICACIÓN ═════════ -->
+<div class="app" id="app" hidden>
+    <aside class="side">
+        <div class="side-brand"><span class="lock-mark sm" aria-hidden="true">IN</span><div><b>Intranet</b><small class="mono">Aldo DC · privado</small></div></div>
+        <nav class="side-nav" aria-label="Secciones">
+            <button class="nav-btn active" data-view="panel" aria-current="page">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Panel</span></button>
+            <button class="nav-btn" data-view="calendario">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Calendario</span></button>
+            <button class="nav-btn" data-view="entrevista">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg><span>Entrevista</span></button>
+            <button class="nav-btn" data-view="practica">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg><span>Práctica</span></button>
+            <button class="nav-btn" data-view="notas">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h12l4 4v12H4z"/><path d="M8 12h8M8 16h5"/></svg><span>Notas</span></button>
+        </nav>
+        <div class="side-foot">
+            <button class="icon-btn" id="theme-btn" type="button" aria-label="Cambiar tema"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+            <button class="icon-btn" id="backup-btn" type="button" aria-label="Copia de seguridad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg></button>
+            <button class="icon-btn" id="lock-now" type="button" aria-label="Bloquear"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button>
+            <a class="icon-btn" href="../index.html" aria-label="Volver al portafolio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
+        </div>
+    </aside>
+
+    <main class="main">
+        <!-- PANEL -->
+        <section class="view active" id="view-panel" aria-labelledby="h-panel">
+            <header class="view-head">
+                <p class="mono eyebrow" id="today-label">—</p>
+                <h1 id="h-panel"><span id="greeting">Hola</span>, Aldo</h1>
+            </header>
+            <div class="grid-panel">
+                <article class="card card-next" id="next-event"></article>
+                <article class="card">
+                    <h2 class="card-title">Próximos 14 días</h2>
+                    <ul class="ev-list" id="upcoming"></ul>
+                </article>
+                <article class="card card-tip">
+                    <h2 class="card-title">Consejo del día</h2>
+                    <p id="tip"></p>
+                    <button class="link-btn" id="tip-next" type="button">Otro consejo →</button>
+                </article>
+                <article class="card">
+                    <h2 class="card-title">Preparación</h2>
+                    <div class="meters">
+                        <div><span class="mono">Preguntas dominadas</span><b id="m-mastered">0/0</b><div class="meter"><i id="m-mastered-bar"></i></div></div>
+                        <div><span class="mono">Checklist del día</span><b id="m-check">0/0</b><div class="meter"><i id="m-check-bar"></i></div></div>
+                    </div>
+                    <button class="btn btn-line" data-goto="practica" type="button">Practicar ahora</button>
+                </article>
+                <article class="card card-wide">
+                    <h2 class="card-title">Datos que debo recordar</h2>
+                    <div class="facts" id="facts"></div>
+                </article>
+            </div>
+        </section>
+
+        <!-- CALENDARIO -->
+        <section class="view" id="view-calendario" aria-labelledby="h-cal" hidden>
+            <header class="view-head row">
+                <div><p class="mono eyebrow">Agenda</p><h1 id="h-cal">Calendario</h1></div>
+                <div class="cal-nav">
+                    <button class="icon-btn" id="cal-prev" type="button" aria-label="Mes anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+                    <button class="btn btn-line sm" id="cal-today" type="button">Hoy</button>
+                    <button class="icon-btn" id="cal-next" type="button" aria-label="Mes siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+                </div>
+            </header>
+            <div class="cal-layout">
+                <div class="card cal-card">
+                    <h2 class="cal-month" id="cal-month" aria-live="polite">—</h2>
+                    <div class="cal-week" aria-hidden="true"><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span></div>
+                    <div class="cal-grid" id="cal-grid" role="grid" aria-labelledby="cal-month"></div>
+                    <div class="legend" id="legend"></div>
+                </div>
+                <div class="card day-card">
+                    <h2 class="card-title" id="day-title">—</h2>
+                    <ul class="ev-list" id="day-events"></ul>
+                    <form class="ev-form" id="ev-form" autocomplete="off">
+                        <h3 id="ev-form-title">Nuevo evento</h3>
+                        <input type="hidden" id="ev-id">
+                        <label>Título<input id="ev-title" maxlength="80" required placeholder="Ej. Entrevista en Ransa"></label>
+                        <div class="two">
+                            <label>Fecha<input type="date" id="ev-date" required></label>
+                            <label>Hora<input type="time" id="ev-time"></label>
+                        </div>
+                        <label>Tipo<select id="ev-type"></select></label>
+                        <label>Notas<textarea id="ev-notes" rows="3" maxlength="600" placeholder="Dirección, contacto, qué llevar…"></textarea></label>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-accent sm" id="ev-save">Guardar</button>
+                            <button type="button" class="btn btn-line sm" id="ev-cancel" hidden>Cancelar</button>
+                            <button type="button" class="btn btn-danger sm" id="ev-delete" hidden>Eliminar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ENTREVISTA -->
+        <section class="view" id="view-entrevista" aria-labelledby="h-int" hidden>
+            <header class="view-head">
+                <p class="mono eyebrow">Guía personal</p>
+                <h1 id="h-int">Entrevista</h1>
+                <nav class="subnav" aria-label="Partes de la guía">
+                    <a href="#g-pitch">Pitch</a><a href="#g-preguntas">Preguntas</a><a href="#g-ask">Para preguntar</a><a href="#g-glosario">Glosario</a><a href="#g-check">Checklist</a>
+                </nav>
+            </header>
+
+            <article class="card" id="g-pitch">
+                <div class="row"><h2 class="card-title">Preséntate</h2>
+                    <div class="seg" role="tablist" aria-label="Duración del pitch">
+                        <button role="tab" aria-selected="true" data-pitch="short">30 s</button>
+                        <button role="tab" aria-selected="false" data-pitch="long">60 s</button>
+                    </div>
+                </div>
+                <p class="pitch" id="pitch-text"></p>
+                <p class="mono muted" id="pitch-meta"></p>
+            </article>
+
+            <article class="card" id="g-preguntas">
+                <div class="row wrap">
+                    <h2 class="card-title">Preguntas frecuentes</h2>
+                    <label class="search"><span class="sr-only">Buscar pregunta</span><input id="q-search" type="search" placeholder="Buscar…" maxlength="40"></label>
+                </div>
+                <div class="chips" id="q-filters"></div>
+                <p class="mono muted small">Los textos entre <mark>[corchetes]</mark> son datos que debes completar con tu caso real. Escribe tu propia versión debajo de cada respuesta: se guarda en este navegador.</p>
+                <div class="qa" id="qa"></div>
+            </article>
+
+            <div class="grid-two">
+                <article class="card" id="g-ask">
+                    <h2 class="card-title">Preguntas para el entrevistador</h2>
+                    <ol class="numbered" id="ask-list"></ol>
+                </article>
+                <article class="card" id="g-check">
+                    <div class="row"><h2 class="card-title">Checklist del día</h2><button class="link-btn" id="check-reset" type="button">Reiniciar</button></div>
+                    <ul class="checklist" id="checklist"></ul>
+                </article>
+            </div>
+
+            <article class="card" id="g-glosario">
+                <h2 class="card-title">Glosario logístico</h2>
+                <dl class="glossary" id="glossary"></dl>
+            </article>
+        </section>
+
+        <!-- PRÁCTICA -->
+        <section class="view" id="view-practica" aria-labelledby="h-prac" hidden>
+            <header class="view-head row">
+                <div><p class="mono eyebrow">Simulador</p><h1 id="h-prac">Práctica</h1></div>
+                <label class="toggle"><input type="checkbox" id="p-pending"> Solo las que debo repasar</label>
+            </header>
+            <article class="card practice" id="practice">
+                <div class="p-top">
+                    <span class="mono" id="p-cat">—</span>
+                    <div class="timer" id="timer" aria-label="Tiempo restante">
+                        <svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19" class="t-track"/><circle cx="22" cy="22" r="19" class="t-ring" id="t-ring"/></svg>
+                        <b id="t-text">90</b>
+                    </div>
+                </div>
+                <h2 class="p-question" id="p-question">—</h2>
+                <p class="mono muted">Responde en voz alta antes de ver la sugerencia.</p>
+                <div class="p-answer" id="p-answer" hidden></div>
+                <div class="p-actions">
+                    <button class="btn btn-line" id="p-start" type="button">Iniciar 90 s</button>
+                    <button class="btn btn-line" id="p-show" type="button">Ver respuesta</button>
+                    <button class="btn btn-ok" id="p-ok" type="button">Lo domino</button>
+                    <button class="btn btn-warn" id="p-again" type="button">Repasar</button>
+                    <button class="btn btn-accent" id="p-next" type="button">Siguiente →</button>
+                </div>
+            </article>
+        </section>
+
+        <!-- NOTAS -->
+        <section class="view" id="view-notas" aria-labelledby="h-notes" hidden>
+            <header class="view-head row">
+                <div><p class="mono eyebrow">Libreta</p><h1 id="h-notes">Notas</h1></div>
+                <span class="mono muted" id="notes-status">Guardado</span>
+            </header>
+            <article class="card">
+                <label class="sr-only" for="notes">Notas</label>
+                <textarea id="notes" class="notes" maxlength="20000" placeholder="Apuntes de entrevistas, nombres de reclutadores, ideas para tu respuesta…"></textarea>
+                <p class="mono muted small"><span id="notes-count">0</span> caracteres · se guarda automáticamente en este navegador</p>
+            </article>
+        </section>
+    </main>
+</div>
+
+<!-- Copia de seguridad -->
+<dialog class="dlg" id="backup-dlg" aria-labelledby="backup-title">
+    <form method="dialog">
+        <h2 id="backup-title">Copia de seguridad</h2>
+        <p class="muted">Tus eventos, respuestas y notas viven solo en este navegador. Descarga una copia para no perderlos o para pasarlos a otro dispositivo.</p>
+        <div class="form-actions">
+            <button type="button" class="btn btn-accent sm" id="export-btn">Descargar copia</button>
+            <label class="btn btn-line sm file-btn">Importar copia<input type="file" id="import-file" accept="application/json,.json" hidden></label>
+            <button class="btn btn-line sm" value="close">Cerrar</button>
+        </div>
+    </form>
+</dialog>
+
+<div class="toast-zone" id="toasts" role="status" aria-live="polite"></div>
+
+<script src="data.js" defer></script>
+<script src="intranet.js" defer></script>
+</body>
+</html>

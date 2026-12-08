@@ -153,3 +153,12 @@ html:not(.js) .js-only { display: none !important; }
 /* Ajustes del tema claro para piezas con color fijo */
 :root[data-theme="light"] .sc-tab.is-active { background: #EEF6D2; border-color: rgba(74, 107, 0, .45); }
 :root[data-theme="light"] .sc-tab { background: var(--surface); }
+
+/* ══════════ MAQUINARIA · mini tarjetas ══════════ */
+.machines { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 4px; }
+.machine { position: relative; display: flex; flex-direction: column; gap: 8px; min-height: 92px; padding: 12px; border-radius: 12px; background: rgba(10, 10, 10, .06); border: 1px solid rgba(10, 10, 10, .14); color: var(--accent-ink); transition: background-color .25s, color .25s, transform .35s var(--ease), border-color .25s; }
+.machine svg { width: 28px; height: 28px; }
+.machine .m-name { font-size: 13.5px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; }
+.machine .m-code { position: absolute; top: 10px; right: 10px; font-family: var(--mono); font-size: 9.5px; letter-spacing: .06em; opacity: .55; }
+.machine:hover { background: var(--accent-ink); color: var(--accent); border-color: var(--accent-ink); transform: translateY(-3px); }
+@media (max-width: 380px) { .machine { min-height: 84px; padding: 10px; } .machine .m-name { font-size: 12.5px; } }
