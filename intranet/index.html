@@ -46,6 +46,8 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg><span>Entrevista</span></button>
             <button class="nav-btn" data-view="practica">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg><span>Práctica</span></button>
+            <button class="nav-btn" data-view="inspiracion">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>Inspiración</span></button>
             <button class="nav-btn" data-view="notas">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h12l4 4v12H4z"/><path d="M8 12h8M8 16h5"/></svg><span>Notas</span></button>
         </nav>
@@ -83,6 +85,7 @@
                     </div>
                     <button class="btn btn-line" data-goto="practica" type="button">Practicar ahora</button>
                 </article>
+                <article class="card card-wide daily" id="daily-card"></article>
                 <article class="card card-wide">
                     <h2 class="card-title">Datos que debo recordar</h2>
                     <div class="facts" id="facts"></div>
@@ -205,6 +208,62 @@
             </article>
         </section>
 
+        <!-- INSPIRACIÓN -->
+        <section class="view" id="view-inspiracion" aria-labelledby="h-insp" hidden>
+            <header class="view-head">
+                <p class="mono eyebrow" id="insp-date">Hoy</p>
+                <h1 id="h-insp">Inspiración</h1>
+                <nav class="subnav" aria-label="Partes de inspiración">
+                    <a href="#i-hoy">Hoy</a><a href="#i-sientes">¿Cómo te sientes?</a><a href="#i-libros">Biblioteca</a><a href="#i-arte">Galería</a><a href="#i-frases">Frases</a>
+                </nav>
+            </header>
+
+            <article class="card insp-hero" id="i-hoy">
+                <figure class="art-frame" id="hero-art"></figure>
+                <div class="insp-quote">
+                    <span class="mono eyebrow">Frase del día</span>
+                    <blockquote id="hero-quote"></blockquote>
+                    <p class="q-author" id="hero-author"></p>
+                    <div class="form-actions">
+                        <button class="btn btn-line sm" id="hero-fav" type="button" aria-pressed="false">♡ Guardar</button>
+                        <button class="btn btn-line sm" id="hero-copy" type="button">Copiar</button>
+                        <button class="btn btn-accent sm" id="hero-next" type="button">Otra frase</button>
+                    </div>
+                </div>
+            </article>
+
+            <div class="grid-three">
+                <article class="card word-card" id="word-card"></article>
+                <article class="card" id="fact-card"></article>
+                <article class="card stoic-card" id="stoic-card"></article>
+            </div>
+
+            <article class="card" id="i-sientes">
+                <h2 class="card-title">¿Cómo te sientes hoy?</h2>
+                <p class="muted small-p">Elige una situación y recibe una frase, una reflexión y algo concreto que hacer.</p>
+                <div class="chips" id="feel-chips"></div>
+                <div class="feel-out" id="feel-out" aria-live="polite"></div>
+            </article>
+
+            <article class="card" id="i-libros">
+                <div class="row wrap"><h2 class="card-title">Biblioteca</h2><span class="mono muted" id="books-progress"></span></div>
+                <div class="chips" id="book-filters"></div>
+                <div class="books" id="books"></div>
+            </article>
+
+            <article class="card" id="i-arte">
+                <h2 class="card-title">Galería · arte que enseña</h2>
+                <p class="muted small-p">Obras de dominio público. Toca una para verla en grande.</p>
+                <div class="gallery" id="gallery"></div>
+            </article>
+
+            <article class="card" id="i-frases">
+                <div class="row wrap"><h2 class="card-title">Todas las frases</h2><span class="mono muted" id="quotes-count"></span></div>
+                <div class="chips" id="quote-filters"></div>
+                <div class="quotes" id="quotes"></div>
+            </article>
+        </section>
+
         <!-- NOTAS -->
         <section class="view" id="view-notas" aria-labelledby="h-notes" hidden>
             <header class="view-head row">
@@ -233,9 +292,22 @@
     </form>
 </dialog>
 
+<!-- Visor de obras -->
+<dialog class="dlg art-dlg" id="art-dlg" aria-labelledby="art-dlg-title">
+    <form method="dialog">
+        <figure class="art-frame big" id="art-dlg-img"></figure>
+        <h2 id="art-dlg-title"></h2>
+        <p class="mono muted" id="art-dlg-meta"></p>
+        <p id="art-dlg-lesson"></p>
+        <p class="muted" id="art-dlg-curio"></p>
+        <div class="form-actions"><button class="btn btn-line sm" value="close">Cerrar</button></div>
+    </form>
+</dialog>
+
 <div class="toast-zone" id="toasts" role="status" aria-live="polite"></div>
 
 <script src="data.js" defer></script>
+<script src="inspiracion.js" defer></script>
 <script src="intranet.js" defer></script>
 </body>
 </html>

@@ -39,7 +39,7 @@
     /* ══════════ ALMACENAMIENTO ══════════ */
     const Store = (() => {
         const KEY = 'adc_intranet_v1';
-        const empty = () => ({ events: [], answers: {}, status: {}, checklist: {}, notes: '' });
+        const empty = () => ({ events: [], answers: {}, status: {}, checklist: {}, notes: '', favorites: {}, books: {} });
         let state = empty();
         try {
             const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
@@ -169,7 +169,7 @@
     const sortedEvents = () => [...Store.get().events].sort((a, b) => eventDate(a) - eventDate(b));
 
     /* ══════════ NAVEGACIÓN ══════════ */
-    const VIEWS = ['panel', 'calendario', 'entrevista', 'practica', 'notas'];
+    const VIEWS = ['panel', 'calendario', 'entrevista', 'practica', 'inspiracion', 'notas'];
     const show = (view, push = true) => {
         if (!VIEWS.includes(view)) view = 'panel';
         $$('.view').forEach((v) => { const on = v.id === `view-${view}`; v.hidden = !on; v.classList.toggle('active', on); });
@@ -598,6 +598,221 @@
         return { init, stop };
     })();
 
+
+    /* ══════════ INSPIRACIÓN ══════════
+       Arte, frases, palabras, datos y libros. El contenido "del día" cambia a medianoche. */
+    const Inspiration = (() => {
+        const INS = window.INSPIRACION;
+        if (!INS) return { init: () => {}, renderDaily: () => {} };
+
+        const now = new Date();
+        const dayNumber = Math.floor((now.getTime() - now.getTimezoneOffset() * 60000) / 86400000);
+        const pick = (arr, salt = 0) => arr[(dayNumber + salt) % arr.length];
+        const quoteById = (id) => INS.quotes.find((q) => q.id === id);
+        const catName = (list, id) => (list.find((c) => c.id === id) || {}).name || '';
+
+        /* Obra de arte con respaldo: si la imagen no carga, queda un fondo con el título */
+        const artUrl = (file, width) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file)}?width=${width}`;
+        const artFrame = (art, { width = 900, caption = false, cls = '' } = {}) => {
+            const fig = el('figure', { class: `art-frame ${cls}`.trim(), style: `--tone:${art.tone}` });
+            const img = el('img', { alt: `${art.title}, ${art.artist}`, loading: 'lazy', decoding: 'async', referrerpolicy: 'no-referrer' });
+            img.addEventListener('load', () => img.classList.add('loaded'));
+            img.addEventListener('error', () => { const cap = fig.querySelector('figcaption'); if (cap) cap.remove(); img.remove(); });
+            img.src = artUrl(art.file, width);
+            fig.append(img, el('div', { class: 'art-fallback' }, el('b', { text: art.title }), el('small', { text: `${art.artist} · ${art.year}` })));
+            if (caption) fig.append(el('figcaption', {}, el('b', { text: art.title }), el('span', { text: `${art.artist} · ${art.year}` })));
+            return fig;
+        };
+        const fillFrame = (target, art, opts) => { const fresh = artFrame(art, opts); target.replaceWith(fresh); fresh.id = target.id; return fresh; };
+
+        const quoteAuthor = (q) => {
+            const frag = document.createDocumentFragment();
+            frag.append(el('b', { text: q.author }), ` — ${q.source}`);
+            return frag;
+        };
+        const isFav = (id) => !!Store.get().favorites[id];
+        const toggleFav = (id) => {
+            const favs = Store.get().favorites;
+            favs[id] ? delete favs[id] : (favs[id] = true);
+            Store.save();
+            return !!favs[id];
+        };
+
+        /* ── Hoy ── */
+        let heroIndex = INS.quotes.indexOf(pick(INS.quotes));
+        let factIndex = INS.facts.indexOf(pick(INS.facts, 3));
+        const renderHeroQuote = () => {
+            const q = INS.quotes[heroIndex];
+            $('#hero-quote').textContent = q.text;
+            const author = $('#hero-author');
+            author.textContent = '';
+            author.append(quoteAuthor(q));
+            const fav = isFav(q.id);
+            $('#hero-fav').setAttribute('aria-pressed', String(fav));
+            $('#hero-fav').textContent = fav ? '♥ Guardada' : '♡ Guardar';
+        };
+        const renderFact = () => {
+            const f = INS.facts[factIndex];
+            const card = $('#fact-card');
+            card.textContent = '';
+            card.append(el('h2', { class: 'card-title', text: 'Dato curioso' }), el('span', { class: 'tag', text: f.cat }),
+                el('p', { class: 'fact-text', text: f.text }),
+                el('button', { class: 'link-btn', type: 'button', text: 'Otro dato →', onclick: () => { factIndex = (factIndex + 1) % INS.facts.length; renderFact(); } }));
+        };
+        const renderToday = () => {
+            const art = pick(INS.art, 5);
+            const heroFrame = fillFrame($('#hero-art'), art, { width: 1100, caption: true });
+            heroFrame.title = art.lesson;
+            renderHeroQuote();
+
+            const w = pick(INS.words, 1);
+            $('#word-card').append(el('h2', { class: 'card-title', text: 'Palabra del día' }), el('div', { class: 'w', text: w.word }),
+                el('span', { class: 't', text: w.type }), el('p', { class: 'd', text: w.def }), el('p', { class: 'e', text: `“${w.example}”` }));
+
+            renderFact();
+
+            const ex = pick(INS.exercises, 2);
+            $('#stoic-card').append(el('h2', { class: 'card-title', text: 'Ejercicio estoico' }), el('h3', { text: ex.name }),
+                el('span', { class: 'mono', text: ex.origin }), el('p', { text: ex.how }));
+        };
+
+        /* ── ¿Cómo te sientes? ── */
+        const renderFeelings = () => {
+            const chips = $('#feel-chips');
+            const out = $('#feel-out');
+            INS.situations.forEach((s) => {
+                chips.append(el('button', {
+                    type: 'button', class: 'chip', 'aria-pressed': 'false',
+                    onclick: (e) => {
+                        $$('.chip', chips).forEach((c) => c.setAttribute('aria-pressed', String(c === e.currentTarget)));
+                        const q = quoteById(s.quote);
+                        out.textContent = '';
+                        out.append(
+                            el('div', { class: 'feel-q' }, el('blockquote', { text: `“${q.text}”` }), el('p', { class: 'q-author' }, quoteAuthor(q))),
+                            el('div', { class: 'feel-r' }, el('p', { text: s.reflection }), el('div', { class: 'do' }, el('b', { text: 'Hazlo ahora' }), s.action)));
+                    },
+                }, s.label));
+            });
+        };
+
+        /* ── Biblioteca ── */
+        let bookFilter = 'all';
+        const STATUS = [['want', 'Por leer'], ['reading', 'Leyendo'], ['done', 'Leído']];
+        const spineColor = (text) => {
+            let h = 0;
+            for (const ch of text) h = (h * 31 + ch.charCodeAt(0)) % 360;
+            return `hsl(${h} 55% 55%)`;
+        };
+        const renderBooks = () => {
+            const st = Store.get().books;
+            const filters = $('#book-filters');
+            filters.textContent = '';
+            [{ id: 'all', name: 'Todos' }, ...INS.bookCats].forEach((c) => filters.append(el('button', {
+                type: 'button', class: 'chip', 'aria-pressed': String(bookFilter === c.id),
+                onclick: () => { bookFilter = c.id; renderBooks(); },
+            }, c.name)));
+
+            const grid = $('#books');
+            grid.textContent = '';
+            INS.books.filter((b) => bookFilter === 'all' || b.cat === bookFilter).forEach((b) => {
+                const seg = el('div', { class: 'seg', role: 'group', 'aria-label': `Estado de ${b.title}` });
+                STATUS.forEach(([value, label]) => seg.append(el('button', {
+                    type: 'button', 'aria-selected': String(st[b.id] === value),
+                    onclick: () => { const books = Store.get().books; books[b.id] === value ? delete books[b.id] : (books[b.id] = value); Store.save(); renderBooks(); },
+                }, label)));
+                grid.append(el('article', { class: 'book', style: `--spine:${spineColor(b.title)}` },
+                    el('span', { class: 'tag', text: catName(INS.bookCats, b.cat) }),
+                    el('h3', { text: b.title }), el('span', { class: 'by', text: `${b.author} · ${b.year}` }),
+                    el('p', { class: 'why', text: b.why }), el('p', { class: 'idea', text: `→ ${b.idea}` }), seg));
+            });
+            const done = INS.books.filter((b) => st[b.id] === 'done').length;
+            const reading = INS.books.filter((b) => st[b.id] === 'reading').length;
+            $('#books-progress').textContent = `${done} leídos · ${reading} leyendo · ${INS.books.length} en total`;
+        };
+
+        /* ── Galería ── */
+        const openArt = (art) => {
+            const dlg = $('#art-dlg');
+            fillFrame($('#art-dlg-img'), art, { width: 1400, cls: 'big' });
+            $('#art-dlg-title').textContent = art.title;
+            $('#art-dlg-meta').textContent = `${art.artist} · ${art.year}`;
+            $('#art-dlg-lesson').textContent = `Lección: ${art.lesson}`;
+            $('#art-dlg-curio').textContent = `Dato: ${art.curiosity}`;
+            dlg.showModal ? dlg.showModal() : dlg.setAttribute('open', '');
+        };
+        const renderGallery = () => {
+            const grid = $('#gallery');
+            INS.art.forEach((art) => grid.append(el('button', { type: 'button', 'aria-label': `Ver ${art.title} de ${art.artist}`, onclick: () => openArt(art) },
+                artFrame(art, { width: 500, caption: true }))));
+        };
+
+        /* ── Frases ── */
+        let quoteFilter = 'all';
+        const renderQuotes = () => {
+            const filters = $('#quote-filters');
+            filters.textContent = '';
+            [{ id: 'all', name: 'Todas' }, ...INS.quoteCats, { id: 'fav', name: '♥ Guardadas' }].forEach((c) => filters.append(el('button', {
+                type: 'button', class: 'chip', 'aria-pressed': String(quoteFilter === c.id),
+                onclick: () => { quoteFilter = c.id; renderQuotes(); },
+            }, c.name)));
+            const box = $('#quotes');
+            box.textContent = '';
+            const list = INS.quotes.filter((q) => quoteFilter === 'all' || (quoteFilter === 'fav' ? isFav(q.id) : q.cat === quoteFilter));
+            $('#quotes-count').textContent = `${list.length} frases`;
+            if (!list.length) { box.append(el('p', { class: 'empty', text: 'Aún no guardaste frases. Toca ♡ en las que te gusten.' })); return; }
+            list.forEach((q) => {
+                const fav = el('button', { type: 'button', class: 'fav', 'aria-pressed': String(isFav(q.id)), 'aria-label': `Guardar frase de ${q.author}`, text: isFav(q.id) ? '♥' : '♡' });
+                fav.addEventListener('click', () => {
+                    const on = toggleFav(q.id);
+                    fav.setAttribute('aria-pressed', String(on));
+                    fav.textContent = on ? '♥' : '♡';
+                    if (quoteFilter === 'fav') renderQuotes();
+                    if (INS.quotes[heroIndex].id === q.id) renderHeroQuote();
+                });
+                box.append(el('article', { class: 'quote' }, el('span', { class: 'tag', text: catName(INS.quoteCats, q.cat) }), el('p', { text: `“${q.text}”` }),
+                    el('footer', {}, el('small', {}, el('b', { text: q.author }), q.source), fav)));
+            });
+        };
+
+        /* ── Tarjeta del día en el panel ── */
+        const renderDaily = () => {
+            const card = $('#daily-card');
+            if (!card) return;
+            const art = pick(INS.art, 5);
+            const q = pick(INS.quotes);
+            const w = pick(INS.words, 1);
+            card.textContent = '';
+            card.append(artFrame(art, { width: 500 }),
+                el('div', {}, el('span', { class: 'mono eyebrow', text: 'Inspiración del día' }), el('blockquote', { text: `“${q.text}”` }),
+                    el('p', { class: 'q-author' }, quoteAuthor(q)),
+                    el('button', { class: 'link-btn', type: 'button', text: 'Ver arte, libros y más →', onclick: () => show('inspiracion') })),
+                el('div', { class: 'mini-word' }, el('span', { class: 'mono muted', text: 'Palabra del día' }), el('b', { text: w.word }), el('p', { text: w.def })));
+        };
+
+        const init = () => {
+            $('#insp-date').textContent = fmt(now, { weekday: 'long', day: 'numeric', month: 'long' });
+            renderToday();
+            renderFeelings();
+            renderBooks();
+            renderGallery();
+            renderQuotes();
+            renderDaily();
+
+            $('#hero-next').addEventListener('click', () => { heroIndex = (heroIndex + 1) % INS.quotes.length; renderHeroQuote(); });
+            $('#hero-fav').addEventListener('click', () => { toggleFav(INS.quotes[heroIndex].id); renderHeroQuote(); renderQuotes(); });
+            $('#hero-copy').addEventListener('click', async () => {
+                const q = INS.quotes[heroIndex];
+                try { await navigator.clipboard.writeText(`“${q.text}” — ${q.author}`); toast('Frase copiada'); } catch (e) { toast('No se pudo copiar'); }
+            });
+            $$('#view-inspiracion .subnav a').forEach((a) => a.addEventListener('click', (e) => {
+                e.preventDefault();
+                const target = document.getElementById(a.getAttribute('href').slice(1));
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }));
+        };
+        return { init, renderDaily };
+    })();
+
     /* ══════════ NOTAS ══════════ */
     const Notes = (() => {
         const init = () => {
@@ -630,7 +845,11 @@
             Object.entries(obj(raw.status)).forEach(([k, v]) => { if (v === 'ok' || v === 'again') status[k.slice(0, 10)] = v; });
             const checklist = {};
             Object.entries(obj(raw.checklist)).forEach(([k, v]) => { checklist[k] = v === true; });
-            return { events, answers, status, checklist, notes: str(raw.notes, 20000) };
+            const favorites = {};
+            Object.entries(obj(raw.favorites)).forEach(([k, v]) => { if (v === true) favorites[k.slice(0, 10)] = true; });
+            const books = {};
+            Object.entries(obj(raw.books)).forEach(([k, v]) => { if (['want', 'reading', 'done'].includes(v)) books[k.slice(0, 10)] = v; });
+            return { events, answers, status, checklist, notes: str(raw.notes, 20000), favorites, books };
         };
 
         const init = () => {
@@ -674,6 +893,7 @@
             Calendar.init();
             Interview.init();
             Practice.init();
+            Inspiration.init();
             Notes.init();
             Backup.init();
 
