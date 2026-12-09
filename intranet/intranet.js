@@ -39,7 +39,7 @@
     /* ══════════ ALMACENAMIENTO ══════════ */
     const Store = (() => {
         const KEY = 'adc_intranet_v1';
-        const empty = () => ({ events: [], answers: {}, status: {}, checklist: {}, notes: '', favorites: {}, books: {}, bg: { interval: 30, dim: 45, original: true } });
+        const empty = () => ({ events: [], answers: {}, status: {}, checklist: {}, notes: '', favorites: {}, books: {}, bg: { interval: 30, dim: 45, original: true, scene: 'storm', palette: 'suave' } });
         let state = empty();
         try {
             const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
@@ -179,6 +179,7 @@
             on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
         });
         document.body.classList.toggle('insp-on', view === 'inspiracion');
+        if (view !== 'inspiracion' && typeof Contemplate !== 'undefined') Contemplate.hide();
         Backgrounds.setActive(view === 'inspiracion');
         if (push) history.replaceState(null, '', `#${view}`);
         window.scrollTo(0, 0);
@@ -610,7 +611,7 @@
         const mobileQuery = window.matchMedia('(max-width: 760px), (orientation: portrait) and (max-width: 1100px)');
         const MAX_FILES = 12;
         const MAX_BYTES = 200 * 1024 * 1024;
-        const settings = () => { const st = Store.get(); st.bg = { interval: 30, dim: 45, original: true, ...(st.bg || {}) }; return st.bg; };
+        const settings = () => { const st = Store.get(); st.bg = { interval: 30, dim: 45, original: true, scene: 'storm', palette: 'suave', ...(st.bg || {}) }; return st.bg; };
         const device = () => (mobileQuery.matches ? 'mobile' : 'pc');
 
         /* ── IndexedDB mínimo con promesas ── */
@@ -653,7 +654,7 @@
         const forget = (id) => { if (urls.has(id)) { URL.revokeObjectURL(urls.get(id)); urls.delete(id); } };
 
         /* ── Escena original: montañas, estrellas, nieve y una linterna que asciende ── */
-        const Scene = (() => {
+        const NightScene = (() => {
             const canvas = $('#insp-canvas');
             const ctx = canvas.getContext('2d');
             let w = 0, h = 0, dpr = 1, raf = 0, running = false, t0 = 0;
@@ -779,6 +780,20 @@
             return { start, stop, resize, el: canvas };
         })();
 
+        const StormScene = window.createStormScene
+            ? window.createStormScene($('#insp-canvas'), { isMobile: () => device() === 'mobile', reduceMotion: reduce })
+            : null;
+        // Fachada: delega en la escena elegida y garantiza que solo una se anime
+        const Scene = {
+            el: NightScene.el,
+            current: () => (settings().scene === 'storm' && StormScene ? StormScene : NightScene),
+            start() { (this.current() === StormScene ? NightScene : StormScene || NightScene).stop(); this.current().start(); },
+            stop() { NightScene.stop(); if (StormScene) StormScene.stop(); },
+            resize() { this.current().resize(); },
+            markers: () => (settings().scene === 'storm' && StormScene ? StormScene.markers() : null),
+            gust: () => (StormScene ? StormScene.gust() : 0.5),
+        };
+
         /* ── Capas de archivos con transición cruzada ── */
         const clearLayer = (layer) => { layer.querySelectorAll('video').forEach((v) => { v.pause(); v.removeAttribute('src'); v.load(); }); layer.textContent = ''; };
         const showItem = (rec) => {
@@ -885,6 +900,19 @@
             $('#bg-interval').addEventListener('change', (e) => { settings().interval = Number(e.target.value); Store.save(); refresh(); });
             $('#bg-dimmer').addEventListener('input', (e) => { settings().dim = Number(e.target.value); applyDim(); Store.saveSoon(); });
             $('#bg-original').addEventListener('change', (e) => { settings().original = e.target.checked; Store.save(); refresh(); });
+            const syncPickers = () => {
+                $$('#scene-pick [data-scene]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scene === settings().scene)));
+                $$('#pal-pick [data-pal]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.pal === settings().palette)));
+                document.body.dataset.pal = settings().palette;
+            };
+            $$('#scene-pick [data-scene]').forEach((b) => b.addEventListener('click', () => {
+                const set = settings();
+                set.scene = b.dataset.scene;
+                if (!set.original) { set.original = true; $('#bg-original').checked = true; }
+                Store.save(); syncPickers(); Scene.stop(); refresh();
+            }));
+            $$('#pal-pick [data-pal]').forEach((b) => b.addEventListener('click', () => { settings().palette = b.dataset.pal; Store.save(); syncPickers(); }));
+            syncPickers();
             $$('[data-dev]').forEach((b) => b.addEventListener('click', () => { editDevice = b.dataset.dev; renderThumbs(); }));
             $('#bg-file').addEventListener('change', (e) => { const list = [...(e.target.files || [])]; e.target.value = ''; if (list.length) addFiles(list); });
             mobileQuery.addEventListener('change', () => { Scene.resize(); refresh(); });
@@ -895,7 +923,102 @@
             renderThumbs();
             refresh();
         };
-        return { init, setActive };
+        const usingFiles = () => playlist.length > 0 && !settings().original;
+        return { init, setActive, scene: Scene, usingFiles };
+    })();
+
+    /* ══════════ MODO CONTEMPLAR ══════════
+       Oculta la interfaz y muestra el fondo completo, con los peligros de la montaña señalados. */
+    const Contemplate = (() => {
+        const box = $('#contemplate');
+        const DANGERS = {
+            cumbre: { side: 'left', title: 'Cumbre', text: 'Viento máximo, frío extremo y menos oxígeno. Muchos accidentes ocurren en el descenso, con el cansancio acumulado.' },
+            cornisa: { side: 'right', title: 'Cornisa', text: 'Nieve acumulada por el viento que sobresale del filo, sin roca debajo. Puede romperse con el peso de una persona.' },
+            arista: { side: 'right', title: 'Arista', text: 'Filo estrecho con caída a ambos lados. Las ráfagas laterales hacen perder el equilibrio.' },
+            avalancha: { side: 'left', title: 'Zona de avalanchas', text: 'Ladera empinada cargada de nieve nueva. Viento y pendiente pronunciada elevan mucho el riesgo.' },
+            grieta: { side: 'right', title: 'Grietas del glaciar', text: 'Fisuras profundas, a veces tapadas por puentes de nieve frágiles. Se cruzan encordados.' },
+        };
+        let open = false, showMarkers = true, statTimer = 0, lastFocus = null;
+
+        const renderMarkers = () => {
+            const wrap = $('#ct-markers');
+            wrap.textContent = '';
+            const pts = Backgrounds.usingFiles() ? null : Backgrounds.scene.markers();
+            wrap.hidden = !pts || !showMarkers;
+            $('#ct-toggle').hidden = !pts;
+            if (!pts) return;
+            const vw = window.innerWidth;
+            Object.entries(DANGERS).forEach(([key, d], i) => {
+                const pt = pts[key];
+                if (!pt) return;
+                // Lado preferido; si no cabe junto al borde, se invierte
+                let right = d.side === 'right';
+                if (right && pt.x > vw - 260) right = false;
+                if (!right && pt.x < 260) right = true;
+                const mk = el('button', { type: 'button', class: `ct-mark ${right ? 'to-right' : 'to-left'}`, style: `left:${pt.x}px;top:${pt.y}px;--d:${i * 0.12}s`, 'aria-label': `${d.title}: ${d.text}` },
+                    el('span', { class: 'ct-dot' }),
+                    el('span', { class: 'ct-card' }, el('b', { text: d.title }), el('small', { text: d.text })));
+                wrap.append(mk);
+            });
+        };
+
+        const renderStats = () => {
+            const stats = $('#ct-stats');
+            stats.textContent = '';
+            if (Backgrounds.usingFiles()) return;
+            const storm = Store.get().bg && Store.get().bg.scene === 'storm';
+            const gust = Backgrounds.scene.gust();
+            const rows = storm
+                ? [['Altitud', '6 812 m'], ['Temperatura', '−27 °C'], ['Viento', `${Math.round(60 + gust * 45)} km/h`], ['Riesgo de avalanchas', 'Alto · 4/5']]
+                : [['Altitud', '5 940 m'], ['Temperatura', '−14 °C'], ['Viento', '18 km/h'], ['Cielo', 'Despejado']];
+            rows.forEach(([k, v], i) => stats.append(el('div', { class: `ct-stat${i === 3 && storm ? ' danger' : ''}` }, el('span', { text: k }), el('b', { text: v }))));
+        };
+
+        const show = () => {
+            if (open) return;
+            open = true;
+            lastFocus = document.activeElement;
+            const files = Backgrounds.usingFiles();
+            const storm = Store.get().bg && Store.get().bg.scene === 'storm';
+            $('#ct-title').textContent = files ? 'Tu espacio' : storm ? 'Tormenta en la cumbre' : 'Noche serena';
+            $('#ct-tag').textContent = files ? 'Tu fondo' : 'Escena original · datos ficticios';
+            const ins = window.INSPIRACION;
+            if (ins) {
+                const q = ins.quotes[Math.floor(Date.now() / 86400000) % ins.quotes.length];
+                $('#ct-quote').textContent = `“${q.text}” — ${q.author}`;
+            }
+            document.body.classList.add('contemplating');
+            box.hidden = false;
+            requestAnimationFrame(() => { box.classList.add('open'); renderMarkers(); });
+            renderStats();
+            clearInterval(statTimer);
+            statTimer = setInterval(renderStats, 2000);
+            $('#ct-exit').focus({ preventScroll: true });
+        };
+        const hide = () => {
+            if (!open) return;
+            open = false;
+            clearInterval(statTimer);
+            box.classList.remove('open');
+            document.body.classList.remove('contemplating');
+            setTimeout(() => { box.hidden = true; }, 350);
+            if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+        };
+
+        const init = () => {
+            $('#contemplate-open').addEventListener('click', show);
+            $('#ct-exit').addEventListener('click', hide);
+            $('#ct-toggle').addEventListener('click', (e) => {
+                showMarkers = !showMarkers;
+                e.currentTarget.setAttribute('aria-pressed', String(showMarkers));
+                e.currentTarget.textContent = showMarkers ? 'Ocultar peligros' : 'Mostrar peligros';
+                renderMarkers();
+            });
+            document.addEventListener('keydown', (e) => { if (open && e.key === 'Escape') hide(); });
+            let rz;
+            window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (open) renderMarkers(); }, 260); });
+        };
+        return { init, hide, isOpen: () => open };
     })();
 
     /* ══════════ INSPIRACIÓN ══════════
@@ -1219,7 +1342,7 @@
             const books = {};
             Object.entries(obj(raw.books)).forEach(([k, v]) => { if (['want', 'reading', 'done'].includes(v)) books[k.slice(0, 10)] = v; });
             const bgRaw = obj(raw.bg);
-            const bg = { interval: [0, 15, 30, 60, 300].includes(bgRaw.interval) ? bgRaw.interval : 30, dim: Number.isFinite(bgRaw.dim) ? Math.min(85, Math.max(0, bgRaw.dim)) : 45, original: bgRaw.original !== false };
+            const bg = { interval: [0, 15, 30, 60, 300].includes(bgRaw.interval) ? bgRaw.interval : 30, dim: Number.isFinite(bgRaw.dim) ? Math.min(85, Math.max(0, bgRaw.dim)) : 45, original: bgRaw.original !== false, scene: bgRaw.scene === 'night' ? 'night' : 'storm', palette: ['suave', 'lavanda', 'menta', 'noche'].includes(bgRaw.palette) ? bgRaw.palette : 'suave' };
             return { events, answers, status, checklist, notes: str(raw.notes, 20000), favorites, books, bg };
         };
 
@@ -1266,6 +1389,7 @@
             Practice.init();
             Inspiration.init();
             Backgrounds.init();
+            Contemplate.init();
             Notes.init();
             Backup.init();
 

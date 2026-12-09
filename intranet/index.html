@@ -219,8 +219,12 @@
         <!-- INSPIRACIÓN -->
         <section class="view" id="view-inspiracion" aria-labelledby="h-insp" hidden>
             <header class="view-head">
-                <p class="mono eyebrow" id="insp-date">Hoy</p>
-                <h1 id="h-insp">Inspiración</h1>
+                <div class="row wrap insp-head">
+                    <div><p class="mono eyebrow" id="insp-date">Hoy</p>
+                    <h1 id="h-insp">Inspiración</h1></div>
+                    <button class="btn btn-accent contemplate-btn" id="contemplate-open" type="button" aria-haspopup="dialog">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Contemplar fondo</button>
+                </div>
                 <nav class="subnav" aria-label="Partes de inspiración">
                     <a href="#i-hoy">Hoy</a><a href="#i-sientes">¿Cómo te sientes?</a><a href="#i-filo">Filosofías</a><a href="#i-negocios">Negocios</a><a href="#i-psico">Psicología</a><a href="#i-libros">Biblioteca</a><a href="#i-arte">Galería</a><a href="#i-frases">Frases</a>
                 </nav>
@@ -240,6 +244,23 @@
                         </div>
                         <label class="btn btn-accent sm file-btn">+ Agregar archivos<input type="file" id="bg-file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm" multiple hidden></label>
                     </div>
+                    <div class="bg-row">
+                        <span class="mono muted">Escena original</span>
+                        <div class="scene-pick" id="scene-pick">
+                            <button type="button" data-scene="storm" aria-pressed="true"><i class="sw sw-storm"></i>Tormenta en la cumbre</button>
+                            <button type="button" data-scene="night" aria-pressed="false"><i class="sw sw-night"></i>Noche serena</button>
+                        </div>
+                    </div>
+                    <div class="bg-row">
+                        <span class="mono muted">Colores</span>
+                        <div class="pal-pick" id="pal-pick" role="radiogroup" aria-label="Paleta de colores">
+                            <button type="button" role="radio" data-pal="suave" aria-label="Azul niebla"><i style="--a:#dbe6fb;--b:#6d8ff0"></i>Azul niebla</button>
+                            <button type="button" role="radio" data-pal="lavanda" aria-label="Lavanda"><i style="--a:#ebe4fb;--b:#9a7cf0"></i>Lavanda</button>
+                            <button type="button" role="radio" data-pal="menta" aria-label="Menta"><i style="--a:#dff3ec;--b:#3fb59a"></i>Menta</button>
+                            <button type="button" role="radio" data-pal="noche" aria-label="Noche"><i style="--a:#141414;--b:#D4FF3F"></i>Noche</button>
+                        </div>
+                    </div>
+                    <span class="mono muted">Tus archivos</span>
                     <div class="bg-thumbs" id="bg-thumbs"></div>
                     <div class="bg-opts">
                         <label>Cambiar cada
@@ -350,6 +371,25 @@
     </form>
 </dialog>
 
+<!-- Modo contemplar: el fondo a pantalla completa -->
+<div class="contemplate" id="contemplate" hidden role="dialog" aria-modal="true" aria-labelledby="ct-title">
+    <div class="ct-top">
+        <span class="mono ct-tag" id="ct-tag">Escena original · datos ficticios</span>
+        <div class="ct-actions">
+            <button type="button" class="ct-btn" id="ct-toggle" aria-pressed="true">Ocultar peligros</button>
+            <button type="button" class="ct-btn" id="ct-exit">Salir <kbd>Esc</kbd></button>
+        </div>
+    </div>
+    <div class="ct-markers" id="ct-markers"></div>
+    <div class="ct-bottom">
+        <div class="ct-title">
+            <h2 id="ct-title">Tormenta en la cumbre</h2>
+            <p id="ct-quote"></p>
+        </div>
+        <div class="ct-stats" id="ct-stats"></div>
+    </div>
+</div>
+
 <!-- Visor de obras -->
 <dialog class="dlg art-dlg" id="art-dlg" aria-labelledby="art-dlg-title">
     <form method="dialog">
@@ -366,6 +406,7 @@
 
 <script src="data.js" defer></script>
 <script src="inspiracion.js" defer></script>
+<script src="escena-tormenta.js" defer></script>
 <script src="intranet.js" defer></script>
 </body>
 </html>
