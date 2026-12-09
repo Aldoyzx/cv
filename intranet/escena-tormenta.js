@@ -3,7 +3,7 @@
    Montaña nevada con viento, nubes, niebla, avalanchas periódicas y una cordada.
    Expone la posición de los peligros para el modo Contemplar.
 ══════════════════════════════════════════ */
-window.createStormScene = (canvas, { isMobile, reduceMotion }) => {
+window.createStormScene = (canvas, { isMobile, reduceMotion, getPeak }) => {
     const ctx = canvas.getContext('2d');
     let w = 0, h = 0, dpr = 1, raf = 0, running = false, t0 = 0, last = 0;
     let cache = null, clouds = null, fogTex = null;
@@ -51,12 +51,29 @@ window.createStormScene = (canvas, { isMobile, reduceMotion }) => {
         const G = mobile
             ? { summit: [0.5, 0.15], baseL: 0.64, baseR: 0.6, shoulder: [0.82, 0.33], aristaEnd: 0.66, glacier: [0.3, 0.52], fan: 0.62, ground: 0.68, farTop: 0.34, farBase: 0.42 }
             : { summit: [0.6, 0.15], baseL: 0.78, baseR: 0.7, shoulder: [0.82, 0.36], aristaEnd: 0.9, glacier: [0.3, 0.7], fan: 0.86, ground: 0.88, farTop: 0.42, farBase: 0.56 };
-        summit = { x: w * G.summit[0], y: h * G.summit[1] };
+        // Montaña elegida: la altura en pantalla es proporcional a su altitud real
+        const peak = (getPeak && getPeak()) || { alt: 8000, shape: 'pyramid', steep: 1 };
+        const k = Math.max(0, Math.min(1, (peak.alt - 3900) / (8849 - 3900)));
+        const sxF = G.summit[0];
+        const syF = mobile ? 0.38 - k * 0.17 : 0.42 - k * 0.19;   // deja sitio arriba para la barra de montañas
+        const hx = mobile ? 1.25 : 1;                 // en celular las formas se ensanchan un poco
+        const st = peak.steep || 1;
+        summit = { x: w * sxF, y: h * syF };
+        const P = (dx, dy) => ({ x: w * (sxF + dx * hx / st), y: h * Math.min(G.baseL - 0.04, syF + dy) });
         const baseL = { x: -w * 0.08, y: h * G.baseL };
         const baseR = { x: w * 1.08, y: h * G.baseR };
-        const shoulder = { x: w * G.shoulder[0], y: h * G.shoulder[1] };
-        ridgeL = jagged(baseL, summit, 7, h * 0.16, r);
-        ridgeR = [...jagged(summit, shoulder, 6, h * 0.08, r), ...jagged(shoulder, baseR, 6, h * 0.1, r).slice(1)];
+        // Une varios tramos quebrados en una sola cresta
+        const chain = (pts, depth, disp) => pts.slice(1).reduce((acc, q, i) => acc.concat(jagged(pts[i], q, depth, disp, r).slice(i ? 1 : 0)), []);
+        const SHAPES = {
+            pyramid: () => [[baseL, P(-0.07, 0.1), summit], [summit, P(0.2, 0.22), baseR]],
+            massif: () => [[baseL, P(-0.34, 0.12), P(-0.24, 0.05), P(-0.13, 0.11), summit], [summit, P(0.12, 0.04), P(0.2, 0.09), P(0.3, 0.06), P(0.38, 0.2), baseR]],
+            wall: () => [[baseL, P(-0.1, 0.32), P(-0.035, 0.05), summit], [summit, P(0.18, 0.1), P(0.28, 0.2), baseR]],
+            twin: () => [[baseL, P(-0.1, 0.14), summit], [summit, P(0.1, 0.15), P(0.22, 0.035), P(0.33, 0.22), baseR]],
+            horn: () => [[baseL, P(-0.16, 0.4), P(-0.06, 0.12), P(-0.02, 0.025), summit], [summit, P(0.03, 0.03), P(0.07, 0.2), P(0.2, 0.36), baseR]],
+        };
+        const [left, right] = (SHAPES[peak.shape] || SHAPES.pyramid)();
+        ridgeL = chain(left, 6, h * 0.1);
+        ridgeR = chain(right, 6, h * 0.08);
         arista = jagged(summit, { x: summit.x - w * (mobile ? 0.12 : 0.1), y: h * G.aristaEnd }, 6, w * 0.04, r, 0.5);
 
         const off = document.createElement('canvas');
@@ -164,8 +181,10 @@ window.createStormScene = (canvas, { isMobile, reduceMotion }) => {
 
         // Abanico de restos de avalanchas al pie de la ladera
         const fan = pointAt(ridgeL, 0.25);
-        o.beginPath(); o.ellipse(fan.x + w * 0.06, h * G.fan, w * 0.12, h * 0.035, 0, 0, Math.PI * 2);
-        o.fillStyle = 'rgba(236,242,250,.55)'; o.fill();
+        o.save(); o.translate(fan.x + w * 0.06, h * G.fan); o.scale(1, 0.035 * h / (0.12 * w));
+        const gfan = o.createRadialGradient(0, 0, 0, 0, 0, w * 0.12);
+        gfan.addColorStop(0, 'rgba(236,242,250,.6)'); gfan.addColorStop(1, 'rgba(236,242,250,0)');
+        o.fillStyle = gfan; o.beginPath(); o.arc(0, 0, w * 0.12, 0, Math.PI * 2); o.fill(); o.restore();
 
         // Primer plano nevado
         const gy0 = h * G.ground;

@@ -252,6 +252,10 @@
                         </div>
                     </div>
                     <div class="bg-row">
+                        <label class="mono muted" for="peak-select">Montaña</label>
+                        <select id="peak-select" class="peak-select"></select>
+                    </div>
+                    <div class="bg-row">
                         <span class="mono muted">Colores</span>
                         <div class="pal-pick" id="pal-pick" role="radiogroup" aria-label="Paleta de colores">
                             <button type="button" role="radio" data-pal="suave" aria-label="Azul niebla"><i style="--a:#dbe6fb;--b:#6d8ff0"></i>Azul niebla</button>
@@ -380,6 +384,7 @@
             <button type="button" class="ct-btn" id="ct-exit">Salir <kbd>Esc</kbd></button>
         </div>
     </div>
+    <div class="ct-peaks" id="ct-peaks" role="group" aria-label="Elegir montaña"></div>
     <div class="ct-markers" id="ct-markers"></div>
     <div class="ct-bottom">
         <div class="ct-title">
@@ -406,6 +411,7 @@
 
 <script src="data.js" defer></script>
 <script src="inspiracion.js" defer></script>
+<script src="montanas.js" defer></script>
 <script src="escena-tormenta.js" defer></script>
 <script src="intranet.js" defer></script>
 </body>

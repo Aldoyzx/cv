@@ -514,3 +514,40 @@ body.contemplating .bg-layer img, body.contemplating .bg-layer video { object-fi
     .ct-card { max-width: 160px; }
     .ct-title p { font-size: 13px; }
 }
+
+/* Selector de montañas */
+.peak-select { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--text); min-width: 240px; }
+.ct-peaks { position: absolute; left: 50%; top: 74px; transform: translateX(-50%); width: min(1100px, calc(100% - 32px)); display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 8px; scrollbar-width: none; pointer-events: auto; z-index: 3; -webkit-mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent); }
+.ct-peaks::-webkit-scrollbar { display: none; }
+.ct-peaks[hidden] { display: none; }
+.ct-peak { flex: 0 0 auto; display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; column-gap: 8px; align-items: center; text-align: left; padding: 7px 14px 7px 8px; border-radius: 14px; background: rgba(255, 255, 255, .7); color: #1d2740; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 6px 18px rgba(20, 30, 60, .15); border: 1px solid transparent; }
+.ct-peak:first-child { margin-left: 20px; } .ct-peak:last-child { margin-right: 20px; }
+.ct-peak .ct-rank { grid-row: 1 / 3; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 9px; display: grid; place-items: center; background: #1d2740; color: #fff; font-family: var(--mono); font-size: 11px; }
+.ct-peak b { font-size: 13px; line-height: 1.1; }
+.ct-peak small { font-family: var(--mono); font-size: 10.5px; color: #5a6680; }
+.ct-peak:hover { background: rgba(255, 255, 255, .9); }
+.ct-peak[aria-pressed="true"] { background: #fff; border-color: #c0392b; }
+.ct-peak[aria-pressed="true"] .ct-rank { background: #c0392b; }
+.ct-stat.wide { grid-column: 1 / -1; }
+.ct-stat.wide b { font-size: 14px; font-weight: 600; }
+@media (max-width: 760px) { .ct-peaks { top: 110px; } .ct-stat.wide b { font-size: 12.5px; } }
+
+@media (max-width: 760px) {
+    .ct-top { flex-wrap: nowrap; }
+    .ct-tag { max-width: 46vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ct-btn { padding: 8px 12px; font-size: 12px; }
+    .ct-peaks { top: 70px; }
+    .ct-peak { padding: 5px 10px 5px 6px; }
+    .ct-peak .ct-rank { min-width: 24px; height: 24px; }
+    .ct-stats { gap: 6px; }
+    .ct-stat { padding: 8px 10px; border-radius: 12px; }
+    .ct-stat span { font-size: 9px; }
+    .ct-stat b { font-size: 13.5px; }
+    .ct-title h2 { font-size: 44px; }
+    .ct-title p { display: none; }
+}
+@media (max-width: 760px) {
+    .ct-btn { white-space: nowrap; }
+    .ct-btn kbd { display: none; }
+    .ct-tag { max-width: 40vw; }
+}

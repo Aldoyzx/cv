@@ -1,0 +1,112 @@
+/* ══════════════════════════════════════════
+   MONTAÑAS para la escena "Tormenta en la cumbre"
+   Altitudes y primeros ascensos reales; la ilustración y el clima son simulados.
+   shape: forma de la silueta · rank: puesto entre las más altas del mundo (null = icónica)
+   dangers: textos para los 5 puntos de la escena (cumbre, cornisa, arista, avalancha, grieta)
+══════════════════════════════════════════ */
+window.MONTANAS = Object.freeze([
+    { id: 'everest', name: 'Everest', alt: 8849, rank: 1, range: 'Himalaya', country: 'Nepal · China', first: '1953 · Edmund Hillary y Tenzing Norgay', shape: 'pyramid', risk: 'Alto',
+      dangers: {
+          cumbre: ['Zona de la muerte', 'Sobre 8 000 m el cuerpo no se aclimata: falta oxígeno y cada hora cuenta.'],
+          cornisa: ['Cornisas de la arista sureste', 'Nieve que sobresale del filo final, cerca del Escalón Hillary.'],
+          arista: ['Aglomeraciones', 'En los días buenos se forman filas en la arista final; esperar al frío es peligroso.'],
+          avalancha: ['Avalanchas y seracs', 'Bloques de hielo inestables sobre las rutas de ascenso.'],
+          grieta: ['Cascada de hielo del Khumbu', 'Glaciar en movimiento con grietas y seracs que caen sin aviso.'],
+      } },
+    { id: 'k2', name: 'K2', alt: 8611, rank: 2, range: 'Karakórum', country: 'Pakistán · China', first: '1954 · Achille Compagnoni y Lino Lacedelli', shape: 'pyramid', steep: 1.25, risk: 'Muy alto',
+      dangers: {
+          cumbre: ['Clima imprevisible', 'Tormentas que llegan en horas y atrapan a los escaladores en la zona alta.'],
+          cornisa: ['Serac colgante', 'Una pared de hielo cuelga sobre el paso clave y puede desprenderse.'],
+          arista: ['El Cuello de Botella', 'Corredor estrecho y empinado, justo debajo del serac, a más de 8 000 m.'],
+          avalancha: ['Avalanchas', 'Laderas muy inclinadas que se cargan de nieve con el viento.'],
+          grieta: ['Glaciar Godwin-Austen', 'Grietas en la aproximación al campo base avanzado.'],
+      } },
+    { id: 'kangchenjunga', name: 'Kangchenjunga', alt: 8586, rank: 3, range: 'Himalaya', country: 'Nepal · India', first: '1955 · Joe Brown y George Band', shape: 'massif', risk: 'Alto',
+      dangers: {
+          cumbre: ['Cinco cumbres', 'Un macizo enorme y remoto: los rescates son lentos y difíciles.'],
+          cornisa: ['Cornisas en las aristas', 'Filos largos y expuestos, cargados de nieve por el viento.'],
+          arista: ['Aristas interminables', 'Largas travesías a gran altura con poca opción de escape.'],
+          avalancha: ['Avalanchas frecuentes', 'Las caras del macizo descargan nieve con regularidad.'],
+          grieta: ['Glaciar Yalung', 'Grietas ocultas en el acceso por la cara suroeste.'],
+      } },
+    { id: 'lhotse', name: 'Lhotse', alt: 8516, rank: 4, range: 'Himalaya', country: 'Nepal · China', first: '1956 · Ernst Reiss y Fritz Luchsinger', shape: 'wall', risk: 'Alto',
+      dangers: {
+          cumbre: ['Corredor final', 'Canal estrecho de roca y nieve con caída de piedras.'],
+          cornisa: ['Cornisas de la cresta', 'Nieve inestable en el filo que une con el Everest.'],
+          arista: ['Cara del Lhotse', 'Pared de hielo azul muy dura donde un resbalón no se detiene.'],
+          avalancha: ['Caída de rocas y hielo', 'La cara sur es una de las paredes más difíciles del mundo.'],
+          grieta: ['Cascada del Khumbu', 'Comparte con el Everest el glaciar más peligroso de la ruta.'],
+      } },
+    { id: 'makalu', name: 'Makalu', alt: 8485, rank: 5, range: 'Himalaya', country: 'Nepal · China', first: '1955 · Lionel Terray y Jean Couzy', shape: 'pyramid', steep: 1.2, risk: 'Alto',
+      dangers: {
+          cumbre: ['Pirámide aislada', 'Expuesta a vientos muy fuertes por estar separada del resto.'],
+          cornisa: ['Cornisas del filo final', 'La arista cimera es estrecha y con nieve colgada.'],
+          arista: ['Arista técnica', 'Tramos de roca y hielo que exigen escalada a gran altura.'],
+          avalancha: ['Laderas cargadas', 'Riesgo de avalanchas entre los campos de altura.'],
+          grieta: ['Glaciar Barun', 'Grietas en la larga aproximación.'],
+      } },
+    { id: 'choyu', name: 'Cho Oyu', alt: 8188, rank: 6, range: 'Himalaya', country: 'Nepal · China', first: '1954 · Herbert Tichy, Sepp Jöchler y Pasang Dawa Lama', shape: 'massif', risk: 'Moderado',
+      dangers: {
+          cumbre: ['Meseta cimera', 'Amplia y fácil de perder en la niebla: cuesta encontrar el punto más alto.'],
+          cornisa: ['Cornisas', 'Nieve acumulada en los bordes de la meseta.'],
+          arista: ['Banda de roca', 'Un escalón rocoso a unos 7 000 m que se complica con hielo.'],
+          avalancha: ['Avalanchas', 'Considerado de los ochomiles más accesibles, pero no sin avalanchas.'],
+          grieta: ['Grietas del glaciar', 'Puentes de nieve en la ruta hacia el campo 1.'],
+      } },
+    { id: 'dhaulagiri', name: 'Dhaulagiri I', alt: 8167, rank: 7, range: 'Himalaya', country: 'Nepal', first: '1960 · Expedición suizo-austriaca (Kurt Diemberger y otros)', shape: 'wall', risk: 'Alto',
+      dangers: {
+          cumbre: ['Viento extremo', 'Una de las cimas más expuestas a las corrientes de altura.'],
+          cornisa: ['Cornisas', 'Filos cimeros cargados de nieve.'],
+          arista: ['Arista noreste', 'Larga y expuesta, con cambios de tiempo bruscos.'],
+          avalancha: ['Avalanchas', 'Sus enormes paredes descargan nieve con frecuencia.'],
+          grieta: ['Glaciar del campo base', 'Grietas y seracs en la aproximación.'],
+      } },
+    { id: 'manaslu', name: 'Manaslu', alt: 8163, rank: 8, range: 'Himalaya', country: 'Nepal', first: '1956 · Toshio Imanishi y Gyalzen Norbu', shape: 'twin', risk: 'Alto',
+      dangers: {
+          cumbre: ['Cumbre verdadera', 'La cima real está tras un filo afilado; muchos se detienen antes.'],
+          cornisa: ['Cornisas del filo cimero', 'Nieve colgada en los últimos metros.'],
+          arista: ['Filo final', 'Tramo estrecho y aéreo hasta el punto más alto.'],
+          avalancha: ['Avalanchas', 'Ha sufrido avalanchas graves sobre los campamentos.'],
+          grieta: ['Seracs y grietas', 'Zona inestable entre los campos 1 y 2.'],
+      } },
+    { id: 'nangaparbat', name: 'Nanga Parbat', alt: 8126, rank: 9, range: 'Himalaya', country: 'Pakistán', first: '1953 · Hermann Buhl, en solitario hasta la cumbre', shape: 'wall', steep: 1.15, risk: 'Muy alto',
+      dangers: {
+          cumbre: ['Ascenso largo', 'Mucho desnivel en la zona alta: el cansancio pesa en el descenso.'],
+          cornisa: ['Cornisas', 'Filos con nieve colgada por el viento.'],
+          arista: ['Cara Rupal', 'Una de las paredes más altas del mundo, de unos 4 600 m.'],
+          avalancha: ['Avalanchas', 'Conocida por sus avalanchas; la llamaron "montaña asesina".'],
+          grieta: ['Glaciares', 'Grietas y seracs en las caras Diamir y Rakhiot.'],
+      } },
+    { id: 'annapurna', name: 'Annapurna I', alt: 8091, rank: 10, range: 'Himalaya', country: 'Nepal', first: '1950 · Maurice Herzog y Louis Lachenal (primer ochomil)', shape: 'massif', risk: 'Muy alto',
+      dangers: {
+          cumbre: ['El ochomil más letal', 'Históricamente, el de mayor proporción de muertes por ascenso.'],
+          cornisa: ['Cornisas', 'Nieve inestable en la arista cimera.'],
+          arista: ['Cara sur', 'Una pared enorme y técnica.'],
+          avalancha: ['Avalanchas', 'La principal causa de accidentes en su ruta normal.'],
+          grieta: ['Glaciares', 'Grietas y seracs colgantes sobre la ruta.'],
+      } },
+    { id: 'huascaran', name: 'Huascarán', alt: 6768, rank: null, tag: 'Perú', range: 'Cordillera Blanca', country: 'Perú · Áncash', first: '1932 · Expedición germano-austriaca (Huascarán Sur)', shape: 'twin', risk: 'Moderado',
+      dangers: {
+          cumbre: ['Cumbre más alta del Perú', 'Huascarán Sur, en la zona tropical: el clima cambia rápido.'],
+          cornisa: ['Cornisas', 'Nieve colgada en los bordes de las cumbres.'],
+          arista: ['La Garganta', 'Collado entre las dos cumbres, a unos 6 000 m, paso de la ruta normal.'],
+          avalancha: ['Aluviones', 'En 1970 un terremoto desprendió parte del nevado y sepultó Yungay.'],
+          grieta: ['Grietas y seracs', 'El glaciar del acceso a la Garganta está muy fracturado.'],
+      } },
+    { id: 'matterhorn', name: 'Matterhorn', alt: 4478, rank: null, tag: 'Icónica', range: 'Alpes', country: 'Suiza · Italia', first: '1865 · Edward Whymper y su cordada', shape: 'horn', risk: 'Alto',
+      dangers: {
+          cumbre: ['Descenso trágico', 'En el primer ascenso, cuatro miembros murieron al bajar.'],
+          cornisa: ['Nieve en la cumbre', 'Filo cimero estrecho, a menudo con hielo.'],
+          arista: ['Arista Hörnli', 'La ruta más usada: aglomeraciones y tramos expuestos.'],
+          avalancha: ['Caída de rocas', 'Con el deshielo de verano caen piedras por las caras.'],
+          grieta: ['Glaciar del Matterhorn', 'Grietas en la base de la montaña.'],
+      } },
+    { id: 'eiger', name: 'Eiger', alt: 3967, rank: null, tag: 'Icónica', range: 'Alpes', country: 'Suiza', first: '1858 · Charles Barrington con dos guías', shape: 'wall', steep: 1.3, risk: 'Alto',
+      dangers: {
+          cumbre: ['Clima alpino', 'Las tormentas suben por la pared norte en pocos minutos.'],
+          cornisa: ['Cornisas de la arista', 'Nieve colgada en la cresta cimera.'],
+          arista: ['Cara Norte (Nordwand)', 'Pared de unos 1 800 m, escalada por primera vez en 1938.'],
+          avalancha: ['Caída de piedras', 'La pared norte es famosa por sus desprendimientos.'],
+          grieta: ['Hielo y roca', 'Campos de hielo como la "Araña", en plena pared.'],
+      } },
+]);

@@ -39,7 +39,7 @@
     /* ══════════ ALMACENAMIENTO ══════════ */
     const Store = (() => {
         const KEY = 'adc_intranet_v1';
-        const empty = () => ({ events: [], answers: {}, status: {}, checklist: {}, notes: '', favorites: {}, books: {}, bg: { interval: 30, dim: 45, original: true, scene: 'storm', palette: 'suave' } });
+        const empty = () => ({ events: [], answers: {}, status: {}, checklist: {}, notes: '', favorites: {}, books: {}, bg: { interval: 30, dim: 45, original: true, scene: 'storm', palette: 'suave', peak: 'everest' } });
         let state = empty();
         try {
             const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
@@ -611,7 +611,10 @@
         const mobileQuery = window.matchMedia('(max-width: 760px), (orientation: portrait) and (max-width: 1100px)');
         const MAX_FILES = 12;
         const MAX_BYTES = 200 * 1024 * 1024;
-        const settings = () => { const st = Store.get(); st.bg = { interval: 30, dim: 45, original: true, scene: 'storm', palette: 'suave', ...(st.bg || {}) }; return st.bg; };
+        const settings = () => { const st = Store.get(); st.bg = { interval: 30, dim: 45, original: true, scene: 'storm', palette: 'suave', peak: 'everest', ...(st.bg || {}) }; return st.bg; };
+        const PEAKS = window.MONTANAS || [];
+        const currentPeak = () => PEAKS.find((m) => m.id === settings().peak) || PEAKS[0] || null;
+        const metros = (n) => `${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} m`;
         const device = () => (mobileQuery.matches ? 'mobile' : 'pc');
 
         /* ── IndexedDB mínimo con promesas ── */
@@ -781,7 +784,7 @@
         })();
 
         const StormScene = window.createStormScene
-            ? window.createStormScene($('#insp-canvas'), { isMobile: () => device() === 'mobile', reduceMotion: reduce })
+            ? window.createStormScene($('#insp-canvas'), { isMobile: () => device() === 'mobile', reduceMotion: reduce, getPeak: currentPeak })
             : null;
         // Fachada: delega en la escena elegida y garantiza que solo una se anime
         const Scene = {
@@ -912,6 +915,12 @@
                 Store.save(); syncPickers(); Scene.stop(); refresh();
             }));
             $$('#pal-pick [data-pal]').forEach((b) => b.addEventListener('click', () => { settings().palette = b.dataset.pal; Store.save(); syncPickers(); }));
+            const peakSelect = $('#peak-select');
+            if (peakSelect) {
+                PEAKS.forEach((m) => peakSelect.append(el('option', { value: m.id, text: `${m.rank ? `${m.rank}. ` : ''}${m.name} · ${String(m.alt).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} m` })));
+                peakSelect.value = settings().peak;
+                peakSelect.addEventListener('change', () => setPeak(peakSelect.value));
+            }
             syncPickers();
             $$('[data-dev]').forEach((b) => b.addEventListener('click', () => { editDevice = b.dataset.dev; renderThumbs(); }));
             $('#bg-file').addEventListener('change', (e) => { const list = [...(e.target.files || [])]; e.target.value = ''; if (list.length) addFiles(list); });
@@ -924,19 +933,37 @@
             refresh();
         };
         const usingFiles = () => playlist.length > 0 && !settings().original;
-        return { init, setActive, scene: Scene, usingFiles };
+        // Cambia de montaña: pasa a la escena de tormenta y la redibuja
+        const setPeak = (id) => {
+            const set = settings();
+            set.peak = id; set.scene = 'storm'; set.original = true;
+            Store.save();
+            const sel = $('#peak-select'); if (sel) sel.value = id;
+            $('#bg-original').checked = true;
+            $$('#scene-pick [data-scene]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scene === 'storm')));
+            Scene.stop(); refresh();
+            if (StormScene) StormScene.resize();
+            document.dispatchEvent(new CustomEvent('peakchange', { detail: { id } }));
+        };
+        return { init, setActive, scene: Scene, usingFiles, currentPeak, setPeak, peaks: PEAKS };
     })();
 
     /* ══════════ MODO CONTEMPLAR ══════════
        Oculta la interfaz y muestra el fondo completo, con los peligros de la montaña señalados. */
     const Contemplate = (() => {
         const box = $('#contemplate');
-        const DANGERS = {
-            cumbre: { side: 'left', title: 'Cumbre', text: 'Viento máximo, frío extremo y menos oxígeno. Muchos accidentes ocurren en el descenso, con el cansancio acumulado.' },
-            cornisa: { side: 'right', title: 'Cornisa', text: 'Nieve acumulada por el viento que sobresale del filo, sin roca debajo. Puede romperse con el peso de una persona.' },
-            arista: { side: 'right', title: 'Arista', text: 'Filo estrecho con caída a ambos lados. Las ráfagas laterales hacen perder el equilibrio.' },
-            avalancha: { side: 'left', title: 'Zona de avalanchas', text: 'Ladera empinada cargada de nieve nueva. Viento y pendiente pronunciada elevan mucho el riesgo.' },
-            grieta: { side: 'right', title: 'Grietas del glaciar', text: 'Fisuras profundas, a veces tapadas por puentes de nieve frágiles. Se cruzan encordados.' },
+        const SIDES = { cumbre: 'left', cornisa: 'right', arista: 'right', avalancha: 'left', grieta: 'right' };
+        const GENERIC = {
+            cumbre: ['Cumbre', 'Viento máximo, frío extremo y menos oxígeno. Muchos accidentes ocurren en el descenso.'],
+            cornisa: ['Cornisa', 'Nieve que sobresale del filo, sin roca debajo. Puede romperse con el peso de una persona.'],
+            arista: ['Arista', 'Filo estrecho con caída a ambos lados; las ráfagas hacen perder el equilibrio.'],
+            avalancha: ['Zona de avalanchas', 'Ladera empinada cargada de nieve nueva.'],
+            grieta: ['Grietas del glaciar', 'Fisuras profundas, a veces tapadas por puentes de nieve frágiles.'],
+        };
+        const dangersFor = () => {
+            const peak = Backgrounds.currentPeak();
+            const src = (peak && peak.dangers) || GENERIC;
+            return Object.keys(SIDES).map((key) => ({ key, side: SIDES[key], title: (src[key] || GENERIC[key])[0], text: (src[key] || GENERIC[key])[1] }));
         };
         let open = false, showMarkers = true, statTimer = 0, lastFocus = null;
 
@@ -948,8 +975,8 @@
             $('#ct-toggle').hidden = !pts;
             if (!pts) return;
             const vw = window.innerWidth;
-            Object.entries(DANGERS).forEach(([key, d], i) => {
-                const pt = pts[key];
+            dangersFor().forEach((d, i) => {
+                const pt = pts[d.key];
                 if (!pt) return;
                 // Lado preferido; si no cabe junto al borde, se invierte
                 let right = d.side === 'right';
@@ -960,6 +987,17 @@
                     el('span', { class: 'ct-card' }, el('b', { text: d.title }), el('small', { text: d.text })));
                 wrap.append(mk);
             });
+            const cards = [...wrap.querySelectorAll('.ct-card')].map((c) => ({ c, r: c.getBoundingClientRect() })).sort((x, y) => x.r.top - y.r.top);
+            const placed = [];
+            cards.forEach(({ c, r }) => {
+                let dy = 0;
+                placed.forEach((p) => {
+                    const overlapX = r.left < p.right && r.right > p.left;
+                    if (overlapX && r.top + dy < p.bottom + 6 && r.bottom + dy > p.top) dy = p.bottom + 6 - r.top;
+                });
+                if (dy) c.style.marginTop = `${dy}px`;
+                placed.push({ left: r.left, right: r.right, top: r.top + dy, bottom: r.bottom + dy });
+            });
         };
 
         const renderStats = () => {
@@ -968,20 +1006,41 @@
             if (Backgrounds.usingFiles()) return;
             const storm = Store.get().bg && Store.get().bg.scene === 'storm';
             const gust = Backgrounds.scene.gust();
-            const rows = storm
-                ? [['Altitud', '6 812 m'], ['Temperatura', '−27 °C'], ['Viento', `${Math.round(60 + gust * 45)} km/h`], ['Riesgo de avalanchas', 'Alto · 4/5']]
+            const peak = Backgrounds.currentPeak();
+            const rows = storm && peak
+                ? [['Altitud', `${String(peak.alt).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} m`], ['Ubicación', `${peak.range} · ${peak.country}`], ['Viento ahora (simulado)', `${Math.round(60 + gust * 45)} km/h`], ['Riesgo', peak.risk], ['Primer ascenso', peak.first, 'wide']]
                 : [['Altitud', '5 940 m'], ['Temperatura', '−14 °C'], ['Viento', '18 km/h'], ['Cielo', 'Despejado']];
-            rows.forEach(([k, v], i) => stats.append(el('div', { class: `ct-stat${i === 3 && storm ? ' danger' : ''}` }, el('span', { text: k }), el('b', { text: v }))));
+            rows.forEach(([k, v, extra]) => stats.append(el('div', { class: `ct-stat${k === 'Riesgo' && /alto/i.test(v) ? ' danger' : ''}${extra ? ' wide' : ''}` }, el('span', { text: k }), el('b', { text: v }))));
+        };
+
+        const renderPeaks = () => {
+            const bar = $('#ct-peaks');
+            if (!bar) return;
+            bar.textContent = '';
+            const storm = Store.get().bg && Store.get().bg.scene === 'storm';
+            bar.hidden = Backgrounds.usingFiles();
+            const cur = Backgrounds.currentPeak();
+            Backgrounds.peaks.forEach((m) => bar.append(el('button', {
+                type: 'button', class: 'ct-peak', 'aria-pressed': String(storm && cur && cur.id === m.id),
+                onclick: () => { Backgrounds.setPeak(m.id); setTimeout(() => { setTitle(); renderMarkers(); renderStats(); renderPeaks(); }, 60); },
+            }, el('span', { class: 'ct-rank', text: m.rank ? String(m.rank) : (m.tag || '★') }), el('b', { text: m.name }), el('small', { text: `${String(m.alt).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} m` }))));
+            const active = bar.querySelector('[aria-pressed="true"]');
+            if (active) active.scrollIntoView({ block: 'nearest', inline: 'center' });
+        };
+
+        const setTitle = () => {
+            const files = Backgrounds.usingFiles();
+            const storm = Store.get().bg && Store.get().bg.scene === 'storm';
+            const peak = Backgrounds.currentPeak();
+            $('#ct-title').textContent = files ? 'Tu espacio' : storm && peak ? peak.name : 'Noche serena';
+            $('#ct-tag').textContent = files ? 'Tu fondo' : storm && peak ? `${peak.rank ? `N.º ${peak.rank} del mundo` : peak.tag} · ilustración, altitud real, clima simulado` : 'Escena original';
         };
 
         const show = () => {
             if (open) return;
             open = true;
             lastFocus = document.activeElement;
-            const files = Backgrounds.usingFiles();
-            const storm = Store.get().bg && Store.get().bg.scene === 'storm';
-            $('#ct-title').textContent = files ? 'Tu espacio' : storm ? 'Tormenta en la cumbre' : 'Noche serena';
-            $('#ct-tag').textContent = files ? 'Tu fondo' : 'Escena original · datos ficticios';
+            setTitle();
             const ins = window.INSPIRACION;
             if (ins) {
                 const q = ins.quotes[Math.floor(Date.now() / 86400000) % ins.quotes.length];
@@ -989,7 +1048,7 @@
             }
             document.body.classList.add('contemplating');
             box.hidden = false;
-            requestAnimationFrame(() => { box.classList.add('open'); renderMarkers(); });
+            requestAnimationFrame(() => { box.classList.add('open'); renderMarkers(); renderPeaks(); });
             renderStats();
             clearInterval(statTimer);
             statTimer = setInterval(renderStats, 2000);
@@ -1342,7 +1401,7 @@
             const books = {};
             Object.entries(obj(raw.books)).forEach(([k, v]) => { if (['want', 'reading', 'done'].includes(v)) books[k.slice(0, 10)] = v; });
             const bgRaw = obj(raw.bg);
-            const bg = { interval: [0, 15, 30, 60, 300].includes(bgRaw.interval) ? bgRaw.interval : 30, dim: Number.isFinite(bgRaw.dim) ? Math.min(85, Math.max(0, bgRaw.dim)) : 45, original: bgRaw.original !== false, scene: bgRaw.scene === 'night' ? 'night' : 'storm', palette: ['suave', 'lavanda', 'menta', 'noche'].includes(bgRaw.palette) ? bgRaw.palette : 'suave' };
+            const bg = { interval: [0, 15, 30, 60, 300].includes(bgRaw.interval) ? bgRaw.interval : 30, dim: Number.isFinite(bgRaw.dim) ? Math.min(85, Math.max(0, bgRaw.dim)) : 45, original: bgRaw.original !== false, scene: bgRaw.scene === 'night' ? 'night' : 'storm', palette: ['suave', 'lavanda', 'menta', 'noche'].includes(bgRaw.palette) ? bgRaw.palette : 'suave', peak: typeof bgRaw.peak === 'string' && /^[a-z]{2,20}$/.test(bgRaw.peak) ? bgRaw.peak : 'everest' };
             return { events, answers, status, checklist, notes: str(raw.notes, 20000), favorites, books, bg };
         };
 
