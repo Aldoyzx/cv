@@ -25,6 +25,7 @@ html:not(.js) .js-only { display: none !important; }
 :root { color-scheme: dark; }
 :root[data-theme="light"] .tile-head i { background: rgba(10, 10, 10, .04); }
 :root[data-theme="light"] .index { border-color: rgba(74, 107, 0, .4); }
+:root[data-theme="light"] .cursor { border-color: rgba(14, 14, 14, .45); }
 :root[data-theme="light"] .footer-word { -webkit-text-stroke-color: rgba(10, 10, 10, .14); }
 :root[data-theme="light"] .grid-bg::after { background: radial-gradient(circle, rgba(170, 214, 0, .22), transparent 65%); }
 :root[data-theme="light"] .tile, :root[data-theme="light"] .sc-panel { box-shadow: 0 1px 0 rgba(10, 10, 10, .03); }

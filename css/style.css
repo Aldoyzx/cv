@@ -504,3 +504,19 @@ html:not(.js) .bar span { width: 90%; }
     .sc-tab { min-height: 58px; }
     .sc-panel .p-links .btn { width: 100%; }
 }
+
+/* ── Cursor personalizado ── */
+.cursor, .cursor-dot { position: fixed; top: 0; left: 0; z-index: 900; pointer-events: none; display: none; }
+.has-cursor .cursor { display: grid; }
+.has-cursor .cursor-dot { display: block; }
+/* Sin mouse (celular, táctil) el cursor propio no se muestra */
+html:not(.has-cursor) .cursor, html:not(.has-cursor) .cursor-dot { display: none !important; }
+.cursor { width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 1px solid rgba(244, 244, 242, .5); display: grid; place-items: center; transition: width .35s var(--ease), height .35s var(--ease), margin .35s var(--ease), background-color .3s, border-color .3s; }
+.cursor-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--accent); }
+.cursor.is-link { width: 64px; height: 64px; margin: -32px 0 0 -32px; border-color: var(--accent); background: rgba(212, 255, 63, .08); }
+.cursor.has-label { width: 96px; height: 96px; margin: -48px 0 0 -48px; background: var(--accent); border-color: var(--accent); }
+.cursor-label { font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-ink); opacity: 0; transition: opacity .2s; }
+.cursor.has-label .cursor-label { opacity: 1; }
+.cursor.is-down { transform: scale(.85); }
+.has-cursor, .has-cursor a, .has-cursor button, .has-cursor label { cursor: none; }
+.has-cursor input, .has-cursor textarea { cursor: text; }

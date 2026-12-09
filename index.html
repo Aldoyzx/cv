@@ -17,6 +17,8 @@
     <link rel="stylesheet" href="css/extras.css">
 </head>
 <body>
+<div class="cursor" id="cursor" aria-hidden="true"><span class="cursor-label" id="cursor-label"></span></div>
+<div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
 
 <a href="#main" class="skip-link">Saltar al contenido</a>
 <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
@@ -40,7 +42,7 @@
             <li><a href="#contact" class="nav-cta">Hablemos <i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></i></a></li>
         </ul>
         <div class="nav-tools js-only">
-            <button class="tool-btn" type="button" id="cmdk-open" aria-label="Buscar en el sitio (Ctrl+K)" aria-haspopup="dialog">
+            <button class="tool-btn" type="button" id="cmdk-open" aria-label="Buscar en el sitio (Ctrl+K)" aria-haspopup="dialog" data-cursor="Buscar">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><kbd id="cmdk-kbd">Ctrl K</kbd>
             </button>
             <button class="tool-btn theme-btn" type="button" id="theme-toggle" aria-label="Cambiar a tema claro" aria-pressed="false">
@@ -308,42 +310,42 @@
             <div class="showcase" id="showcase" aria-roledescription="carrusel" aria-label="Proyectos destacados" data-interval="6500">
                 <div class="sc-stage" id="sc-stage">
                     <figure class="sc-slide" data-index="0" aria-hidden="false">
-                        <a href="proyectos/slotting/index.html" class="sc-desk" tabindex="-1" aria-label="Abrir Simulador de slotting ABC">
+                        <a href="proyectos/slotting/index.html" class="sc-desk" data-cursor="Abrir" tabindex="-1" aria-label="Abrir Simulador de slotting ABC">
                             <span class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></span>
                             <img src="visual/shots/slotting-a-d.jpg" alt="Captura de Simulador de slotting ABC en escritorio" width="1200" height="750">
                         </a>
                         <span class="sc-phone" aria-hidden="true"><img src="visual/shots/slotting-a-m.jpg" alt="" width="480" height="1040"></span>
                     </figure>
                     <figure class="sc-slide" data-index="1" aria-hidden="true">
-                        <a href="proyectos/rack/index.html" class="sc-desk" tabindex="-1" aria-label="Abrir Rack · Operación">
+                        <a href="proyectos/rack/index.html" class="sc-desk" data-cursor="Abrir" tabindex="-1" aria-label="Abrir Rack · Operación">
                             <span class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></span>
                             <img src="visual/shots/rack-n-d.jpg" alt="Captura de Rack · Operación en escritorio" width="1200" height="750">
                         </a>
                         <span class="sc-phone" aria-hidden="true"><img src="visual/shots/rack-n-m.jpg" alt="" width="480" height="1040"></span>
                     </figure>
                     <figure class="sc-slide" data-index="2" aria-hidden="true">
-                        <a href="proyectos/paletizador/index.html" class="sc-desk" tabindex="-1" aria-label="Abrir Paletizador Estacional">
+                        <a href="proyectos/paletizador/index.html" class="sc-desk" data-cursor="Abrir" tabindex="-1" aria-label="Abrir Paletizador Estacional">
                             <span class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></span>
                             <img src="visual/shots/paletizador-n-d.jpg" alt="Captura de Paletizador Estacional en escritorio" loading="lazy" width="1200" height="750">
                         </a>
                         <span class="sc-phone" aria-hidden="true"><img src="visual/shots/paletizador-n-m.jpg" alt="" loading="lazy" width="480" height="1040"></span>
                     </figure>
                     <figure class="sc-slide" data-index="3" aria-hidden="true">
-                        <a href="proyectos/medidor-cajas/index.html" class="sc-desk" tabindex="-1" aria-label="Abrir Medidor de Cajas">
+                        <a href="proyectos/medidor-cajas/index.html" class="sc-desk" data-cursor="Abrir" tabindex="-1" aria-label="Abrir Medidor de Cajas">
                             <span class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></span>
                             <img src="visual/shots/medidor-n-d.jpg" alt="Captura de Medidor de Cajas en escritorio" loading="lazy" width="1200" height="750">
                         </a>
                         <span class="sc-phone" aria-hidden="true"><img src="visual/shots/medidor-n-m.jpg" alt="" loading="lazy" width="480" height="1040"></span>
                     </figure>
                     <figure class="sc-slide" data-index="4" aria-hidden="true">
-                        <a href="proyectos/frio-valle/index.html" class="sc-desk" tabindex="-1" aria-label="Abrir Frío Valle · Monitor de frío">
+                        <a href="proyectos/frio-valle/index.html" class="sc-desk" data-cursor="Abrir" tabindex="-1" aria-label="Abrir Frío Valle · Monitor de frío">
                             <span class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></span>
                             <img src="visual/shots/frio-a-d.jpg" alt="Captura de Frío Valle · Monitor de frío en escritorio" loading="lazy" width="1200" height="750">
                         </a>
                         <span class="sc-phone" aria-hidden="true"><img src="visual/shots/frio-b-m.jpg" alt="" loading="lazy" width="480" height="1040"></span>
                     </figure>
                     <figure class="sc-slide" data-index="5" aria-hidden="true">
-                        <a href="https://github.com/Aldoyzx/colonial-contingencia" target="_blank" rel="noopener noreferrer" class="sc-desk" tabindex="-1" aria-label="Abrir Centro de Contingencia">
+                        <a href="https://github.com/Aldoyzx/colonial-contingencia" target="_blank" rel="noopener noreferrer" class="sc-desk" data-cursor="Abrir" tabindex="-1" aria-label="Abrir Centro de Contingencia">
                             <span class="browser-bar" aria-hidden="true"><i></i><i></i><i></i></span>
                             <img src="visual/shots/contingencia-a-d.jpg" alt="Captura de Centro de Contingencia en escritorio" loading="lazy" width="1200" height="750">
                         </a>
@@ -448,7 +450,7 @@
                 </article>
 
                 <article class="edu edu-cert reveal spot">
-                    <button type="button" class="cert-thumb" data-cert="visual/cert-powerbi.jpg" aria-label="Ver certificado de Power BI en grande">
+                    <button type="button" class="cert-thumb" data-cursor="Ampliar" data-cert="visual/cert-powerbi.jpg" aria-label="Ver certificado de Power BI en grande">
                         <img src="visual/cert-powerbi.jpg" alt="Certificado del curso Power BI, Instituto Europeo de Posgrado" loading="lazy" width="1287" height="910">
                         <span class="cert-zoom mono"><i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></i> Ver certificado</span>
                     </button>
@@ -469,7 +471,7 @@
                 <span class="index mono">05</span>
                 <span class="mono muted">¿Tienes una oportunidad?</span>
             </header>
-            <a href="mailto:delgadocongallaaldo@gmail.com" class="mega-cta reveal">
+            <a href="mailto:delgadocongallaaldo@gmail.com" class="mega-cta reveal" data-cursor="Escríbeme">
                 Hablemos <i class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></i>
             </a>
 

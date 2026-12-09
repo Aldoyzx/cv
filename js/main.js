@@ -351,6 +351,38 @@
         requestAnimationFrame(tickShow);
     }
 
+    /* ══════════ Cursor personalizado ══════════ */
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (finePointer && !reduceMotion) {
+        const ring = $('#cursor');
+        const dot = $('#cursor-dot');
+        const label = $('#cursor-label');
+        let mx = -100, my = -100, rx = -100, ry = -100;
+        root.classList.add('has-cursor');
+        window.addEventListener('pointermove', (e) => {
+            mx = e.clientX; my = e.clientY;
+            dot.style.transform = `translate3d(${mx}px, ${my}px, 0)`;
+        }, { passive: true });
+        const follow = () => {
+            rx += (mx - rx) * 0.18;
+            ry += (my - ry) * 0.18;
+            ring.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0)`;
+            requestAnimationFrame(follow);
+        };
+        requestAnimationFrame(follow);
+        document.addEventListener('mouseover', (e) => {
+            const withLabel = e.target.closest('[data-cursor]');
+            const link = e.target.closest('a, button, label, select, .sc-slide');
+            label.textContent = withLabel ? withLabel.dataset.cursor : '';
+            ring.classList.toggle('has-label', !!withLabel);
+            ring.classList.toggle('is-link', !withLabel && !!link);
+        });
+        document.addEventListener('pointerdown', () => ring.classList.add('is-down'));
+        document.addEventListener('pointerup', () => ring.classList.remove('is-down'));
+        document.addEventListener('mouseleave', () => { ring.style.opacity = '0'; dot.style.opacity = '0'; });
+        document.addEventListener('mouseenter', () => { ring.style.opacity = '1'; dot.style.opacity = '1'; });
+    }
+
     /* ── Enlace activo del menú ── */
     const links = $$('.nav-links a[href^="#"]');
     const sections = links.map((a) => $(a.getAttribute('href'))).filter(Boolean);
