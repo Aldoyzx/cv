@@ -14,8 +14,9 @@ window.INTRANET_DATA = Object.freeze({
         { value: '4', label: 'equipos que opero', note: 'Transpaleta eléctrica, montacargas, tritón, trilateral' },
         { value: '50 h', label: 'certificación Power BI', note: 'Instituto Europeo de Posgrado · jun 2026' },
         { value: '56%', label: 'menos recorrido', note: 'Simulador de slotting ABC (datos de ejemplo)' },
-        { value: '1 456', label: 'ubicaciones modeladas', note: 'Proyecto Rack · mapa de ocupación' },
-        { value: '11/11', label: 'pruebas aprobadas', note: 'Calculadora de parihuelas' },
+        { value: '8', label: 'vistas en Rack · Operación', note: 'Recibo, mapa, seguridad, ABC/XYZ, FEFO y auditoría' },
+        { value: '4', label: 'tipos de armado', note: 'Paletizador Estacional · validados contra el rack' },
+        { value: '2', label: 'fotos para medir una caja', note: 'Medidor de Cajas · referencia hoja A4' },
     ],
 
     categories: [
@@ -72,7 +73,7 @@ window.INTRANET_DATA = Object.freeze({
           a: 'Exactitud de inventario (sistema vs. físico), porcentaje de ocupación de ubicaciones, productividad de picking (líneas o unidades por hora), tiempo de preparación de pedidos, pedidos sin error y entregas a tiempo y completas (OTIF). En slotting el más directo es la ocupación y el recorrido del picking.',
           tips: ['Revisa el glosario de abajo'] },
         { id: 'q15', cat: 'tec', q: '¿Cómo aplicas tu carrera de sistemas en logística?',
-          a: 'Creé herramientas propias para problemas reales del almacén: un simulador de slotting ABC que clasifica productos por rotación y calcula cuánto se reduce el recorrido (56% con datos de ejemplo), un mapa de ocupación de rack con 1 456 ubicaciones y una calculadora de parihuelas con pruebas automáticas. Están en mi portafolio y puedo mostrarlas.',
+          a: 'Creé herramientas propias para problemas reales del almacén: un simulador de slotting ABC que calcula cuánto se reduce el recorrido (56% con datos de ejemplo); Rack · Operación, con recibo, mapa de calor, seguridad del rack, rotación ABC/XYZ y FEFO; un paletizador que compara 4 tipos de armado validados contra el rack; y un medidor de cajas con la cámara del celular. Están en mi portafolio y puedo mostrarlas.',
           tips: ['Ofrece mostrarlas desde el celular'] },
 
         { id: 'q16', cat: 'sit', q: 'Cuéntame de un problema que hayas resuelto.',

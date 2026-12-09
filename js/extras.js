@@ -37,8 +37,9 @@
     ];
     const PROJECTS = [
         { id: 'slotting', name: 'Simulador de slotting ABC', url: 'proyectos/slotting/index.html', metric: '56% menos recorrido', desc: 'Clasifica SKUs por rotación y reubica el almacén.' },
-        { id: 'rack', name: 'Rack · Operación', url: 'proyectos/rack/index.html', metric: '1 456 ubicaciones', desc: 'Mapa de calor de ocupación del rack.' },
-        { id: 'parihuelas', name: 'Calculadora de parihuelas', url: 'proyectos/parihuelas/index.html', metric: '11/11 pruebas', desc: 'Calcula parihuelas y cajas por pedido.' },
+        { id: 'rack', name: 'Rack · Operación', url: 'proyectos/rack/index.html', metric: '8 vistas · 5 roles', desc: 'Recibo, mapa de calor, seguridad del rack, ABC/XYZ y FEFO.' },
+        { id: 'paletizador', name: 'Paletizador Estacional', url: 'proyectos/paletizador/index.html', metric: '4 tipos de armado', desc: 'Armado por parihuela, pedidos mixtos y plan por temporada.' },
+        { id: 'medidor', name: 'Medidor de Cajas', url: 'proyectos/medidor-cajas/index.html', metric: '2 fotos', desc: 'Mide cajas con la cámara y una hoja A4.' },
         { id: 'frio', name: 'Frío Valle · Monitor de frío', url: 'proyectos/frio-valle/index.html', metric: '3 cámaras', desc: 'Monitoreo de temperatura de cámaras de frío.' },
         { id: 'contingencia', name: 'Centro de Contingencia', url: 'https://github.com/Aldoyzx/colonial-contingencia', external: true, metric: 'Proyecto grupal', desc: 'Sistema académico de gestión de contingencias.' },
     ];

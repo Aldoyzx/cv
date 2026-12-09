@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#00474F">
+  <title>Paletizador · Calculadora — Aldo Delgado</title>
+  <meta name="description" content="Calculadora de paletizado: medidas de la caja → armado, parihuelas necesarias y vista 3D.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+<meta name="theme-color" content="#0A0A0A">
+<style id="pf-shared">
+html{overflow-x:clip}body{margin-top:0!important}
+.pf-bar{box-sizing:border-box;width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);position:relative;z-index:9999;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;min-height:40px;background:#0A0A0A;color:#F4F4F2;font:500 13px/1.2 'Geist','IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;border-bottom:1px solid rgba(255,255,255,.1)}
+.pf-bar a{color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:8px;min-height:40px}
+.pf-bar a:hover{color:#D4FF3F}
+.pf-bar .pf-mark{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:#D4FF3F;color:#0A0A0A;font-weight:800;font-size:10px;letter-spacing:.02em}
+.pf-bar .pf-tag{font-family:'Geist Mono','IBM Plex Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#A1A1A1}
+@media (max-width:560px){.pf-bar .pf-tag{display:none}}
+/* Pestañas desplazables: degradado que avisa que hay más opciones */
+.tabs{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);scroll-behavior:smooth}
+.tabs.pf-end{-webkit-mask-image:none;mask-image:none}
+</style>
+</head>
+<body>
+<div class="pf-bar" role="navigation" aria-label="Portafolio">
+<a href="../../../index.html#projects"><span aria-hidden="true">&larr;</span><span class="pf-mark" aria-hidden="true">AD</span>Volver al portafolio</a>
+<span class="pf-tag">Proyecto de Aldo Delgado</span>
+</div>
+
+<header class="top">
+  <nav class="tabs" role="tablist" aria-label="Secciones">
+    <button type="button" role="tab" id="tabCalc" aria-selected="true" aria-controls="s-calc">Calcular</button>
+    <button type="button" role="tab" id="tabInfo" aria-selected="false" aria-controls="s-info">Por qué <i class="dot" id="infoDot" hidden></i></button>
+  </nav>
+</header>
+
+<main class="wrap">
+<!-- 1. CALCULAR -->
+<section id="s-calc" role="tabpanel" aria-labelledby="tabCalc">
+  <div class="grid calc">
+    <div class="col">
+      <div class="card">
+        <div class="card-hd"><h2>Medidas de la caja</h2><div class="row"><button class="btn sm ghost" type="button" id="btnSample">Ejemplo</button><button class="btn sm ghost danger" type="button" id="btnClear">Limpiar</button></div></div>
+        <div class="fields">
+          <div class="fld"><label for="iH">Alto</label><input id="iH" data-k="H" inputmode="decimal" autocomplete="off" placeholder="0"><span>cm</span></div>
+          <div class="fld"><label for="iW">Ancho</label><input id="iW" data-k="W" inputmode="decimal" autocomplete="off" placeholder="0"><span>cm</span></div>
+          <div class="fld"><label for="iL">Largo</label><input id="iL" data-k="L" inputmode="decimal" autocomplete="off" placeholder="0"><span>cm</span></div>
+        </div>
+        <div class="fields two">
+          <div class="fld"><label for="iKg">Peso</label><input id="iKg" data-k="kg" inputmode="decimal" autocomplete="off" placeholder="0"><span>kg</span></div>
+          <div class="fld"><label for="iQty">Cantidad a guardar</label><input id="iQty" data-k="qty" inputmode="numeric" autocomplete="off" placeholder="0"><span id="qtyU">und</span></div>
+        </div>
+        <div class="err" id="err" role="alert"></div>
+
+        <div class="sec">
+          <span class="lbl">Posiciones permitidas de la caja</span>
+          <div class="pills" role="group" aria-label="Posiciones permitidas">
+            <button type="button" class="pill" aria-pressed="true" disabled title="Siempre permitida">Como se midió</button>
+            <button type="button" class="pill" id="pW" aria-pressed="true">Echada de costado</button>
+            <button type="button" class="pill" id="pL" aria-pressed="true">Parada de punta</button>
+          </div>
+          <p class="hint" style="margin:8px 0 0">Quita las que el producto no permite (flechas “este lado arriba”, compresor, líquidos…).</p>
+        </div>
+
+        <div class="sec">
+          <label class="sw"><span>Frágil<small>limita cuántas cajas van encima</small></span><input type="checkbox" id="iFrag"></label>
+          <div class="fields two" id="stackBox" hidden style="grid-template-columns:1fr">
+            <div class="fld"><label for="iStack">Máx. cajas encima</label><input id="iStack" data-k="maxStack" inputmode="numeric" autocomplete="off" placeholder="0"><span>cajas</span></div>
+          </div>
+        </div>
+
+        <div class="sec">
+          <label class="sw"><span>Tiene complementos<small>el producto llega en varios bultos (juego de sala, aire acondicionado…)</small></span><input type="checkbox" id="iKit"></label>
+          <div id="kitBox" hidden>
+            <p class="hint" style="margin:6px 0 0">El bulto 1 son las medidas de arriba. Agrega los demás: alto, ancho, largo, peso y cuántos van por juego.</p>
+            <div class="kit" id="kitList"></div>
+            <button class="btn sm" type="button" id="kitAdd" style="margin-top:10px">+ Agregar bulto</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><h2>Tipo de armado</h2><span class="hint" id="modeHint"></span></div>
+        <div class="modes" id="modes" role="radiogroup" aria-label="Tipo de armado"></div>
+        <div class="palsel"><label class="lbl" for="palSel" style="margin:0;white-space:nowrap">Parihuela</label><select id="palSel"></select></div>
+      </div>
+    </div>
+
+    <div class="col col-r">
+      <div class="card res" id="resCard" aria-live="polite"><div class="empty">Ingresa alto, ancho y largo para ver el resultado.</div></div>
+      <div class="card">
+        <div class="card-hd"><h2>Vista 3D</h2><span class="hint" id="v3dCap"></span></div>
+        <div class="three-wrap" id="threeWrap">
+          <canvas id="c3d" hidden></canvas>
+          <div class="three-off" id="v3dOff"><button class="btn pri" type="button" id="btn3D">Ver en 3D</button><span class="hint">Se descarga solo al usarla (≈0,6 MB).</span></div>
+          <div class="zoom" id="zoomBox" hidden><button type="button" id="zIn" aria-label="Acercar">+</button><button type="button" id="zOut" aria-label="Alejar">−</button></div>
+          <span class="tip" id="v3dTip" hidden>arrastra para girar</span>
+          <button type="button" id="btn3Doff" hidden></button>
+        </div>
+        <div class="legend"><span><i style="background:var(--box-a)"></i>normal</span><span><i style="background:var(--box-b)"></i>girada 90°</span><span><i style="background:var(--box-c)"></i>parada o de costado</span><span><i style="background:var(--box-out)"></i>sobresale</span><span><i style="background:var(--wood)"></i>parihuela</span></div>
+      </div>
+      <button class="btn more" type="button" id="goInfo">Ver por qué se arma así →</button>
+    </div>
+  </div>
+</section>
+
+<!-- 2. POR QUÉ -->
+<section id="s-info" role="tabpanel" aria-labelledby="tabInfo" hidden>
+  <div class="grid">
+    <div class="card" id="infoEmpty"><div class="empty">Primero ingresa las medidas en “Calcular”.</div></div>
+    <div class="card" id="cNotes"><div class="card-hd"><h2>Por qué se arma así</h2></div><div class="notes" id="notes"></div></div>
+    <div class="card" id="cTops"><div class="card-hd"><h2>Patrón por capa</h2><span class="hint">vista desde arriba, cm</span></div><div class="tops" id="tops"></div>
+      <div class="legend"><span><i style="background:var(--box-a)"></i>normal</span><span><i style="background:var(--box-b)"></i>girada 90°</span><span><i style="background:var(--box-c)"></i>parada o de costado</span><span><i style="background:var(--box-out)"></i>sobresale</span><span><i style="background:transparent;border:1.5px dashed var(--warn)"></i>límite de exceso</span></div></div>
+    <div class="card" id="cModes"><div class="card-hd"><h2>Comparación por tipo de armado</h2></div><div class="tbl-wrap"><table id="tblModes"></table></div><div class="rules" id="rules" style="margin-top:12px"></div></div>
+    <div class="card" id="cPal"><div class="card-hd"><h2>Comparación por parihuela</h2><span class="hint">toca una fila para usarla</span></div><div class="tbl-wrap"><table id="tblPallets"></table></div></div>
+    <div class="card" id="cOri"><div class="card-hd"><h2 id="oriTitle">Posiciones de la caja</h2><span class="hint" id="orientCap"></span></div><div class="tbl-wrap"><table id="tblOrient"></table></div></div>
+    <details class="card cfg" id="cCfg"><summary>Parihuelas y rack</summary>
+      <p class="hint" style="margin:8px 0 0">Valores de esta sesión: no se guardan. Al recargar vuelven al estándar.</p>
+      <div class="tbl-wrap" style="margin-top:10px"><table class="cfgt" id="cfgPal"></table></div>
+      <div class="cfgf" id="cfgSet"></div>
+    </details>
+  </div>
+</section>
+</main>
+
+<div class="sumbar" id="sumbar" hidden><div class="s" id="sumTxt"></div><button class="btn sm pri" type="button" id="sumGo">Por qué</button></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+<script id="pf-shared-js">
+(function(){
+  /* Quita el degradado al llegar al final y centra la pestaña activa */
+  function setup(t){
+    var upd=function(){t.classList.toggle('pf-end', t.scrollLeft+t.clientWidth>=t.scrollWidth-4);};
+    t.addEventListener('scroll',upd,{passive:true}); window.addEventListener('resize',upd); upd();
+    t.addEventListener('click',function(e){var b=e.target.closest('button,a'); if(b&&b.scrollIntoView) b.scrollIntoView({block:'nearest',inline:'center'}); setTimeout(upd,350);});
+  }
+  function init(){ document.querySelectorAll('.tabs').forEach(setup); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+})();
+</script>
+</body>
+</html>
